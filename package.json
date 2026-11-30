@@ -30,8 +30,8 @@
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {
-    "eslint": "^9.9.0",
-    "neostandard": "^0.12.2",
+    "eslint": "^10.16.0",
+    "neostandard": "^0.14.1",
     "source-licenser": "^2.0.6"
   },
   "repository": {
