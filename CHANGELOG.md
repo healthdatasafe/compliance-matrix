@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Security
+
+- **Dependencies** (2026-12-11): js-yaml `^4.3.2` (4.3.3 installed), and lockfile updates for fast-uri,
+  brace-expansion (root) and nanoid, postcss, source-map-js, undici, fast-uri, brace-expansion, js-yaml (`wab/`).
+  Fixes the open advisories; no output change.
+
 ### Changed
 
 - Lint toolchain: eslint 10 and neostandard 0.14.1 (dev only, no code change).
