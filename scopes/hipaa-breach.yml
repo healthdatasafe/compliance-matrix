@@ -19,7 +19,7 @@ hds_posture:
     rows_total: 13
     rows_evidenced: 12
     rows_approved: 3
-    as_of: "2026-11-19"
+    as_of: "2026-12-11"
   roles:
     - arrangement: vault
       role: not-applicable

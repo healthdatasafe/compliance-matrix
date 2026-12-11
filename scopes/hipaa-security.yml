@@ -18,8 +18,8 @@ hds_posture:
   evidence_backing:
     rows_total: 43
     rows_evidenced: 43
-    rows_approved: 32
-    as_of: "2026-11-19"
+    rows_approved: 31
+    as_of: "2026-12-11"
   roles:
     - arrangement: vault
       role: not-applicable
@@ -771,7 +771,6 @@ requirements:
       risk-analysis item. Partners must protect their own workstations and any
       infrastructure they operate outside HDS.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/malware-protection

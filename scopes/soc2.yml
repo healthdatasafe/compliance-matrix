@@ -16,8 +16,8 @@ hds_posture:
   evidence_backing:
     rows_total: 61
     rows_evidenced: 61
-    rows_approved: 42
-    as_of: "2026-11-19"
+    rows_approved: 41
+    as_of: "2026-12-11"
   roles:
     - arrangement: vault
       role: service-organization
@@ -1385,7 +1385,6 @@ requirements:
       endpoints and any infrastructure it operates outside HDS, and operates
       application-allowlisting on its hosts.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/malware-protection
