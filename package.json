@@ -26,7 +26,7 @@
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "better-sqlite3": "^13.0.3",
-    "glob": "^11.0.0",
+    "glob": "^14.0.6",
     "js-yaml": "^4.3.3"
   },
   "devDependencies": {
@@ -39,5 +39,10 @@
     "url": "git+https://github.com/healthdatasafe/compliance-matrix.git"
   },
   "license": "PolyForm-Shield-1.0.0",
-  "author": "Health Data Safe (https://www.healthdatasafe.org)"
+  "author": "Health Data Safe (https://www.healthdatasafe.org)",
+  "overrides": {
+    "globby": {
+      "glob": "^14.0.6"
+    }
+  }
 }
