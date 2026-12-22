@@ -38,7 +38,7 @@
     <p>Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
 </p>
   </div></div>
-      <p class="stmt">HIPAA does not reach HDS in the vault, so what follows is not a claim that HDS meets the Security Rule: it is what the platform supplies to an implementer that does hold a role. All forty-three requirements are answered from HDS documentation, and forty of them rest entirely on documents that have completed approval; the other three cite a procedure-execution record still in review, which is the evidence that the control actually ran on the date claimed. The safeguards behind those answers are live rather than paper: a risk analysis and risk-management plan are approved, workforce training runs continuously against a completion register, and backups run on a daily timer on both regional cores, first verified live on 2026-07-30, with a first restore rehearsal executed on 2026-07-29. Recovery at production scale is not yet demonstrated, nine requirements carry remediation HDS has committed to and not delivered, and encryption at rest uses provider-managed keys.
+      <p class="stmt">HIPAA does not reach HDS in the vault, so what follows is not a claim that HDS meets the Security Rule: it is what the platform supplies to an implementer that does hold a role. All forty-three requirements are answered from HDS documentation, and twenty of them rest entirely on documents that have completed approval; the other twenty-three cite at least one document still in review, most of them approved documents reopened for revision. The safeguards behind those answers are live rather than paper: a risk analysis and risk-management plan are maintained, workforce training runs continuously against a completion register, and backups run on a daily timer on both regional cores, first verified live on 2026-07-30, with a first restore rehearsal executed on 2026-07-29. Recovery at production scale is not yet demonstrated, nine requirements carry remediation HDS has committed to and not delivered, and encryption at rest uses provider-managed keys.
 </p>
       <p class="notproc"><b>What building on HDS does not create.</b>
         Consent is not delegation. When an individual grants a clinician or an application access to their own vault, that access flows from their consent, not from anyone instructing HDS, so it creates no business associate relationship: not with the clinician, not with the application, and not with HDS. The data sitting on HDS infrastructure does not change on whose behalf it is held. Where an organisation would place protected health information with HDS on its OWN behalf, a BAA would be required; that arrangement is documented separately and is outside this matrix. The requirements below remain the map for an implementer that holds a HIPAA role of its own, and the FTC Health Breach Notification Rule and state consumer-health-data law are what reach the user-sovereign case instead.
@@ -54,7 +54,7 @@
     <p>Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
 </p>
   </div></div>
-      <p class="stmt">HIPAA does not reach HDS in the vault. Thirty-three of the thirty-five requirements are answered from approved HDS documentation, which is what an implementer holding a covered-entity or business-associate role inherits when it builds here. Most of this rule is the covered entity's to discharge in any case. What the platform supplies directly is the individual-rights machinery, access, amendment, accounting of disclosures and restriction, each an approved procedure, exercised in rehearsal rather than against production volume.
+      <p class="stmt">HIPAA does not reach HDS in the vault. Thirty-three of the thirty-five requirements are answered from HDS documentation, twenty-nine of them from documents that have completed approval, which is what an implementer holding a covered-entity or business-associate role inherits when it builds here. Most of this rule is the covered entity's to discharge in any case. What the platform supplies directly is the individual-rights machinery, access, amendment, accounting of disclosures and restriction, each an approved procedure, exercised in rehearsal rather than against production volume.
 </p>
       <p class="notproc"><b>What building on HDS does not create.</b>
         Consent is not delegation. When an individual grants a clinician or an application access to their own vault, that access flows from their consent, not from anyone instructing HDS, so it creates no business associate relationship: not with the clinician, not with the application, and not with HDS. The data sitting on HDS infrastructure does not change on whose behalf it is held. Where an organisation would place protected health information with HDS on its OWN behalf, a BAA would be required; that arrangement is documented separately and is outside this matrix. The requirements below remain the map for an implementer that holds a HIPAA role of its own, and the FTC Health Breach Notification Rule and state consumer-health-data law are what reach the user-sovereign case instead.
@@ -70,7 +70,7 @@
     <p>Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
 </p>
   </div></div>
-      <p class="stmt">HIPAA does not reach HDS in the vault, but the question this rule turns on is one the platform can answer: who was affected and what did they hold. The breach-scope primitive is deployed to every core with the access index backfilled, so the blast radius of a compromised token is enumerated rather than estimated, and twelve of the thirteen requirements are answered from approved documentation. The notification procedure is approved and rehearsed; no real reportable breach has exercised it.
+      <p class="stmt">HIPAA does not reach HDS in the vault, but the question this rule turns on is one the platform can answer: who was affected and what did they hold. The breach-scope primitive is deployed to every core with the access index backfilled, so the blast radius of a compromised token is enumerated rather than estimated, and twelve of the thirteen requirements are answered from HDS documentation, most of it approved documents reopened for revision and back in review. The notification procedure is rehearsed; no real reportable breach has exercised it.
 </p>
       <p class="notproc"><b>What building on HDS does not create.</b>
         Consent is not delegation. When an individual grants a clinician or an application access to their own vault, that access flows from their consent, not from anyone instructing HDS, so it creates no business associate relationship: not with the clinician, not with the application, and not with HDS. The data sitting on HDS infrastructure does not change on whose behalf it is held. Where an organisation would place protected health information with HDS on its OWN behalf, a BAA would be required; that arrangement is documented separately and is outside this matrix. The requirements below remain the map for an implementer that holds a HIPAA role of its own, and the FTC Health Breach Notification Rule and state consumer-health-data law are what reach the user-sovereign case instead.
@@ -405,7 +405,7 @@ separately (see hipaa-privacy §164.530(a)). A partner running ePHI on
 HDS names their own security official.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/assigned-security-responsibility</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/designated-roles</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -727,7 +727,7 @@ a control that can be evidenced; HDS records that as an open
 risk-analysis item. Partners must protect their own workstations and any
 infrastructure they operate outside HDS.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 hipaa/policies/malware-protection</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li><span class="lock">🔒 hipaa/policies/malware-protection</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/vulnerability-management</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">
@@ -919,7 +919,7 @@ GHSA/CVE issuance); a published advisory affecting the deployed release
 enters HDS's incident procedure as a provider notification.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/security-incident-response</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1350,15 +1350,16 @@ documents the hosting environment per region, binds a deployment to that
 region's data residency, and holds the provider attestations on file. The
 facility-control hardware itself remains the certified provider's; HDS's
 contribution is selection, documentation and the residency guarantee.
-Evidence grades differ by region: the US region (AWS, us-east-1) is
-evidenced by independent third-party attestations obtained 2026-07-28 and
-on file (SOC 2 Type II with a continued-operations letter, ISO/IEC 27001
-with us-east-1 named in the certified locations, 27017 and 27018). The
-Swiss region is contractually assured but not yet evidenced: nothing is on
-file for it, and the provider's audit clause is the route to closing that.
+Both regions are evidenced by third-party attestations on file (US since
+2026-07-28, Switzerland since 2026-12-22): for the US region (AWS,
+us-east-1), SOC 2 Type II with a continued-operations letter, ISO/IEC
+27001 with us-east-1 named in the certified locations, 27017 and 27018;
+for the Swiss region (Exoscale, ch-dk-2), ISO/IEC 27001 with the site
+named in the certified locations and SOC 2 Type II, with the data-centre
+operator's ISO/IEC 27001 and SOC 2 Type II.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/physical-safeguards</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1409,14 +1410,13 @@ are independently attested, and documents which attestation backs each region.
 certified infrastructure in the EU/Switzerland and US regions. The
 facility-access-control specification is satisfied at the server tier by the
 provider's attested controls, which HDS records in its hosting-provider
-register. Evidence grades differ by region: the US region's facility
-controls rest on third-party attestations on file since 2026-07-28; the
-Swiss region's rest on contract alone, with no attestation yet obtained.
+register. Both regions are evidenced by third-party attestations on
+file (US since 2026-07-28, Switzerland since 2026-12-22).
 The implementer's own facilities (offices where workforce members access
 ePHI) remain their responsibility.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/physical-safeguards</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1557,7 +1557,7 @@ hosting provider's media-sanitisation controls, which hds selects and
 documents. for per-subject ephi movement, the platform's per-user export unit
 is the natural medium so a single subject's data can be transferred or
 archived discretely.
-" data-planned="1">
+" data-planned="0">
   <h3><code>164.310(d)(1)</code> Device and media controls — standard </h3>
   <p class="text">Implement policies and procedures governing the receipt and removal of
 hardware and electronic media containing ePHI into and out of a facility, and
@@ -1576,7 +1576,7 @@ is the operator's.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl low" title="Swiss region only. The US region's media-sanitisation evidence is on file (AWS third-party attestations obtained 2026-07-28), so the collection remediation is discharged for that half. Nothing is on file for the Swiss region, whose provider is contractually obliged to supply a current ISO/IEC 27001 certificate and SOC 2 Type II summary on request; obtaining them is the remaining remediation. — 🔒 hipaa/registers/hosting-provider-attestations">⏳ doc</span></div>
+      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">US</span><span class="rg">CH</span> </div>
       <p>Media disposal and re-use at the server tier are handled by the certified
 hosting provider's media-sanitisation controls, which HDS selects and
 documents. For per-subject ePHI movement, the platform's per-user export unit
@@ -1585,9 +1585,9 @@ archived discretely.
 </p>
       <details><summary>detail</summary><p>The server-tier device-and-media-controls obligation (secure disposal,
 media re-use, sanitisation) is satisfied by the hosting provider's attested
-controls, recorded in the HDS hosting-provider register, where the US
-region is evidenced by attestations on file and the Swiss region rests on
-contract alone. At the application
+controls, recorded in the HDS hosting-provider register; both regions
+are evidenced by third-party attestations on file (US since 2026-07-28,
+Switzerland since 2026-12-22). At the application
 tier, open-pryv.io's per-user data model means an individual subject's ePHI
 can be exported and moved as a discrete unit. Production volumes are
 encrypted at rest (hosting-layer full-volume encryption, every region,
@@ -1597,7 +1597,7 @@ plaintext artefact, and encrypting it in transport/storage remains the
 mover's responsibility — HDS documents this boundary explicitly.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/media-controls</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/evidence/at-rest-encryption-verification</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1749,7 +1749,7 @@ document the mapping. Avoid shared credentials.
 </article><article class="req" id="req-164-312-a-2-ii" data-coverage="configurable" data-personas="covered-entity business-associate individual" data-text="164.312(a)(2)(ii) emergency access procedure — required the platform provides an operator-held administrative access mechanism
 that serves as a break-glass path to ephi during an emergency, and every
 action taken under it is captured by the per-user audit log. hds runs
-its own approved procedure over that mechanism: the security official
+its own procedure over that mechanism: the security official
 authorises each grant with a stated scope and justification, time-boxes
 it to 24 hours by default, and reviews the audit and host logs against
 the grant within two business days. an implementer authors the
@@ -1774,7 +1774,7 @@ review that must follow.
       <p>The platform provides an operator-held administrative access mechanism
 that serves as a break-glass path to ePHI during an emergency, and every
 action taken under it is captured by the per-user audit log. HDS runs
-its own approved procedure over that mechanism: the Security Official
+its own procedure over that mechanism: the Security Official
 authorises each grant with a stated scope and justification, time-boxes
 it to 24 hours by default, and reviews the audit and host logs against
 the grant within two business days. An implementer authors the
@@ -1785,17 +1785,18 @@ this procedure covers the exceptional operator-level case, such as
 assisting an individual locked out during an outage or validating a
 disaster-recovery restore. Temporary credentials are revoked on
 completion and the time box confirmed closed. One grant is standing
-rather than per-incident: HDS Leadership holds administrative access to
+rather than per-incident: the Security Deputy holds administrative access to
 the provider consoles and does not use it, as the means by which HDS can
 revoke the Security Official's own access, so that no single individual
-can lock the organisation out of its infrastructure. That grant carries
-the mandated multi-factor authentication, is reviewed on the quarterly
-access-review cadence (first cycle 2026-07-30, confirmed still unused),
-and rests on attestation by signature rather than a captured
+can lock the organisation out of its infrastructure. The grant is
+reviewed on the quarterly access-review cadence; the 2026-12-21 cycle
+found it in place on one hosting provider only, as a shared sign-in, and
+it is being completed on the second with multi-factor authentication.
+It rests on attestation by signature rather than a captured
 configuration record, a residual HDS has accepted.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/emergency-access</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1944,7 +1945,7 @@ attestation, since AWS EBS encryption is opt-in per volume and vendor
 documentation cannot establish it is in force.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/encryption</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/risk/at-rest-encryption</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/evidence/at-rest-encryption-verification</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2013,7 +2014,7 @@ implementer defines the written review cadence (see
 §164.308(a)(1)(ii)(D)) and who performs it.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/audit-controls</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2083,7 +2084,7 @@ asserted here. HDS operates these primitives and documents its integrity
 policy; the implementer owns the surrounding procedural obligation.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/integrity</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2153,7 +2154,7 @@ documents the boundary; where an implementer's risk analysis demands stronger
 tamper-proofing, they layer in content-integrity verification themselves.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/integrity</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2202,7 +2203,7 @@ device is lost.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b implemented">implemented</span> <span class="rg">US</span><span class="rg">CH</span> </div>
+      <div class="lh">HDS <span class="b implemented">implemented</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl medium" title="Enforcement of the workforce MFA mandate on one hosting console and on the code-hosting organisation, found missing at the 2026-12-21 access review, under way. — 🔒 hipaa/policies/authentication">⏳ procedure</span></div>
       <p>Authentication in the HDS-operated platform is mediated by the
 access-token primitive: the bearer of a valid token has been
 authenticated, and no anonymous access to ePHI is possible from the API.
@@ -2215,9 +2216,11 @@ factor is lost.
 token, so the platform verifies the requester before any access is
 granted; credentials are stored one-way hashed in a separately
 access-controlled namespace. The MFA mandate covers the provider
-consoles, the code-hosting organisation carrying deploy rights, and
-administrative access to the platform hosts, because those are the
-surfaces from which production can be reached. It is attested by the
+consoles, the code-hosting organisation carrying deploy rights, the DNS
+provider account and administrative access to the platform hosts;
+enforcement is still pending on one hosting console and on the
+code-hosting organisation (found at the 2026-12-21 access review, under
+way). It is attested by the
 Security Official rather than demonstrated by a captured configuration
 record, and HDS records that evidence gap as an accepted residual. This
 control governs the platform path; privileged infrastructure access is a
@@ -2225,7 +2228,7 @@ separate path covered under access authorization. An implementer decides
 the MFA position for its own workforce and its own users.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/authentication</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -4610,7 +4613,7 @@ template; it records that as pending remediation rather than implying
 the check exists.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/personal-representatives</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -5180,7 +5183,7 @@ event meets the breach definition — remains the implementer's, supported
 by HDS evidence.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/breach-risk-assessment</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/risk/at-rest-encryption</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -5251,7 +5254,7 @@ these factors and reaches the low-probability conclusion is the
 implementer's artefact; HDS supplies and preserves the inputs.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/breach-risk-assessment</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -5926,7 +5929,7 @@ meet the burden of proof.
   its answer in the browser, so scraping that page returns an empty result. The whole matrix is
   published as text instead: <a href="llms.txt">llms.txt</a> for the model, HDS's position per
   framework and the rules for computing an implementer's answer, and
-  <a href="llms-full.txt">llms-full.txt</a> for all 229 requirements across the three layers
+  <a href="llms-full.txt">llms-full.txt</a> for all 228 requirements across the three layers
   (per framework: <a href="llms-gdpr.txt">GDPR</a>, <a href="llms-hipaa-breach.txt">HIPAA-Breach</a>, <a href="llms-hipaa-privacy.txt">HIPAA-Privacy</a>, <a href="llms-hipaa-security.txt">HIPAA-Security</a>, <a href="llms-soc2.txt">SOC 2</a>, <a href="llms-swiss-nlpd.txt">Swiss nLPD</a>).</p>
 </footer>
 </body></html>

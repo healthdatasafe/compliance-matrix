@@ -37,7 +37,7 @@
     <p>HDS is the service organisation operating the vault; an organisation building on it is a user entity. The hosting providers are subservice organisations, carved in or out depending on the criterion.
 </p>
   </div></div>
-      <p class="stmt">Forty-five of the sixty-one Trust Services Criteria are answered from approved HDS documentation, and the remaining sixteen are evidenced by documents still moving through review. This is a readiness map: it shows which criteria the existing control environment already meets, which is what a service organisation needs before engaging an auditor. It is not an audit and confers no opinion. Twelve criteria carry open remediation, including change management, vendor management and a tamper-evident audit log.
+      <p class="stmt">Eighteen of the sixty-one Trust Services Criteria are answered from approved HDS documentation, and the remaining forty-three are evidenced by documents still moving through review. This is a readiness map: it shows which criteria the existing control environment already meets, which is what a service organisation needs before engaging an auditor. It is not an audit and confers no opinion. Twelve criteria carry open remediation, including change management, vendor management and a tamper-evident audit log.
 </p>
       
     </div>
@@ -399,7 +399,7 @@ operates. A partner consumes the same substrate to feed its own
 control-monitoring process and defines its own thresholds and review cadence.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/audit-controls</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/procedures/control-monitoring</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -513,7 +513,7 @@ artefact and backed by the subprocessor register. A partner attesting under
 SOC 2 authors its own external-communication programme.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/information-security-policy</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -567,7 +567,7 @@ it specifies its own objectives — but can use this matrix to map identified
 risks onto the platform controls that address them.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 soc2/policies/system-description</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1005,7 +1005,7 @@ the provider-managed-key residual). A partner selects, configures
 and operates these controls; it does not build them.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/audit-controls</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/transmission-security</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1130,7 +1130,7 @@ authentication policy. The implementer configures which grants its
 application mints.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/authentication</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1320,7 +1320,7 @@ satisfied by inheritance; an organization's own facilities (offices where
 workforce access the service) remain its responsibility.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1382,13 +1382,13 @@ depends on the configured storage engine (a per-user file model unlinks
 cleanly, a shared relational store retains rows in historical dump
 artefacts until rotated). HDS documents the engine posture it operates
 and relies on the hosting provider's media-sanitisation for physical
-disposal, which is evidenced by third-party attestation for the US
-region while the Swiss region rests on contract alone, with nothing yet
-on file. An organization selects the engine matching its disposal
+disposal; both regions are evidenced by third-party attestations on
+file (US since 2026-07-28, Switzerland since 2026-12-22). An
+organization selects the engine matching its disposal
 commitment.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1537,7 +1537,7 @@ region; keys are provider-managed, so platform-managed content encryption
 strengthening an organization weighs in its risk analysis.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/transmission-security</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/encryption</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/risk/at-rest-encryption</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/evidence/at-rest-encryption-verification</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1681,8 +1681,8 @@ and audit. HDS operates a patching and update process over the platform and
 documents it. A partner defines its own vulnerability-scanning and
 configuration-drift detection cadence over the same substrate.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 hipaa/policies/audit-controls</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/procedures/control-monitoring</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      <ul class="ev"><li><span class="lock">🔒 hipaa/policies/audit-controls</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/procedures/control-monitoring</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/vulnerability-management</span> <span class="onreq">available on request</span></li></ul>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1747,7 +1747,7 @@ security event, is governance and is each organization's own, fed by the
 raw signal HDS exposes and operates.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/audit-controls</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/login-monitoring</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1803,7 +1803,7 @@ triggers over the same inputs. The substrate is operated; the judgement is
 governance.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/security-incident-response</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1873,7 +1873,7 @@ rehearses its own incident-response programme over the same technical
 substrate.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/security-incident-response</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2126,10 +2126,12 @@ release process and this matrix for monitoring. As an operator it holds a
 subprocessor register listing its own downstream vendors, available to
 partners for their due diligence. HDS states plainly that its full
 vendor-risk programme — assessment criteria, periodic reassessment, SLA
-review — is not yet formalised. A partner runs its own vendor-risk programme,
+review — is not yet formalised. The terms HDS accepts from the vendors
+its connectors read records from are recorded and read before production
+use, in an internal register. A partner runs its own vendor-risk programme,
 treating HDS as one assessed vendor.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/policies/vendor-management</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/policies/vendor-management</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 shared/registers/data-source-agreements</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">
@@ -2520,7 +2522,7 @@ objectives and service specifications themselves remain the implementer's
 editorial work; HDS documents the data-quality posture it operates.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 soc2/policies/data-quality</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2580,7 +2582,7 @@ data-quality and integrity posture. Tighter structural constraints
 structurally valid value is the right value stays with the implementer.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/integrity</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/policies/data-quality</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2651,7 +2653,7 @@ builds on top — calculations, transformations, workflows — is its own
 completeness-and-accuracy responsibility.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/integrity</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2713,7 +2715,7 @@ timeliness commitments to downstream recipients, and verifying they are met,
 is the implementer's control.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 soc2/policies/data-quality</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2792,7 +2794,7 @@ provisioned rather than proven. HDS documents the integrity posture; the
 implementer owns the surrounding storage-control procedure.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/integrity</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/data-backup-plan</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3025,7 +3027,9 @@ service organization's UX obligation.
 than folding it into general consent, so a sensitive-data grant is
 separable in evidence. HDS operates and documents the access-control
 substrate. The &quot;explicit&quot; step — a separate affirmative action — is the
-implementer's to present; the platform records it discretely.
+implementer's to present; the platform records it discretely. For its
+own vault, HDS presents that separate affirmative step itself (since
+2026-10-11).
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 soc2/policies/privacy-notice</span> <span class="onreq">available on request</span></li></ul>
       
@@ -3346,7 +3350,7 @@ correctness of a request and committing to third-party communication is the
 implementer's.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/integrity</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3553,7 +3557,7 @@ keeping the breach record is the implementer's process. HDS documents the
 detection posture and the gap that log content is not yet PII-minimised.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/security-incident-response</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3612,7 +3616,7 @@ auditable limit that complements the contractual commitment. The
 implementer obtains and retains its own vendor commitments.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3669,7 +3673,7 @@ commitments from its vendors and runs its own response when notified (see
 CC7.4-equivalent incident handling).
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/security-incident-response</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3734,7 +3738,7 @@ implementer drafts and sends the breach notices and meets the regulatory
 clock; HDS's incident procedure governs the report it produces.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/procedures/security-incident-response</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3858,7 +3862,7 @@ data-quality posture. Semantic correctness — is this the right value —
 stays with the implementer's application logic.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 soc2/policies/data-quality</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/minimum-necessary</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -3968,7 +3972,7 @@ and take timely corrective action; the platform can host the records.
   its answer in the browser, so scraping that page returns an empty result. The whole matrix is
   published as text instead: <a href="llms.txt">llms.txt</a> for the model, HDS's position per
   framework and the rules for computing an implementer's answer, and
-  <a href="llms-full.txt">llms-full.txt</a> for all 229 requirements across the three layers
+  <a href="llms-full.txt">llms-full.txt</a> for all 228 requirements across the three layers
   (per framework: <a href="llms-gdpr.txt">GDPR</a>, <a href="llms-hipaa-breach.txt">HIPAA-Breach</a>, <a href="llms-hipaa-privacy.txt">HIPAA-Privacy</a>, <a href="llms-hipaa-security.txt">HIPAA-Security</a>, <a href="llms-soc2.txt">SOC 2</a>, <a href="llms-swiss-nlpd.txt">Swiss nLPD</a>).</p>
 </footer>
 </body></html>

@@ -26,7 +26,7 @@
   about <strong>HDS itself</strong>: the role it holds under each one, what its position rests on,
   and what it is still working on. For what HDS carries on your behalf, see
   <a href="implementer.html">the implementer view</a>.</p>
-  <p class="count"><b>119</b> of 229 requirements across 4 frameworks
+  <p class="count"><b>74</b> of 228 requirements across 4 frameworks
   are answered from approved HDS documentation, released on request under NDA, signed BAA or audit engagement.</p>
 </section>
 <section class="postures"><article class="pcard">
@@ -36,10 +36,10 @@
     </header>
 
     <div class="backing">
-      <div class="bknum"><b>3</b> of 47</div>
+      <div class="bknum"><b>1</b> of 47</div>
       <p class="bklab">requirements answered from approved HDS documentation
-        · <span class="muted">38 more evidenced, documentation still in review</span></p>
-      <div class="bkbar"><span class="seg ok" style="width:6%"></span><span class="seg mid" style="width:81%"></span></div>
+        · <span class="muted">40 more evidenced, documentation still in review</span></p>
+      <div class="bkbar"><span class="seg ok" style="width:2%"></span><span class="seg mid" style="width:85%"></span></div>
     </div>
 
     
@@ -52,7 +52,7 @@
     <p>The individual's vault. HDS determines the purposes and means of operating it, so HDS is the Art.4(7) controller. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
 </p>
   </div></div>
-        <p class="stmt">HDS operates a GDPR programme rather than holding a GDPR credential. A Data Protection Officer was designated on 2026-07-17, a controller-side record of processing activities under Art.30(1) is maintained with eight live activities, and the platform supplies the technical measures the articles require. The Art.30(2) processor record is deliberately empty: HDS processes on no controller's instructions, so there is nothing true to record there. This is the least settled of the four frameworks on paper: three requirements rest on fully approved documentation and thirty-eight more are evidenced by documents still in review. The two material open items are the transfer stack for the US hosting layer, where the AWS DPA, the EU and Swiss standard contractual clauses and the transfer impact assessment are not yet executed, and HDS's own DPIA process, which is drafted but not yet operating.
+        <p class="stmt">HDS operates a GDPR programme rather than holding a GDPR credential. A Data Protection Officer was designated on 2026-07-17, a controller-side record of processing activities under Art.30(1) is maintained with eight live activities, and the platform supplies the technical measures the articles require. The Art.30(2) processor record is deliberately empty: HDS processes on no controller's instructions, so there is nothing true to record there. This is the least settled of the four frameworks on paper: one requirement rests on fully approved documentation and forty more are evidenced by documents still in review. The US hosting layer's transfer rests on the Data Privacy Framework certification of the hosting provider, with standard contractual clauses as fallback. The material open item is HDS's own DPIA process, which is drafted but not yet operating.
 </p>
         <p class="notproc"><b>What building on HDS does not create.</b> HDS is not an Art.28 processor for this product, and the matrix does not offer that arrangement. Art.28(3) requires processing on the controller's documented instructions, assistance with data subject rights, and deletion or return of the data at the controller's choice. HDS acts on the individual's permissions, the individual exercises their rights directly from their own dashboard, and HDS cannot delete an individual's vault at a third party's direction. An organisation that receives data an individual chose to share with it is an independent controller of what it holds, not a controller instructing HDS. Any future engagement in which HDS genuinely does process on instructions falls outside this matrix and carries its own documentation.
 </p>
@@ -62,14 +62,11 @@
 
     <footer class="pfoot">
       <span class="as as-self-assessed">self-assessed</span>
-      <details class="gaps"><summary>6 open items HDS is tracking</summary>
-        <ul><li><span class="sev sev-high">high</span> Nothing is on file evidencing the Swiss hosting region's physical and environmental controls. The safeguards HDS inherits there are asserted by the provider rather than evidenced by a third-party audit, and the provider's public encryption statement is a product claim, not an attestation.
+      <details class="gaps"><summary>5 open items HDS is tracking</summary>
+        <ul><li><span class="sev sev-low">low</span> The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
 
           
-          <span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span></li><li><span class="sev sev-high">high</span> Art.46 transfer stack for the US hosting layer is not executed: the AWS GDPR DPA, EU and Swiss SCCs and the transfer impact assessment are all outstanding.
-
-          <code>Art.46</code>
-          </li><li><span class="sev sev-medium">medium</span> The Art.30 register carries no retention period on the recruitment, CRM and contact-mailbox rows, and its Art.30(2) half stays empty until the first partner DPA is signed.
+          <span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span></li><li><span class="sev sev-medium">medium</span> The Art.30 register carries no retention period on the recruitment, CRM and contact-mailbox rows, and its Art.30(2) half stays empty until the first partner DPA is signed.
 
           <code>Art.30</code>
           </li><li><span class="sev sev-medium">medium</span> Art.32 encryption rests on provider-managed keys. End-to-end or operator-held-key encryption, where the server never holds plaintext, is queued upstream and not shipped.
@@ -83,7 +80,7 @@
           <code>Art.35</code>
           </li></ul>
       </details>
-      <details class="inh"><summary>Certificates HDS relies on but does not hold</summary><ul><li>AWS ISO/IEC 27001, 27017 and 27018 (us region hosting layer, obtained 2026-07-28)</li></ul>
+      <details class="inh"><summary>Certificates HDS relies on but does not hold</summary><ul><li>AWS ISO/IEC 27001, 27017 and 27018 (us region hosting layer, obtained 2026-07-28)</li><li>Exoscale ISO/IEC 27001 (ch-dk-2 site named in the certified locations) and SOC 2 Type II, with the data-centre operator's ISO/IEC 27001 and SOC 2 Type II (ch region hosting layer, obtained 2026-12-22)</li></ul>
           <p class="muted">These belong to the hosting providers and cover their infrastructure, not HDS's own practices.</p></details>
     </footer>
   </article><article class="pcard">
@@ -93,10 +90,10 @@
     </header>
 
     <div class="backing">
-      <div class="bknum"><b>64</b> of 91</div>
+      <div class="bknum"><b>50</b> of 91</div>
       <p class="bklab">requirements answered from approved HDS documentation
-        · <span class="muted">24 more evidenced, documentation still in review</span></p>
-      <div class="bkbar"><span class="seg ok" style="width:70%"></span><span class="seg mid" style="width:26%"></span></div>
+        · <span class="muted">38 more evidenced, documentation still in review</span></p>
+      <div class="bkbar"><span class="seg ok" style="width:55%"></span><span class="seg mid" style="width:42%"></span></div>
     </div>
 
     <div class="pbody"><div class="roles">
@@ -110,21 +107,21 @@
       <div class="pbody">
         <h4 class="subrule">HIPAA-Security</h4>
         
-        <p class="stmt">HIPAA does not reach HDS in the vault, so what follows is not a claim that HDS meets the Security Rule: it is what the platform supplies to an implementer that does hold a role. All forty-three requirements are answered from HDS documentation, and forty of them rest entirely on documents that have completed approval; the other three cite a procedure-execution record still in review, which is the evidence that the control actually ran on the date claimed. The safeguards behind those answers are live rather than paper: a risk analysis and risk-management plan are approved, workforce training runs continuously against a completion register, and backups run on a daily timer on both regional cores, first verified live on 2026-07-30, with a first restore rehearsal executed on 2026-07-29. Recovery at production scale is not yet demonstrated, nine requirements carry remediation HDS has committed to and not delivered, and encryption at rest uses provider-managed keys.
+        <p class="stmt">HIPAA does not reach HDS in the vault, so what follows is not a claim that HDS meets the Security Rule: it is what the platform supplies to an implementer that does hold a role. All forty-three requirements are answered from HDS documentation, and twenty of them rest entirely on documents that have completed approval; the other twenty-three cite at least one document still in review, most of them approved documents reopened for revision. The safeguards behind those answers are live rather than paper: a risk analysis and risk-management plan are maintained, workforce training runs continuously against a completion register, and backups run on a daily timer on both regional cores, first verified live on 2026-07-30, with a first restore rehearsal executed on 2026-07-29. Recovery at production scale is not yet demonstrated, nine requirements carry remediation HDS has committed to and not delivered, and encryption at rest uses provider-managed keys.
 </p>
         
       </div>
       <div class="pbody">
         <h4 class="subrule">HIPAA-Privacy</h4>
         
-        <p class="stmt">HIPAA does not reach HDS in the vault. Thirty-three of the thirty-five requirements are answered from approved HDS documentation, which is what an implementer holding a covered-entity or business-associate role inherits when it builds here. Most of this rule is the covered entity's to discharge in any case. What the platform supplies directly is the individual-rights machinery, access, amendment, accounting of disclosures and restriction, each an approved procedure, exercised in rehearsal rather than against production volume.
+        <p class="stmt">HIPAA does not reach HDS in the vault. Thirty-three of the thirty-five requirements are answered from HDS documentation, twenty-nine of them from documents that have completed approval, which is what an implementer holding a covered-entity or business-associate role inherits when it builds here. Most of this rule is the covered entity's to discharge in any case. What the platform supplies directly is the individual-rights machinery, access, amendment, accounting of disclosures and restriction, each an approved procedure, exercised in rehearsal rather than against production volume.
 </p>
         
       </div>
       <div class="pbody">
         <h4 class="subrule">HIPAA-Breach</h4>
         
-        <p class="stmt">HIPAA does not reach HDS in the vault, but the question this rule turns on is one the platform can answer: who was affected and what did they hold. The breach-scope primitive is deployed to every core with the access index backfilled, so the blast radius of a compromised token is enumerated rather than estimated, and twelve of the thirteen requirements are answered from approved documentation. The notification procedure is approved and rehearsed; no real reportable breach has exercised it.
+        <p class="stmt">HIPAA does not reach HDS in the vault, but the question this rule turns on is one the platform can answer: who was affected and what did they hold. The breach-scope primitive is deployed to every core with the access index backfilled, so the blast radius of a compromised token is enumerated rather than estimated, and twelve of the thirteen requirements are answered from HDS documentation, most of it approved documents reopened for revision and back in review. The notification procedure is rehearsed; no real reportable breach has exercised it.
 </p>
         
       </div>
@@ -140,7 +137,7 @@
           </li><li><span class="sev sev-medium">medium</span> Platform telemetry is mid-migration from a removed vendor agent to a self-hosted collector; the information-system activity review depends on that pipeline landing.
 
           <code>164.308(a)(1)(ii)(D)</code>
-          </li><li><span class="sev sev-high">high</span> Nothing is on file evidencing the Swiss hosting region's physical and environmental controls, which is where the primary store sits. The safeguards inherited there are asserted by the provider, not evidenced by a third-party audit.
+          </li><li><span class="sev sev-low">low</span> The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
 
           <code>164.310(d)(1)</code>
           <span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span></li><li><span class="sev sev-medium">medium</span> Thirty-two of thirty-five rows are unreviewed drafts. The positions are stated but not second-read.
@@ -151,7 +148,7 @@
           
           <span class="lock">🔒 procedures/security-incident-and-breach</span></li></ul>
       </details>
-      <details class="inh"><summary>Certificates HDS relies on but does not hold</summary><ul><li>AWS ISO/IEC 27001 (us-east-1 named in the certified locations), 27017, 27018 — obtained 2026-07-28</li></ul>
+      <details class="inh"><summary>Certificates HDS relies on but does not hold</summary><ul><li>AWS ISO/IEC 27001 (us-east-1 named in the certified locations), 27017, 27018 — obtained 2026-07-28</li><li>Exoscale ISO/IEC 27001 (ch-dk-2 site named in the certified locations) and SOC 2 Type II, with the data-centre operator's ISO/IEC 27001 and SOC 2 Type II — obtained 2026-12-22</li></ul>
           <p class="muted">These belong to the hosting providers and cover their infrastructure, not HDS's own practices.</p></details>
     </footer>
   </article><article class="pcard">
@@ -161,10 +158,10 @@
     </header>
 
     <div class="backing">
-      <div class="bknum"><b>41</b> of 61</div>
+      <div class="bknum"><b>18</b> of 61</div>
       <p class="bklab">requirements answered from approved HDS documentation
-        · <span class="muted">20 more evidenced, documentation still in review</span></p>
-      <div class="bkbar"><span class="seg ok" style="width:67%"></span><span class="seg mid" style="width:33%"></span></div>
+        · <span class="muted">43 more evidenced, documentation still in review</span></p>
+      <div class="bkbar"><span class="seg ok" style="width:30%"></span><span class="seg mid" style="width:70%"></span></div>
     </div>
 
     
@@ -177,7 +174,7 @@
     <p>HDS is the service organisation operating the vault; an organisation building on it is a user entity. The hosting providers are subservice organisations, carved in or out depending on the criterion.
 </p>
   </div></div>
-        <p class="stmt">Forty-five of the sixty-one Trust Services Criteria are answered from approved HDS documentation, and the remaining sixteen are evidenced by documents still moving through review. This is a readiness map: it shows which criteria the existing control environment already meets, which is what a service organisation needs before engaging an auditor. It is not an audit and confers no opinion. Twelve criteria carry open remediation, including change management, vendor management and a tamper-evident audit log.
+        <p class="stmt">Eighteen of the sixty-one Trust Services Criteria are answered from approved HDS documentation, and the remaining forty-three are evidenced by documents still moving through review. This is a readiness map: it shows which criteria the existing control environment already meets, which is what a service organisation needs before engaging an auditor. It is not an audit and confers no opinion. Twelve criteria carry open remediation, including change management, vendor management and a tamper-evident audit log.
 </p>
         
       </div>
@@ -201,20 +198,20 @@
           <code>PI1.5</code>
           </li></ul>
       </details>
-      <details class="inh"><summary>Certificates HDS relies on but does not hold</summary><ul><li>AWS SOC 2 (hosting layer only, as a subservice organisation)</li></ul>
+      <details class="inh"><summary>Certificates HDS relies on but does not hold</summary><ul><li>AWS SOC 2 (us region hosting layer only, as a subservice organisation)</li><li>Exoscale SOC 2 Type II and ISO/IEC 27001, with the data-centre operator's SOC 2 Type II and ISO/IEC 27001 (ch region hosting layer only, as subservice organisations; obtained 2026-12-22)</li></ul>
           <p class="muted">These belong to the hosting providers and cover their infrastructure, not HDS's own practices.</p></details>
     </footer>
   </article><article class="pcard">
     <header>
       <h3><a href="swiss-nlpd.html">Swiss Federal Act on Data Protection (revised FADP / nLPD)</a> </h3>
-      <p class="meta">Switzerland (extraterritorial via Art. 3 for processing affecting CH) <span class="rg">CH</span> · 30 requirements</p>
+      <p class="meta">Switzerland (extraterritorial via Art. 3 for processing affecting CH) <span class="rg">CH</span> · 29 requirements</p>
     </header>
 
     <div class="backing">
-      <div class="bknum"><b>11</b> of 30</div>
+      <div class="bknum"><b>5</b> of 29</div>
       <p class="bklab">requirements answered from approved HDS documentation
-        · <span class="muted">13 more evidenced, documentation still in review</span></p>
-      <div class="bkbar"><span class="seg ok" style="width:37%"></span><span class="seg mid" style="width:43%"></span></div>
+        · <span class="muted">16 more evidenced, documentation still in review</span></p>
+      <div class="bkbar"><span class="seg ok" style="width:17%"></span><span class="seg mid" style="width:55%"></span></div>
     </div>
 
     
@@ -227,9 +224,9 @@
     <p>The individual's vault. HDS determines the purposes and means of operating it, so HDS is the controller under the Act. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
 </p>
   </div></div>
-        <p class="stmt">Swiss residency is the strongest part of this position: the ch region runs on Swiss infrastructure and the data does not leave it, which is what most of this Act's residency and transfer concern is about. Thirteen of the thirty requirements rest on approved documentation and eleven more are evidenced by documents in review, the same pipeline as the GDPR. Six articles are recorded as out of scope because they address federal bodies or obligations that attach only to the controller, marked on the rows themselves rather than omitted.
+        <p class="stmt">Swiss residency is the strongest part of this position: the ch region runs on Swiss infrastructure and the data does not leave it, which is what most of this Act's residency and transfer concern is about. Five of the twenty-nine requirements rest on approved documentation and sixteen more are evidenced by documents in review, the same pipeline as the GDPR. Eight articles are recorded as out of scope because they address federal authorities, controllers established abroad, or decisions that rest with the controller alone, marked on the rows themselves rather than omitted.
 </p>
-        <p class="notproc"><b>What building on HDS does not create.</b> HDS is not an processor for this product, and the matrix does not offer that arrangement. Acting as a processor would require processing on a controller's instructions and returning or deleting the data at its choice. HDS acts on the individual's permissions, the individual exercises their rights directly from their own dashboard, and HDS cannot delete an individual's vault at a third party's direction. An organisation that receives data an individual chose to share with it is an independent controller of what it holds, not a controller instructing HDS. Any future engagement in which HDS genuinely does process on instructions falls outside this matrix and carries its own documentation.
+        <p class="notproc"><b>What building on HDS does not create.</b> HDS is not a processor for this product, and the matrix does not offer that arrangement. Acting as a processor would require processing on a controller's instructions and returning or deleting the data at its choice. HDS acts on the individual's permissions, the individual exercises their rights directly from their own dashboard, and HDS cannot delete an individual's vault at a third party's direction. An organisation that receives data an individual chose to share with it is an independent controller of what it holds, not a controller instructing HDS. Any future engagement in which HDS genuinely does process on instructions falls outside this matrix and carries its own documentation.
 </p>
       </div>
 
@@ -238,13 +235,13 @@
     <footer class="pfoot">
       <span class="as as-self-assessed">self-assessed</span>
       <details class="gaps"><summary>3 open items HDS is tracking</summary>
-        <ul><li><span class="sev sev-high">high</span> Nothing is on file evidencing the Swiss hosting region's physical and environmental controls. The safeguards HDS inherits there are asserted by the provider rather than evidenced by a third-party audit, and the provider's public encryption statement is a product claim, not an attestation.
+        <ul><li><span class="sev sev-low">low</span> The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
 
           
           <span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span></li><li><span class="sev sev-medium">medium</span> The processor-side register lacks retention periods on the recruitment, CRM and contact-mailbox activities, the same gap as the GDPR Art.30 row.
 
           <code>Art.12</code>
-          </li><li><span class="sev sev-medium">medium</span> Only one of the thirty rows has completed review. The rest are drafts that state HDS's position but have not been checked by a second reader.
+          </li><li><span class="sev sev-medium">medium</span> Only one of the twenty-nine rows has completed review. The rest are drafts that state HDS's position but have not been checked by a second reader.
 
           
           <span class="lock">🔒 gdpr/registers/records-of-processing</span></li></ul>
@@ -279,7 +276,7 @@
   its answer in the browser, so scraping that page returns an empty result. The whole matrix is
   published as text instead: <a href="llms.txt">llms.txt</a> for the model, HDS's position per
   framework and the rules for computing an implementer's answer, and
-  <a href="llms-full.txt">llms-full.txt</a> for all 229 requirements across the three layers
+  <a href="llms-full.txt">llms-full.txt</a> for all 228 requirements across the three layers
   (per framework: <a href="llms-gdpr.txt">GDPR</a>, <a href="llms-hipaa-breach.txt">HIPAA-Breach</a>, <a href="llms-hipaa-privacy.txt">HIPAA-Privacy</a>, <a href="llms-hipaa-security.txt">HIPAA-Security</a>, <a href="llms-soc2.txt">SOC 2</a>, <a href="llms-swiss-nlpd.txt">Swiss nLPD</a>).</p>
 </footer>
 </body></html>

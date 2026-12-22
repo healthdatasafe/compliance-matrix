@@ -32,20 +32,20 @@ being built cannot be described publicly, write instead to
 HDS's own position on HIPAA-Security:
   - vault: HDS is not-applicable. Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
   External assurance: self-assessed. No HIPAA audit, no independent Security Rule assessment and no third-party report covers HDS. The attestations on file belong to the hosting providers and cover their facilities, not HDS's practices.
-  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001 (us-east-1 named in the certified locations), 27017, 27018 — obtained 2026-07-28
-  Evidence: 31 of 43 requirements answered from approved HDS documentation (43 cite internal evidence), as of 2026-12-11.
+  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001 (us-east-1 named in the certified locations), 27017, 27018 — obtained 2026-07-28; Exoscale ISO/IEC 27001 (ch-dk-2 site named in the certified locations) and SOC 2 Type II, with the data-centre operator's ISO/IEC 27001 and SOC 2 Type II — obtained 2026-12-22
+  Evidence: 20 of 43 requirements answered from approved HDS documentation (43 cite internal evidence), as of 2026-12-22.
   HIPAA does not reach HDS in the vault, so what follows is not a claim that HDS meets the
   Security Rule: it is what the platform supplies to an implementer that does hold a role.
-  All forty-three requirements are answered from HDS documentation, and forty of them rest
-  entirely on documents that have completed approval; the other three cite a
-  procedure-execution record still in review, which is the evidence that the control
-  actually ran on the date claimed. The safeguards behind those answers are live rather
-  than paper: a risk analysis and risk-management plan are approved, workforce training
-  runs continuously against a completion register, and backups run on a daily timer on
-  both regional cores, first verified live on 2026-07-30, with a first restore rehearsal
-  executed on 2026-07-29. Recovery at production scale is not yet demonstrated, nine
-  requirements carry remediation HDS has committed to and not delivered, and encryption at
-  rest uses provider-managed keys.
+  All forty-three requirements are answered from HDS documentation, and twenty of them
+  rest entirely on documents that have completed approval; the other twenty-three cite at
+  least one document still in review, most of them approved documents reopened for
+  revision. The safeguards behind those answers are live rather than paper: a risk
+  analysis and risk-management plan are maintained, workforce training runs continuously
+  against a completion register, and backups run on a daily timer on both regional cores,
+  first verified live on 2026-07-30, with a first restore rehearsal executed on
+  2026-07-29. Recovery at production scale is not yet demonstrated, nine requirements
+  carry remediation HDS has committed to and not delivered, and encryption at rest uses
+  provider-managed keys.
   NOTE: Consent is not delegation. When an individual grants a clinician or an application
   access to their own vault, that access flows from their consent, not from anyone
   instructing HDS, so it creates no business associate relationship: not with the
@@ -59,7 +59,7 @@ HDS's own position on HIPAA-Security:
   Known gaps in HDS's own position:
   - [high] Addressable encryption at rest rests on provider-managed keys. Neither customer-managed keys nor end-to-end encryption is available, so a compromise of the hosting layer is not cryptographically contained. (refs: 164.312(a)(2)(iv))
   - [medium] Platform telemetry is mid-migration from a removed vendor agent to a self-hosted collector; the information-system activity review depends on that pipeline landing. (refs: 164.308(a)(1)(ii)(D))
-  - [high] Nothing is on file evidencing the Swiss hosting region's physical and environmental controls, which is where the primary store sits. The safeguards inherited there are asserted by the provider, not evidenced by a third-party audit. (refs: 164.310(d)(1))
+  - [low] The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31. (refs: 164.310(d)(1))
 
 ## hipaa-security 164.308(a)(1)(i) — Security management process — standard
   Requirement: Implement policies and procedures to prevent, detect, contain, and correct
@@ -235,7 +235,6 @@ HDS's own position on HIPAA-Security:
     designated separately (see hipaa-privacy §164.530(a)). A partner running ePHI on HDS
     names their own security official.
     Evidence: internal:hipaa/policies/assigned-security-responsibility, internal:hipaa/registers/designated-roles
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Designate and document your own security official.
@@ -491,7 +490,7 @@ HDS's own position on HIPAA-Security:
     service level are not yet defined, so currency rests on practice rather than on a
     control that can be evidenced; HDS records that as an open risk-analysis item. Partners
     must protect their own workstations and any infrastructure they operate outside HDS.
-    Evidence: internal:hipaa/policies/malware-protection
+    Evidence: internal:hipaa/policies/malware-protection, internal:hipaa/procedures/vulnerability-management
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Operate and document anti-malware controls on your own endpoints and infrastructure.
@@ -636,7 +635,6 @@ HDS's own position on HIPAA-Security:
     advisory affecting the deployed release enters HDS's incident procedure as a provider
     notification.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Run and document your own incident-response procedures.
@@ -1007,14 +1005,13 @@ HDS's own position on HIPAA-Security:
     environment per region, binds a deployment to that region's data residency, and holds
     the provider attestations on file. The facility-control hardware itself remains the
     certified provider's; HDS's contribution is selection, documentation and the residency
-    guarantee. Evidence grades differ by region: the US region (AWS, us-east-1) is evidenced
-    by independent third-party attestations obtained 2026-07-28 and on file (SOC 2 Type II
-    with a continued-operations letter, ISO/IEC 27001 with us-east-1 named in the certified
-    locations, 27017 and 27018). The Swiss region is contractually assured but not yet
-    evidenced: nothing is on file for it, and the provider's audit clause is the route to
-    closing that.
+    guarantee. Both regions are evidenced by third-party attestations on file (US since
+    2026-07-28, Switzerland since 2026-12-22): for the US region (AWS, us-east-1), SOC 2
+    Type II with a continued-operations letter, ISO/IEC 27001 with us-east-1 named in the
+    certified locations, 27017 and 27018; for the Swiss region (Exoscale, ch-dk-2), ISO/IEC
+    27001 with the site named in the certified locations and SOC 2 Type II, with the
+    data-centre operator's ISO/IEC 27001 and SOC 2 Type II.
     Evidence: internal:hipaa/policies/physical-safeguards, internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects, stores-phi-copy]; basis: integration
     Rely on the HDS-selected hosting region for the server-side facility controls; you
@@ -1042,13 +1039,11 @@ HDS's own position on HIPAA-Security:
     Detail: HDS does not operate its own data centres; it deploys open-pryv.io onto
     certified infrastructure in the EU/Switzerland and US regions. The
     facility-access-control specification is satisfied at the server tier by the provider's
-    attested controls, which HDS records in its hosting-provider register. Evidence grades
-    differ by region: the US region's facility controls rest on third-party attestations on
-    file since 2026-07-28; the Swiss region's rest on contract alone, with no attestation
-    yet obtained. The implementer's own facilities (offices where workforce members access
+    attested controls, which HDS records in its hosting-provider register. Both regions are
+    evidenced by third-party attestations on file (US since 2026-07-28, Switzerland since
+    2026-12-22). The implementer's own facilities (offices where workforce members access
     ePHI) remain their responsibility.
     Evidence: internal:hipaa/registers/hosting-provider-attestations, internal:hipaa/policies/physical-safeguards
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects, stores-phi-copy]; basis: integration
     Inherit the server-tier facility controls from the HDS hosting region; implement and
@@ -1142,17 +1137,15 @@ HDS's own position on HIPAA-Security:
     subject's data can be transferred or archived discretely.
     Detail: The server-tier device-and-media-controls obligation (secure disposal, media
     re-use, sanitisation) is satisfied by the hosting provider's attested controls, recorded
-    in the HDS hosting-provider register, where the US region is evidenced by attestations
-    on file and the Swiss region rests on contract alone. At the application tier,
-    open-pryv.io's per-user data model means an individual subject's ePHI can be exported
-    and moved as a discrete unit. Production volumes are encrypted at rest (hosting-layer
-    full-volume encryption, every region, since 2026-06-26), so decommissioned server media
-    are protected by construction; a per-subject export leaving the platform is a fresh
-    plaintext artefact, and encrypting it in transport/storage remains the mover's
-    responsibility — HDS documents this boundary explicitly.
+    in the HDS hosting-provider register; both regions are evidenced by third-party
+    attestations on file (US since 2026-07-28, Switzerland since 2026-12-22). At the
+    application tier, open-pryv.io's per-user data model means an individual subject's ePHI
+    can be exported and moved as a discrete unit. Production volumes are encrypted at rest
+    (hosting-layer full-volume encryption, every region, since 2026-06-26), so
+    decommissioned server media are protected by construction; a per-subject export leaving
+    the platform is a fresh plaintext artefact, and encrypting it in transport/storage
+    remains the mover's responsibility — HDS documents this boundary explicitly.
     Evidence: internal:hipaa/registers/hosting-provider-attestations, internal:hipaa/procedures/media-controls, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
-    PLANNED (doc, impact low): Swiss region only. The US region's media-sanitisation evidence is on file (AWS third-party attestations obtained 2026-07-28), so the collection remediation is discharged for that half. Nothing is on file for the Swiss region, whose provider is contractually obliged to supply a current ISO/IEC 27001 certificate and SOC 2 Type II summary on request; obtaining them is the remaining remediation.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [stores-phi-copy]; basis: integration
     Inherit server-tier media sanitisation from the hosting provider; apply your own at-rest
@@ -1398,24 +1391,24 @@ HDS's own position on HIPAA-Security:
   HDS: configurable (effort saved: medium)
     The platform provides an operator-held administrative access mechanism that serves as a
     break-glass path to ePHI during an emergency, and every action taken under it is
-    captured by the per-user audit log. HDS runs its own approved procedure over that
-    mechanism: the Security Official authorises each grant with a stated scope and
-    justification, time-boxes it to 24 hours by default, and reviews the audit and host logs
-    against the grant within two business days. An implementer authors the equivalent
-    procedure for its own workload.
+    captured by the per-user audit log. HDS runs its own procedure over that mechanism: the
+    Security Official authorises each grant with a stated scope and justification,
+    time-boxes it to 24 hours by default, and reviews the audit and host logs against the
+    grant within two business days. An implementer authors the equivalent procedure for its
+    own workload.
     Detail: Routine access to a user's ePHI is by the user and their granted tokens; this
     procedure covers the exceptional operator-level case, such as assisting an individual
     locked out during an outage or validating a disaster-recovery restore. Temporary
     credentials are revoked on completion and the time box confirmed closed. One grant is
-    standing rather than per-incident: HDS Leadership holds administrative access to the
-    provider consoles and does not use it, as the means by which HDS can revoke the Security
-    Official's own access, so that no single individual can lock the organisation out of its
-    infrastructure. That grant carries the mandated multi-factor authentication, is reviewed
-    on the quarterly access-review cadence (first cycle 2026-07-30, confirmed still unused),
-    and rests on attestation by signature rather than a captured configuration record, a
+    standing rather than per-incident: the Security Deputy holds administrative access to
+    the provider consoles and does not use it, as the means by which HDS can revoke the
+    Security Official's own access, so that no single individual can lock the organisation
+    out of its infrastructure. The grant is reviewed on the quarterly access-review cadence;
+    the 2026-12-21 cycle found it in place on one hosting provider only, as a shared
+    sign-in, and it is being completed on the second with multi-factor authentication. It
+    rests on attestation by signature rather than a captured configuration record, a
     residual HDS has accepted.
     Evidence: internal:hipaa/procedures/emergency-access
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: configurable
     applies_when: [connects, stores-phi-copy]; basis: integration
     Define and document your emergency-access procedure — who may invoke break-glass access,
@@ -1526,7 +1519,6 @@ HDS's own position on HIPAA-Security:
     us1 on the Security Official's attestation, since AWS EBS encryption is opt-in per
     volume and vendor documentation cannot establish it is in force.
     Evidence: internal:hipaa/policies/encryption, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: configurable
     applies_when: [stores-phi-copy]; basis: integration
     HDS encrypts ePHI at rest with provider-managed keys. In your own risk analysis, decide
@@ -1667,7 +1659,6 @@ HDS's own position on HIPAA-Security:
     substrate; the implementer defines the written review cadence (see
     §164.308(a)(1)(ii)(D)) and who performs it.
     Evidence: internal:hipaa/policies/audit-controls
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects, stores-phi-copy]; basis: integration
     Define and document your audit-review cadence and who performs it; retain the review
@@ -1721,7 +1712,6 @@ HDS's own position on HIPAA-Security:
     operates these primitives and documents its integrity policy; the implementer owns the
     surrounding procedural obligation.
     Evidence: internal:hipaa/policies/integrity
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [stores-phi-copy]; basis: entity
     Author your integrity policy — change-control, who may alter records, and how
@@ -1794,7 +1784,6 @@ HDS's own position on HIPAA-Security:
     where an implementer's risk analysis demands stronger tamper-proofing, they layer in
     content-integrity verification themselves.
     Evidence: internal:hipaa/policies/integrity
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: configurable
     applies_when: [stores-phi-copy]; basis: integration
     Decide, per your risk analysis, whether the platform's versioning + audit evidence
@@ -1947,15 +1936,16 @@ HDS's own position on HIPAA-Security:
     Detail: Every request reaching ePHI through the API must present a valid access token,
     so the platform verifies the requester before any access is granted; credentials are
     stored one-way hashed in a separately access-controlled namespace. The MFA mandate
-    covers the provider consoles, the code-hosting organisation carrying deploy rights, and
-    administrative access to the platform hosts, because those are the surfaces from which
-    production can be reached. It is attested by the Security Official rather than
-    demonstrated by a captured configuration record, and HDS records that evidence gap as an
-    accepted residual. This control governs the platform path; privileged infrastructure
-    access is a separate path covered under access authorization. An implementer decides the
-    MFA position for its own workforce and its own users.
+    covers the provider consoles, the code-hosting organisation carrying deploy rights, the
+    DNS provider account and administrative access to the platform hosts; enforcement is
+    still pending on one hosting console and on the code-hosting organisation (found at the
+    2026-12-21 access review, under way). It is attested by the Security Official rather
+    than demonstrated by a captured configuration record, and HDS records that evidence gap
+    as an accepted residual. This control governs the platform path; privileged
+    infrastructure access is a separate path covered under access authorization. An
+    implementer decides the MFA position for its own workforce and its own users.
     Evidence: internal:hipaa/policies/authentication
-    Evidence backing: every internal document cited above has completed approval.
+    PLANNED (procedure, impact medium): Enforcement of the workforce MFA mandate on one hosting console and on the code-hosting organisation, found missing at the 2026-12-21 access review, under way.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects]; basis: integration
     Decide and document your authentication strength (e.g. whether MFA is required, and for

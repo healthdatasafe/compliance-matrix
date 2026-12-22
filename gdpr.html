@@ -37,7 +37,7 @@
     <p>The individual's vault. HDS determines the purposes and means of operating it, so HDS is the Art.4(7) controller. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
 </p>
   </div></div>
-      <p class="stmt">HDS operates a GDPR programme rather than holding a GDPR credential. A Data Protection Officer was designated on 2026-07-17, a controller-side record of processing activities under Art.30(1) is maintained with eight live activities, and the platform supplies the technical measures the articles require. The Art.30(2) processor record is deliberately empty: HDS processes on no controller's instructions, so there is nothing true to record there. This is the least settled of the four frameworks on paper: three requirements rest on fully approved documentation and thirty-eight more are evidenced by documents still in review. The two material open items are the transfer stack for the US hosting layer, where the AWS DPA, the EU and Swiss standard contractual clauses and the transfer impact assessment are not yet executed, and HDS's own DPIA process, which is drafted but not yet operating.
+      <p class="stmt">HDS operates a GDPR programme rather than holding a GDPR credential. A Data Protection Officer was designated on 2026-07-17, a controller-side record of processing activities under Art.30(1) is maintained with eight live activities, and the platform supplies the technical measures the articles require. The Art.30(2) processor record is deliberately empty: HDS processes on no controller's instructions, so there is nothing true to record there. This is the least settled of the four frameworks on paper: one requirement rests on fully approved documentation and forty more are evidenced by documents still in review. The US hosting layer's transfer rests on the Data Privacy Framework certification of the hosting provider, with standard contractual clauses as fallback. The material open item is HDS's own DPIA process, which is drafted but not yet operating.
 </p>
       <p class="notproc"><b>What building on HDS does not create.</b>
         HDS is not an Art.28 processor for this product, and the matrix does not offer that arrangement. Art.28(3) requires processing on the controller's documented instructions, assistance with data subject rights, and deletion or return of the data at the controller's choice. HDS acts on the individual's permissions, the individual exercises their rights directly from their own dashboard, and HDS cannot delete an individual's vault at a third party's direction. An organisation that receives data an individual chose to share with it is an independent controller of what it holds, not a controller instructing HDS. Any future engagement in which HDS genuinely does process on instructions falls outside this matrix and carries its own documentation.
@@ -449,9 +449,14 @@ controller's editorial responsibility.
 clientData preserved per version) and, for cross-account flows, the
 consent/* event sequence carried by the CMC plugin. Withdrawal is a full
 revoke or a permission scope-down, both versioned and auditable. Granular
-consent is expressed as separate per-purpose accesses.
+consent is expressed as separate per-purpose accesses. For the vault,
+HDS obtains its own explicit consent to process health data as a
+separate act, distinct from accepting the Terms, at registration or at
+next sign-in; each act is recorded with its document version and date
+in the individual's account, and withdrawing it means deleting the
+account.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 gdpr/policies/lawful-basis-and-consent</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li>doc: https://www.healthdatasafe.org/users/health-data-consent/</li><li>doc: https://www.healthdatasafe.org/legal/manifest.json</li><li><span class="lock">🔒 gdpr/policies/lawful-basis-and-consent</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">
@@ -515,9 +520,14 @@ controller.
 mints accesses listing only the subtrees they may touch, and records the
 Art.9(2) lit-letter on the access. Per-stream (not per-field) permission
 granularity means events mixing ordinary and special-category fields must
-be split into distinct event-types.
+be split into distinct event-types. For the vault, HDS is the controller
+and obtains its own explicit consent to process health data as a
+separate act, distinct from accepting the Terms, at registration or at
+next sign-in; each act is recorded with its document version and date
+in the individual's account, and withdrawing it means deleting the
+account.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 gdpr/policies/lawful-basis-and-consent</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li>doc: https://www.healthdatasafe.org/users/health-data-consent/</li><li>doc: https://www.healthdatasafe.org/legal/manifest.json</li><li><span class="lock">🔒 gdpr/policies/lawful-basis-and-consent</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">
@@ -966,7 +976,7 @@ policy to complete erasure.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b configurable">configurable</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl medium" title="The audit.onUserDelete setting ships and is deployed, with erase and keep both usable; its third mode, pseudonymise (audit-row PII null-out), is enumerated but refused at boot because the audit-row null-out itself is not implemented. This row's erasure-vs-audit-retention position stays partial until that lands upstream and HDS deploys it. — upstream: proposals/audit-on-user-delete.md">⏳ platform</span></div>
+      <div class="lh">HDS <span class="b configurable">configurable</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl medium" title="The audit.onUserDelete setting ships and is deployed, with erase and keep both usable; its third mode, pseudonymise (audit-row PII null-out), is enumerated but refused at boot because the audit-row null-out itself is not implemented. This row's erasure-vs-audit-retention position stays partial until that lands upstream and HDS deploys it. — upstream: proposals/audit-on-user-delete.md">⏳ platform</span><span class="pl medium" title="A replicated erasure ledger, so that deletions made after a lost host's last nightly copy of the per-core erasure log are not lost; the per-core log and the restore replay are in place. — 🔒 hipaa/procedures/disaster-recovery-plan">⏳ procedure</span></div>
       <p>Per-user erasure is a single API call that deletes the subject's live
 data, attachments and audit rows. How far erasure extends into backups
 depends on the storage engine and backup-rotation policy; HDS operates a
@@ -985,8 +995,13 @@ platform's `audit.onUserDelete: pseudonymise` mode (null out audit-row
 PII via the now-shipped `randomAlias` primitive while preserving
 forensic value) remains unavailable — refused at boot upstream until
 the audit-row null-out lands — so erasure-vs-audit-retention on HDS
-resolves through `erase` (default) or `keep`, not pseudonymisation. The
-operator-facing healthdatasafe.org `/users/data-deletion` page surfaces
+resolves through `erase` (default) or `keep`, not pseudonymisation.
+Because the per-user audit log goes with the account, the evidence of
+an account deletion is a per-core erasure log kept outside the account
+(in place on every core since 2026-10-09), and a restore deletes again
+every account in that log before serving anyone (disaster-recovery
+plan, step 5); residual: deletions made after a lost host's last
+nightly copy of the log. The operator-facing healthdatasafe.org `/users/data-deletion` page surfaces
 the portability tool as the first step (&quot;Before You Delete — Download a
 Copy&quot;) so the subject's right to a copy under Art.20 is exercised
 ahead of an irreversible erasure.
@@ -1784,7 +1799,7 @@ runs CI test matrices and a monitored, alert-wired production environment; the
 controller runs its own organisational testing regime.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/policies/encryption</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/transmission-security</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/policies/access-control</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/risk/at-rest-encryption</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/evidence/at-rest-encryption-verification</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -1970,7 +1985,7 @@ deployment.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl low" title="HDS's own DPIA process is being stood up: the DPIA procedure (baseline) and its record template are drafted in the internal pipeline; the first executed assessment is the tracked remainder. — 🔒 gdpr/procedures/dpia">⏳ procedure</span></div>
+      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl low" title="HDS's own DPIA process is being stood up: the DPIA procedure (baseline) and its record template are drafted in the internal pipeline, and a first DPIA record is open (draft) for a new connector activity; the platform DPIA is still owed. — 🔒 gdpr/procedures/dpia">⏳ procedure</span></div>
       <p>The DPIA is a written assessment the controller produces; HDS supplies
 inputs: data-residency facts, audit and access descriptions of the
 processing flow, system-stream isolation as the sensitive-data
@@ -2083,7 +2098,7 @@ Publishing a public DPO contact point through the service-info
 convention is the Art.38 follow-up, tracked on that row.
 </p></details>
       <ul class="ev"><li><span class="lock">🔒 hipaa/registers/designated-roles</span> <span class="onreq">available on request</span></li></ul>
-      <span class="apv" title="Every internal document cited by this row has completed approval. The absence of this marker on another row is not a negative claim: most rows without it cite no internal document at all.">✓ backed by approved documentation</span>
+      
     </div>
     <div class="layer impl">
       <div class="lh">Implementer</div>
@@ -2411,8 +2426,9 @@ factors should a fine be considered.
 the region is chosen by the individual when they register their vault
 rather than assigned by an organisation. a vault in the switzerland
 region keeps eu and eea data under an adequacy regime, so no chapter-v
-analysis is needed; the us region is an international transfer
-requiring an art.45 or art.46 mechanism. where a transfer is
+analysis is needed; the us region is an international transfer, which
+hds grounds on the importer's eu-us / swiss-us data privacy framework
+certification, with standard contractual clauses as fallback. where a transfer is
 intentional, the recipient and legal basis are recorded on the access,
 making compliance auditable per transfer.
 " data-planned="0">
@@ -2440,8 +2456,9 @@ rather than per system.
 the region is chosen by the individual when they register their vault
 rather than assigned by an organisation. A vault in the Switzerland
 region keeps EU and EEA data under an adequacy regime, so no Chapter-V
-analysis is needed; the US region is an international transfer
-requiring an Art.45 or Art.46 mechanism. Where a transfer is
+analysis is needed; the US region is an international transfer, which
+HDS grounds on the importer's EU-US / Swiss-US Data Privacy Framework
+certification, with standard contractual clauses as fallback. Where a transfer is
 intentional, the recipient and legal basis are recorded on the access,
 making compliance auditable per transfer.
 </p>
@@ -2503,10 +2520,13 @@ regulatory responsibility of whoever relies on it.
 </p>
       <details><summary>detail</summary><p>The region is the individual's choice at registration, and the hosting
 recorded per user proves residency; an organisation can read it but
-cannot set it. The US region is not an adequacy-based transfer for
-general EU data and needs Art.46 safeguards instead.
+cannot set it. The US region is grounded on the EU-US and Swiss-US
+Data Privacy Framework adequacy decisions for certified importers: the
+US hosting provider is certified, and HDS records the basis, the
+contracting chain and the evidence on file in an internal transfer
+record.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 gdpr/policies/international-transfers</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li><span class="lock">🔒 gdpr/policies/international-transfers</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/hosting-provider-attestations</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 gdpr/risk/us-region-transfer-record</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">
@@ -2526,17 +2546,16 @@ processors.
       </div>
     </div>
   </div>
-</article><article class="req" id="req-art-46" data-coverage="facilitated" data-personas="controller processor" data-text="art.46 transfers subject to appropriate safeguards a vault registered in the us region is a transfer that needs an art.46
-safeguard, typically standard contractual clauses. hds records the
+</article><article class="req" id="req-art-46" data-coverage="facilitated" data-personas="controller processor" data-text="art.46 transfers subject to appropriate safeguards where no adequacy decision covers a transfer, an art.46 safeguard,
+typically standard contractual clauses, is needed. hds records the
 chosen mechanism on the transferring access clientdata so the art.30
 transfers register is derivable. hds's own upstream instrument for the
-us hosting layer is still being executed: the aws hipaa baa is in
-force, while the gdpr dpa plus eu and swiss standard contractual
-clauses with the transfer impact assessment are the tracked remainder
-(see the planned chip). until those are signed and recorded, us-region
-transfers rest on the hipaa instrument alone. the safeguard documents
-themselves are legal artefacts of whoever concludes them.
-" data-planned="1">
+us hosting layer is in place: the aws hipaa baa, and the data privacy
+framework basis (art.45) for the certified hosting provider, with the
+standard contractual clauses incorporated in the provider's dpa as
+fallback rather than as the primary instrument. the safeguard
+documents themselves are legal artefacts of whoever concludes them.
+" data-planned="0">
   <h3><code>Art.46</code> Transfers subject to appropriate safeguards <span class="draft">draft</span></h3>
   <p class="text">Absent an adequacy decision, a transfer requires appropriate safeguards
 such as SCCs, BCRs or approved codes.
@@ -2557,17 +2576,16 @@ access version chain.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl high" title="Execution of the AWS GDPR DPA plus EU/Swiss SCCs with the transfer impact assessment for the US hosting layer is the tracked remediation (the HIPAA BAA is already in force; the crossing is pseudonymised since 2026-06-24, which strengthens the TIA). — 🔒 gdpr/policies/international-transfers">⏳ doc</span></div>
-      <p>A vault registered in the US region is a transfer that needs an Art.46
-safeguard, typically standard contractual clauses. HDS records the
+      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">CH</span><span class="rg">US</span> </div>
+      <p>Where no adequacy decision covers a transfer, an Art.46 safeguard,
+typically standard contractual clauses, is needed. HDS records the
 chosen mechanism on the transferring access clientData so the Art.30
 transfers register is derivable. HDS's own upstream instrument for the
-US hosting layer is still being executed: the AWS HIPAA BAA is in
-force, while the GDPR DPA plus EU and Swiss standard contractual
-clauses with the transfer impact assessment are the tracked remainder
-(see the planned chip). Until those are signed and recorded, US-region
-transfers rest on the HIPAA instrument alone. The safeguard documents
-themselves are legal artefacts of whoever concludes them.
+US hosting layer is in place: the AWS HIPAA BAA, and the Data Privacy
+Framework basis (Art.45) for the certified hosting provider, with the
+standard contractual clauses incorporated in the provider's DPA as
+fallback rather than as the primary instrument. The safeguard
+documents themselves are legal artefacts of whoever concludes them.
 </p>
       <details><summary>detail</summary><p>The transfer surfaces, which are access-bound counterparty fetches,
 the region a vault sits in, and subprocessor outbound flows, each
@@ -2575,7 +2593,7 @@ carry the mechanism reference on the relevant artefact. HDS persists
 the references with versioning and audit; whoever makes the transfer
 concludes the safeguard instrument.
 </p></details>
-      <ul class="ev"><li><span class="lock">🔒 gdpr/policies/international-transfers</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/risk/cross-core-residency-data-flow</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li><span class="lock">🔒 gdpr/policies/international-transfers</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/registers/subprocessor-register</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 gdpr/risk/us-region-transfer-record</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">
@@ -2810,7 +2828,7 @@ arising from this Article alone.
   its answer in the browser, so scraping that page returns an empty result. The whole matrix is
   published as text instead: <a href="llms.txt">llms.txt</a> for the model, HDS's position per
   framework and the rules for computing an implementer's answer, and
-  <a href="llms-full.txt">llms-full.txt</a> for all 229 requirements across the three layers
+  <a href="llms-full.txt">llms-full.txt</a> for all 228 requirements across the three layers
   (per framework: <a href="llms-gdpr.txt">GDPR</a>, <a href="llms-hipaa-breach.txt">HIPAA-Breach</a>, <a href="llms-hipaa-privacy.txt">HIPAA-Privacy</a>, <a href="llms-hipaa-security.txt">HIPAA-Security</a>, <a href="llms-soc2.txt">SOC 2</a>, <a href="llms-swiss-nlpd.txt">Swiss nLPD</a>).</p>
 </footer>
 </body></html>

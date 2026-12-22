@@ -32,19 +32,19 @@ being built cannot be described publicly, write instead to
 HDS's own position on GDPR:
   - vault: HDS is controller. The individual's vault. HDS determines the purposes and means of operating it, so HDS is the Art.4(7) controller. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
   External assurance: self-assessed. No supervisory-authority certification under Art.42, no independent audit and no readiness review has been performed against this scope. Every claim below is HDS's own assessment of HDS, reviewed internally only.
-  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001, 27017 and 27018 (us region hosting layer, obtained 2026-07-28)
-  Evidence: 3 of 47 requirements answered from approved HDS documentation (41 cite internal evidence), as of 2026-12-11.
+  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001, 27017 and 27018 (us region hosting layer, obtained 2026-07-28); Exoscale ISO/IEC 27001 (ch-dk-2 site named in the certified locations) and SOC 2 Type II, with the data-centre operator's ISO/IEC 27001 and SOC 2 Type II (ch region hosting layer, obtained 2026-12-22)
+  Evidence: 1 of 47 requirements answered from approved HDS documentation (41 cite internal evidence), as of 2026-12-22.
   HDS operates a GDPR programme rather than holding a GDPR credential. A Data Protection
   Officer was designated on 2026-07-17, a controller-side record of processing activities
   under Art.30(1) is maintained with eight live activities, and the platform supplies the
   technical measures the articles require. The Art.30(2) processor record is deliberately
   empty: HDS processes on no controller's instructions, so there is nothing true to record
-  there. This is the least settled of the four frameworks on paper: three requirements
-  rest on fully approved documentation and thirty-eight more are evidenced by documents
-  still in review. The two material open items are the transfer stack for the US hosting
-  layer, where the AWS DPA, the EU and Swiss standard contractual clauses and the transfer
-  impact assessment are not yet executed, and HDS's own DPIA process, which is drafted but
-  not yet operating.
+  there. This is the least settled of the four frameworks on paper: one requirement rests
+  on fully approved documentation and forty more are evidenced by documents still in
+  review. The US hosting layer's transfer rests on the Data Privacy Framework
+  certification of the hosting provider, with standard contractual clauses as fallback.
+  The material open item is HDS's own DPIA process, which is drafted but not yet
+  operating.
   NOTE: HDS is not an Art.28 processor for this product, and the matrix does not offer
   that arrangement. Art.28(3) requires processing on the controller's documented
   instructions, assistance with data subject rights, and deletion or return of the data at
@@ -55,8 +55,7 @@ HDS's own position on GDPR:
   controller instructing HDS. Any future engagement in which HDS genuinely does process on
   instructions falls outside this matrix and carries its own documentation.
   Known gaps in HDS's own position:
-  - [high] Nothing is on file evidencing the Swiss hosting region's physical and environmental controls. The safeguards HDS inherits there are asserted by the provider rather than evidenced by a third-party audit, and the provider's public encryption statement is a product claim, not an attestation.
-  - [high] Art.46 transfer stack for the US hosting layer is not executed: the AWS GDPR DPA, EU and Swiss SCCs and the transfer impact assessment are all outstanding. (refs: Art.46)
+  - [low] The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
   - [medium] The Art.30 register carries no retention period on the recruitment, CRM and contact-mailbox rows, and its Art.30(2) half stays empty until the first partner DPA is signed. (refs: Art.30)
   - [medium] Art.32 encryption rests on provider-managed keys. End-to-end or operator-held-key encryption, where the server never holds plaintext, is queued upstream and not shipped. (refs: Art.32)
   - [medium] The audit.onUserDelete pseudonymise mode is refused at boot upstream, so the Art.17 erasure story is complete only in its erase and keep modes. (refs: Art.17)
@@ -696,7 +695,11 @@ HDS's own position on GDPR:
     preserved per version) and, for cross-account flows, the consent/* event sequence
     carried by the CMC plugin. Withdrawal is a full revoke or a permission scope-down, both
     versioned and auditable. Granular consent is expressed as separate per-purpose accesses.
-    Evidence: internal:gdpr/policies/lawful-basis-and-consent
+    For the vault, HDS obtains its own explicit consent to process health data as a separate
+    act, distinct from accepting the Terms, at registration or at next sign-in; each act is
+    recorded with its document version and date in the individual's account, and withdrawing
+    it means deleting the account.
+    Evidence: doc:https://www.healthdatasafe.org/users/health-data-consent/, doc:https://www.healthdatasafe.org/legal/manifest.json, internal:gdpr/policies/lawful-basis-and-consent
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Write the consent UX and notice text; HDS preserves and versions the record but does not
@@ -762,8 +765,12 @@ HDS's own position on GDPR:
     Detail: Recommended layout reserves top-level subtrees per Art.9(1) category, mints
     accesses listing only the subtrees they may touch, and records the Art.9(2) lit-letter
     on the access. Per-stream (not per-field) permission granularity means events mixing
-    ordinary and special-category fields must be split into distinct event-types.
-    Evidence: internal:gdpr/policies/lawful-basis-and-consent, internal:hipaa/policies/access-control
+    ordinary and special-category fields must be split into distinct event-types. For the
+    vault, HDS is the controller and obtains its own explicit consent to process health data
+    as a separate act, distinct from accepting the Terms, at registration or at next
+    sign-in; each act is recorded with its document version and date in the individual's
+    account, and withdrawing it means deleting the account.
+    Evidence: doc:https://www.healthdatasafe.org/users/health-data-consent/, doc:https://www.healthdatasafe.org/legal/manifest.json, internal:gdpr/policies/lawful-basis-and-consent, internal:hipaa/policies/access-control
   IMPLEMENTER [controller] coverage: documented
     applies_when: [connects, stores-phi-copy, analytics, secondary-use]
     Determine the Art.9(2) condition for each special-category activity you carry out, and
@@ -1323,12 +1330,17 @@ HDS's own position on GDPR:
     via the now-shipped `randomAlias` primitive while preserving forensic value) remains
     unavailable — refused at boot upstream until the audit-row null-out lands — so
     erasure-vs-audit-retention on HDS resolves through `erase` (default) or `keep`, not
-    pseudonymisation. The operator-facing healthdatasafe.org `/users/data-deletion` page
-    surfaces the portability tool as the first step ("Before You Delete — Download a Copy")
-    so the subject's right to a copy under Art.20 is exercised ahead of an irreversible
-    erasure.
+    pseudonymisation. Because the per-user audit log goes with the account, the evidence of
+    an account deletion is a per-core erasure log kept outside the account (in place on
+    every core since 2026-10-09), and a restore deletes again every account in that log
+    before serving anyone (disaster-recovery plan, step 5); residual: deletions made after a
+    lost host's last nightly copy of the log. The operator-facing healthdatasafe.org
+    `/users/data-deletion` page surfaces the portability tool as the first step ("Before You
+    Delete — Download a Copy") so the subject's right to a copy under Art.20 is exercised
+    ahead of an irreversible erasure.
     Evidence: doc:https://www.healthdatasafe.org/users/data-deletion, doc:https://demo-portability.datasafe.dev, doc:https://portability.hds.ngo, internal:gdpr/procedures/data-subject-rights, internal:gdpr/policies/data-retention, internal:hipaa/procedures/data-backup-plan
     PLANNED (platform, impact medium): The audit.onUserDelete setting ships and is deployed, with erase and keep both usable; its third mode, pseudonymise (audit-row PII null-out), is enumerated but refused at boot because the audit-row null-out itself is not implemented. This row's erasure-vs-audit-retention position stays partial until that lands upstream and HDS deploys it.
+    PLANNED (procedure, impact medium): A replicated erasure ledger, so that deletions made after a lost host's last nightly copy of the per-core erasure log are not lost; the per-core log and the restore replay are in place.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [stores-phi-copy, own-records]
     Decide when an erasure obligation is triggered and invoke deletion; define your own
@@ -2256,7 +2268,6 @@ HDS's own position on GDPR:
     HDS as operator runs CI test matrices and a monitored, alert-wired production
     environment; the controller runs its own organisational testing regime.
     Evidence: internal:hipaa/policies/encryption, internal:hipaa/policies/transmission-security, internal:hipaa/policies/access-control, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (platform, impact medium): End-to-end / operator-held-key encryption is queued upstream as the strengthening for the provider-managed-key at-rest residual; claimable on this row only after pryv ships it AND HDS deploys and enables it on all cores.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [connects, stores-phi-copy]
@@ -2426,7 +2437,7 @@ HDS's own position on GDPR:
     minimum-necessary stream design, and the measures inventory from the Art.32 row. The
     risk assessment and the DPIA document itself are the controller's.
     Evidence: internal:gdpr/procedures/dpia
-    PLANNED (procedure, impact low): HDS's own DPIA process is being stood up: the DPIA procedure (baseline) and its record template are drafted in the internal pipeline; the first executed assessment is the tracked remainder.
+    PLANNED (procedure, impact low): HDS's own DPIA process is being stood up: the DPIA procedure (baseline) and its record template are drafted in the internal pipeline, and a first DPIA record is open (draft) for a new connector activity; the platform DPIA is still owed.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [analytics, secondary-use]
     Run the DPIA where required, using the platform's technical inputs and this matrix's
@@ -2472,7 +2483,6 @@ HDS's own position on GDPR:
     Publishing a public DPO contact point through the service-info convention is the Art.38
     follow-up, tracked on that row.
     Evidence: internal:hipaa/registers/designated-roles
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Determine whether a DPO is required for your processing and designate one where it is.
@@ -2679,9 +2689,11 @@ HDS's own position on GDPR:
     HDS's data-residency option is the technical enforcement layer, and the region is chosen
     by the individual when they register their vault rather than assigned by an
     organisation. A vault in the Switzerland region keeps EU and EEA data under an adequacy
-    regime, so no Chapter-V analysis is needed; the US region is an international transfer
-    requiring an Art.45 or Art.46 mechanism. Where a transfer is intentional, the recipient
-    and legal basis are recorded on the access, making compliance auditable per transfer.
+    regime, so no Chapter-V analysis is needed; the US region is an international transfer,
+    which HDS grounds on the importer's EU-US / Swiss-US Data Privacy Framework
+    certification, with standard contractual clauses as fallback. Where a transfer is
+    intentional, the recipient and legal basis are recorded on the access, making compliance
+    auditable per transfer.
     Detail: Content and audit data stay pinned to the individual's chosen region; a
     deliberate cross-region move, such as a US counterparty fetching from a Swiss core, is
     the transfer event. The recipient and transfer basis are recorded on the access, and an
@@ -2713,9 +2725,10 @@ HDS's own position on GDPR:
     regulatory responsibility of whoever relies on it.
     Detail: The region is the individual's choice at registration, and the hosting recorded
     per user proves residency; an organisation can read it but cannot set it. The US region
-    is not an adequacy-based transfer for general EU data and needs Art.46 safeguards
-    instead.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/hosting-provider-attestations
+    is grounded on the EU-US and Swiss-US Data Privacy Framework adequacy decisions for
+    certified importers: the US hosting provider is certified, and HDS records the basis,
+    the contracting chain and the evidence on file in an internal transfer record.
+    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/hosting-provider-attestations, internal:gdpr/risk/us-region-transfer-record
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-eu-us, transfer-eu-ch]
     You cannot route subjects: the individual chooses their vault's region when they
@@ -2759,20 +2772,19 @@ HDS's own position on GDPR:
     `adequacy_decision` field if relying on an adequacy decision. Full field reference in
     the convention note.
   HDS: facilitated (effort saved: low) (mode: storage)
-    A vault registered in the US region is a transfer that needs an Art.46 safeguard,
-    typically standard contractual clauses. HDS records the chosen mechanism on the
-    transferring access clientData so the Art.30 transfers register is derivable. HDS's own
-    upstream instrument for the US hosting layer is still being executed: the AWS HIPAA BAA
-    is in force, while the GDPR DPA plus EU and Swiss standard contractual clauses with the
-    transfer impact assessment are the tracked remainder (see the planned chip). Until those
-    are signed and recorded, US-region transfers rest on the HIPAA instrument alone. The
-    safeguard documents themselves are legal artefacts of whoever concludes them.
+    Where no adequacy decision covers a transfer, an Art.46 safeguard, typically standard
+    contractual clauses, is needed. HDS records the chosen mechanism on the transferring
+    access clientData so the Art.30 transfers register is derivable. HDS's own upstream
+    instrument for the US hosting layer is in place: the AWS HIPAA BAA, and the Data Privacy
+    Framework basis (Art.45) for the certified hosting provider, with the standard
+    contractual clauses incorporated in the provider's DPA as fallback rather than as the
+    primary instrument. The safeguard documents themselves are legal artefacts of whoever
+    concludes them.
     Detail: The transfer surfaces, which are access-bound counterparty fetches, the region a
     vault sits in, and subprocessor outbound flows, each carry the mechanism reference on
     the relevant artefact. HDS persists the references with versioning and audit; whoever
     makes the transfer concludes the safeguard instrument.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/subprocessor-register, internal:hipaa/risk/cross-core-residency-data-flow
-    PLANNED (doc, impact high): Execution of the AWS GDPR DPA plus EU/Swiss SCCs with the transfer impact assessment for the US hosting layer is the tracked remediation (the HIPAA BAA is already in force; the crossing is pseudonymised since 2026-06-24, which strengthens the TIA).
+    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/subprocessor-register, internal:gdpr/risk/us-region-transfer-record
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-eu-us, transfer-eu-ch, third-parties]
     Conclude SCCs or another Art.46 safeguard for the third-country transfers you make

@@ -31,16 +31,16 @@ being built cannot be described publicly, write instead to
 
 HDS's own position on Swiss nLPD:
   - vault: HDS is controller. The individual's vault. HDS determines the purposes and means of operating it, so HDS is the controller under the Act. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
-  External assurance: self-assessed. No FDPIC review, no certification under Art.13 nLPD and no independent audit has been performed. This is HDS's own assessment. Nothing is on file for the Swiss hosting region either: the physical safeguards HDS inherits there are asserted by the provider, not evidenced by a third-party audit.
-  Evidence: 11 of 30 requirements answered from approved HDS documentation (24 cite internal evidence), as of 2026-12-11.
+  External assurance: self-assessed. No FDPIC review, no certification under Art.13 nLPD and no independent audit has been performed. This is HDS's own assessment.
+  Evidence: 5 of 29 requirements answered from approved HDS documentation (21 cite internal evidence), as of 2026-12-22.
   Swiss residency is the strongest part of this position: the ch region runs on Swiss
   infrastructure and the data does not leave it, which is what most of this Act's
-  residency and transfer concern is about. Thirteen of the thirty requirements rest on
-  approved documentation and eleven more are evidenced by documents in review, the same
-  pipeline as the GDPR. Six articles are recorded as out of scope because they address
-  federal bodies or obligations that attach only to the controller, marked on the rows
-  themselves rather than omitted.
-  NOTE: HDS is not an processor for this product, and the matrix does not offer that
+  residency and transfer concern is about. Five of the twenty-nine requirements rest on
+  approved documentation and sixteen more are evidenced by documents in review, the same
+  pipeline as the GDPR. Eight articles are recorded as out of scope because they address
+  federal authorities, controllers established abroad, or decisions that rest with the
+  controller alone, marked on the rows themselves rather than omitted.
+  NOTE: HDS is not a processor for this product, and the matrix does not offer that
   arrangement. Acting as a processor would require processing on a controller's
   instructions and returning or deleting the data at its choice. HDS acts on the
   individual's permissions, the individual exercises their rights directly from their own
@@ -50,9 +50,9 @@ HDS's own position on Swiss nLPD:
   which HDS genuinely does process on instructions falls outside this matrix and carries
   its own documentation.
   Known gaps in HDS's own position:
-  - [high] Nothing is on file evidencing the Swiss hosting region's physical and environmental controls. The safeguards HDS inherits there are asserted by the provider rather than evidenced by a third-party audit, and the provider's public encryption statement is a product claim, not an attestation.
+  - [low] The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
   - [medium] The processor-side register lacks retention periods on the recruitment, CRM and contact-mailbox activities, the same gap as the GDPR Art.30 row. (refs: Art.12)
-  - [medium] Only one of the thirty rows has completed review. The rest are drafts that state HDS's position but have not been checked by a second reader.
+  - [medium] Only one of the twenty-nine rows has completed review. The rest are drafts that state HDS's position but have not been checked by a second reader.
 
 ## swiss-nlpd Art.5 — Definitions
   Requirement: Defines key terms including personal data, sensitive personal data,
@@ -120,8 +120,11 @@ HDS's own position on Swiss nLPD:
     presented to the data subject, satisfying the nLPD's recognisability criterion as a
     durable record. Storage limitation is operated through the same erasure mechanics
     described under Art. 32; automated retention enforcement is a known gap that the
-    controller must cover by process.
-    Evidence: internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control, internal:gdpr/policies/lawful-basis-and-consent
+    controller must cover by process. For the vault, HDS obtains its own explicit consent to
+    process health data (al. 7) as a separate act, distinct from accepting the Terms, at
+    registration or at next sign-in; each act is recorded with its document version and date
+    in the individual's account, and withdrawing it means deleting the account.
+    Evidence: doc:https://www.healthdatasafe.org/users/health-data-consent/, doc:https://www.healthdatasafe.org/legal/manifest.json, internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control, internal:gdpr/policies/lawful-basis-and-consent
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Determine the lawful purpose, present it recognisably at collection, and define a
@@ -136,8 +139,9 @@ HDS's own position on Swiss nLPD:
 
 ## swiss-nlpd Art.7 — Data protection by design and by default
   Requirement: The controller must ensure, from planning through implementation, that
-  processing complies with the Act through suitable technical and organisational measures,
-  with privacy-protective default settings.
+  processing complies with the Act through suitable technical and organisational measures
+  (al. 1 and 2), and must by default limit processing to the minimum required for the
+  purpose through appropriate pre-set settings (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-7
   PRYV PLATFORM: facilitated (mode: infrastructure)
     Pryv's architecture is designed to satisfy Art. 7's "from planning through
@@ -156,14 +160,20 @@ HDS's own position on Swiss nLPD:
     Detail: What stays with an organisation is the defaults in what it builds: how narrow a
     grant it requests, its own retention, and its own collection notice. Vault registration
     and the notices shown there belong to HDS, which supplies and operates the
-    privacy-by-design substrate those choices configure.
-    Evidence: internal:hipaa/policies/access-control
+    privacy-by-design substrate those choices configure. By default (al. 3), the
+    smallest-permission default is none. The vault's own defaults are HDS's to set, with
+    interactive session lifetime and per-grant token expiry under the account holder's
+    control and approval, and multi-factor authentication available to them. An organisation
+    sets the equivalent defaults in its own systems. HDS supplies the minimum-by-default
+    primitives those settings exercise.
+    Evidence: internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control
     Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
-    Set privacy-protective defaults in what you deploy: the narrowest grant you request,
-    your own retention policy, and your own collection notice. Vault registration and its
-    notices belong to HDS.
+    Set privacy-protective defaults in what you deploy and keep your own processing to the
+    minimum: the narrowest grant you request, your own retention policy, your own collection
+    notice, and MFA on your own systems. Vault registration, its notices and the vault's
+    defaults belong to HDS.
   IMPLEMENTER [processor] coverage: documented
     applies_when: always
     Operate within the design and defaults the controller sets.
@@ -193,7 +203,6 @@ HDS's own position on Swiss nLPD:
     provider-held keys as the documented residual (operator-held-key or end-to-end
     encryption remain optional strengthenings).
     Evidence: internal:hipaa/policies/transmission-security, internal:hipaa/policies/encryption, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Assess whether the operated measures meet your security obligation, weighing the
@@ -209,7 +218,8 @@ HDS's own position on Swiss nLPD:
 ## swiss-nlpd Art.19 — Information duty when collecting personal data
   Requirement: The controller must inform the data subject of any acquisition of personal
   data, whether collected from the subject or from a third party, including controller
-  identity, purpose, recipients and any transfer abroad.
+  identity, purpose and recipients; where data is disclosed abroad, also the State or
+  international body and the safeguard or exception relied on (al. 4).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-19
   PRYV PLATFORM: facilitated (mode: storage)
     Same mapping as GDPR Art. 13/14: notice text lives in `access.clientData.privacy_notice`
@@ -230,12 +240,14 @@ HDS's own position on Swiss nLPD:
     Detail: The nLPD unifies direct and indirect collection into a single information duty;
     where data did not come from the subject, provenance metadata on the event client-data
     records the source. HDS stores these artefacts; presenting the notice is the
-    controller's.
+    controller's. The disclosure abroad (al. 4) is stored alongside the baseline notice in
+    the same way, and the duty to inform of an automated decision is mapped under Art. 21.
     Evidence: internal:hipaa/policies/notice-of-privacy-practices, internal:gdpr/policies/lawful-basis-and-consent
   IMPLEMENTER [controller] coverage: documented
     applies_when: [connects, own-records]
-    Author the information notice, present it at collection and record the source where data
-    is acquired indirectly.
+    Author the information notice, including any disclosure abroad and its safeguard or
+    exception, present it at collection and record the source where data is acquired
+    indirectly.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -257,7 +269,6 @@ HDS's own position on Swiss nLPD:
     event on a designated stream, time-anchored by the audit log. The decision logic and the
     duty to inform are the controller's.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [analytics]
     Identify exclusively-automated decisions, inform the subject and offer the opportunity
@@ -300,7 +311,9 @@ HDS's own position on Swiss nLPD:
   Requirement: The controller must notify the Federal Data Protection and Information
   Commissioner of a breach likely to result in a high risk to the personality or
   fundamental rights of the data subject as soon as possible; subject notification is
-  required only where needed for their protection or on the Commissioner's request.
+  required only where needed for their protection or on the Commissioner's request. A
+  processor must notify the controller of any breach of data security as quickly as
+  possible (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-24
   PRYV PLATFORM: facilitated (mode: evidence)
     Same Pryv contribution as GDPR Art. 33: the shipped `bin/breach-scope.js` toolchain +
@@ -330,7 +343,12 @@ HDS's own position on Swiss nLPD:
     in its incident-response matrix. The event store is encrypted at rest by hosting-layer
     volume encryption since 2026-06-26, which strengthens the safe-harbour assessment of a
     leaked at-rest artefact: a lost or decommissioned medium is protected, while a
-    live-system compromise reaches decrypted content and is assessed on its facts.
+    live-system compromise reaches decrypted content and is assessed on its facts. The
+    processor's duty to notify its controller (al. 3) does not attach to HDS in the vault:
+    it acts on the individual's permissions rather than on an organisation's instructions.
+    What HDS supplies is the audit and access primitives that give whoever does carry the
+    duty the scoping data a notification needs. An organisation's own processors owe it this
+    duty, and its contracts with them are where that is fixed.
     Evidence: internal:hipaa/procedures/security-incident-response, internal:gdpr/procedures/breach-notification-72h, internal:hipaa/risk/at-rest-encryption
   IMPLEMENTER [controller] coverage: documented
     applies_when: [stores-phi-copy]
@@ -338,12 +356,18 @@ HDS's own position on Swiss nLPD:
     subject notification is required.
   IMPLEMENTER [processor] coverage: documented
     applies_when: [stores-phi-copy]
-    Notify the controller of breaches without undue delay and assist scoping.
+    Notify the controller of breaches as quickly as possible, assist scoping and assist with
+    data-subject obligations.
+    Templates to sign: dpa
+  IMPLEMENTER [controller] coverage: documented
+    applies_when: [processes-personal-data]
+    Ensure the contracts with your own processors oblige them to notify breaches and assist
+    you.
     Templates to sign: dpa
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.25 — Right to information (data-subject access)
+## swiss-nlpd Art.25 — Right to information (right of access)
   Requirement: A data subject may request information from the controller as to whether
   personal data about them is processed, with the information needed to assert their
   rights — purpose, categories, recipients, retention, source and any automated decisions.
@@ -413,41 +437,46 @@ HDS's own position on Swiss nLPD:
     Provide the controller with the data needed to satisfy portability.
     Templates to sign: dpa
 
-## swiss-nlpd Art.31 — Justification for processing sensitive personal data
-  Requirement: Processing of sensitive personal data without consent requires an
-  overriding private or public interest, with enumerated grounds such as medical care,
-  social assistance and statistics under conditions.
+## swiss-nlpd Art.31 — Grounds for justification
+  Requirement: A breach of personality rights is unlawful unless it is justified by the
+  data subject's consent, by an overriding private or public interest, or by law (al. 1).
+  Al. 2 lists cases in which an overriding interest of the controller may be considered,
+  in particular processing directly connected with concluding or performing a contract
+  with the data subject, economic competition, assessing creditworthiness, professional
+  publication in the periodical media, purposes not related to specific persons such as
+  research, planning or statistics, and data on a person of public life relating to their
+  public activities.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-31
   PRYV PLATFORM: facilitated (mode: storage)
-    Same approach as GDPR Art. 9: legal-ground determination is your programmatic decision;
-    Pryv preserves the cited ground per access in `access.clientData.legal_ground` so the
-    justification travels with the technical authorization and lives in the audit trail. The
-    Swiss-specific enumeration (Art. 31 §2 list) drives the vocabulary your implementer uses
-    for the `legal_ground` values.
+    Same pattern as GDPR Art. 6, justification basis is recorded on the access's
+    `clientData.legal_basis` (Swiss-specific vocabulary drawn from Art. 30 §2 list).
+    Determination of which basis applies is your editorial / legal judgement.
   HDS: facilitated (effort saved: low) (mode: storage)
-    The legal-ground determination is the controller's programmatic decision. HDS preserves
-    the cited ground per access in client-data so the justification travels with the
-    technical authorization and lives in the audit trail.
-    Detail: The nLPD's enumerated grounds drive the vocabulary the controller uses for the
-    recorded legal-ground values. HDS stores and audits the ground; it does not determine
-    which ground applies.
+    HDS records the justification basis on the access client-data, drawing on the nLPD's
+    vocabulary, so the basis travels with the technical authorization and lives in the audit
+    trail. Determining which basis applies is the controller's editorial and legal
+    judgement.
+    Detail: The pattern mirrors lawful-basis recording: the cited basis is stored per access
+    and anchored in time by the audit log. The cases listed in al. 2 can drive the
+    vocabulary the controller uses for the recorded values. HDS stores and audits the basis;
+    it does not select it.
     Evidence: internal:hipaa/policies/access-control
     Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
-    applies_when: [secondary-use]
-    Determine the overriding interest or consent basis for what you hold, and record the
-    cited ground in your own register.
+    applies_when: [connects]
+    Determine the justification basis for your own processing and record it in your own
+    register.
   IMPLEMENTER [processor] coverage: documented
-    applies_when: [secondary-use]
-    Process sensitive data only on the ground the controller records.
+    applies_when: [connects]
+    Process only on the basis the controller records.
     Templates to sign: dpa
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.32 — Rectification, erasure and destruction of personal data
-  Requirement: The controller must take appropriate measures to keep personal data
-  accurate; the data subject may request rectification, erasure or destruction of
-  inaccurate or no-longer-needed personal data.
+## swiss-nlpd Art.32 — Legal claims (rectification, erasure, destruction)
+  Requirement: The data subject may request that inaccurate personal data be rectified
+  (al. 1), and may bring claims to protect their personality, including a ban on
+  processing or disclosure and the erasure or destruction of the data (al. 2).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-32
   PRYV PLATFORM: implemented
     Rectification and erasure: same mapping as GDPR Art. 16 + 17. `events.update` for
@@ -482,11 +511,17 @@ HDS's own position on Swiss nLPD:
     Execute rectification and erasure on the controller's instruction.
     Templates to sign: dpa
 
-## swiss-nlpd Art.34 — Disclosure of personal data abroad
-  Requirement: Personal data may be disclosed abroad only where the receiving state
-  guarantees adequate protection or, in defined cases, with appropriate safeguards such as
-  standard contractual clauses or Federal Council approval.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-34
+## swiss-nlpd Art.16 — Disclosure of personal data abroad: principles
+  Requirement: Personal data may be disclosed abroad if the Federal Council has found that
+  the legislation of the State or the international body concerned guarantees adequate
+  protection (al. 1). Without such a decision, it may be disclosed where appropriate
+  protection is guaranteed by a treaty under international law, data protection clauses in
+  a contract notified beforehand to the FDPIC, specific safeguards drawn up by the
+  competent federal body and notified beforehand to the FDPIC, standard data protection
+  clauses approved, issued or recognised beforehand by the FDPIC, or binding corporate
+  rules approved beforehand by the FDPIC or by a foreign data protection authority (al.
+  2).
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-16
   PRYV PLATFORM: configurable
     The `data-residency` primitive is the technical control here: bind each subject's data
     to a hosting whose jurisdiction matches your transfer regime. For CH data, route
@@ -510,11 +545,11 @@ HDS's own position on Swiss nLPD:
     question is moot. For legitimate transfers the per-user hosting field exposes which
     jurisdiction the data sits in, recoverable for audit.
     Detail: Cross-account disclosures inherit the same control: the counterparty access
-    endpoint reveals the receiving jurisdiction, and the legal basis — adequacy, standard
-    contractual clauses or another safeguard — is recorded on the originating access
-    client-data. The CH region is operated in Switzerland; residency is enforced at the core
-    level by architecture.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/hosting-provider-attestations
+    endpoint reveals the receiving jurisdiction, and the legal basis (an adequacy decision,
+    standard data protection clauses or another safeguard) is recorded on the originating
+    access client-data. The CH region is operated in Switzerland; residency is enforced at
+    the core level by architecture.
+    Evidence: internal:gdpr/policies/international-transfers, internal:gdpr/risk/us-region-transfer-record, internal:hipaa/registers/hosting-provider-attestations, internal:hipaa/risk/cross-core-residency-data-flow
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-ch-us, third-parties]
     You cannot choose a region per subject; the individual picks it when they register.
@@ -526,11 +561,15 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.35 — Disclosure of personal data abroad — particular cases
-  Requirement: Disclosure abroad without adequate protection requires one of the defined
-  exceptions, such as the subject's consent, performance of a contract or an overriding
-  interest.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-35
+## swiss-nlpd Art.17 — Disclosure of personal data abroad: exceptions
+  Requirement: Without adequate protection or a safeguard under Art. 16 al. 2, personal
+  data may be disclosed abroad only in the listed cases, such as the data subject's
+  explicit consent, a disclosure directly connected with concluding or performing a
+  contract with the data subject, an overriding public interest, establishing or
+  exercising legal claims, protecting the life or physical integrity of the data subject
+  or a third party, data the data subject has made generally accessible, or data from a
+  register provided for by law.
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-17
   PRYV PLATFORM: facilitated (mode: storage)
     Exception-based transfers require recording the legal basis. Pryv pattern: the access
     authorising the disclosure carries the exception type in `clientData.transfer_exception`
@@ -543,7 +582,7 @@ HDS's own position on Swiss nLPD:
     Detail: The exception vocabulary follows the nLPD enumeration; HDS preserves the cited
     exception and the disclosure event. Whether an exception applies is the controller's
     legal judgement.
-    Evidence: internal:gdpr/policies/international-transfers
+    Evidence: internal:gdpr/policies/international-transfers, internal:gdpr/risk/us-region-transfer-record
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-ch-us]
     Determine the applicable exception and record it against the disclosure you make, in
@@ -592,11 +631,10 @@ HDS's own position on Swiss nLPD:
     Applicability turns on whether processing affects data subjects in Switzerland, not on
     where infrastructure lives. HDS operates a CH region in Switzerland, and an individual
     who chooses it at registration keeps their vault under Swiss jurisdiction.
-    Detail: The cross-border transfer side is handled under Art. 34. HDS supplies and
+    Detail: The cross-border transfer side is handled under Art. 16 and 17. HDS supplies and
     operates the residency mechanism; the determination of territorial applicability to an
     organisation's own processing is that organisation's.
     Evidence: internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: always; nature: orientation (not a duty)
     Work out whether the Act reaches your own processing, if you carry out any. You cannot
@@ -604,51 +642,29 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.16 — Disclosure of personal data abroad — principles (cross-link)
-  Requirement: Personal data may be disclosed abroad only where adequate protection has
-  been determined or appropriate safeguards are in place; Art. 34 sets out the operative
-  framework.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-16
-  PRYV PLATFORM: facilitated (mode: awareness)
-    Framing row pointing at Art. 34 for the operative Pryv mapping and at GDPR Chapter V
-    (Art. 44-50) for the parallel EU regime.
-  HDS: facilitated (effort saved: low) (mode: awareness)
-    This is a framing row pointing at Art. 34 for the operative HDS mapping. HDS's
-    contribution — data residency and recorded transfer basis — is described there.
-    Detail: See Art. 34 for the data-residency control and the basis-recording pattern that
-    satisfy the cross-border principle in practice.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/risk/cross-core-residency-data-flow
-  IMPLEMENTER [controller] coverage: documented
-    applies_when: [transfer-ch-us, third-parties]
-    Apply the Art. 34 framework; this row is cross-reference only.
-  IMPLEMENTER [data-subject] coverage: out-of-scope
-    applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
-
-## swiss-nlpd Art.30 — Justification of breaches of privacy
-  Requirement: Processing that breaches privacy is unlawful unless justified by the
-  subject's consent, an overriding private or public interest, or by law.
+## swiss-nlpd Art.30 — Breaches of personality rights
+  Requirement: Whoever processes personal data must not unlawfully breach the personality
+  rights of the data subjects (al. 1). A breach arises in particular where personal data
+  is processed contrary to the principles of Art. 6 and 8, against the data subject's
+  express wishes, or where sensitive personal data is disclosed to third parties (al. 2).
+  Art. 31 sets out what can justify a breach.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-30
-  PRYV PLATFORM: facilitated (mode: storage)
-    Same pattern as GDPR Art. 6, justification basis is recorded on the access's
-    `clientData.legal_basis` (Swiss-specific vocabulary drawn from Art. 30 §2 list).
-    Determination of which basis applies is your editorial / legal judgement.
-  HDS: facilitated (effort saved: low) (mode: storage)
-    HDS records the justification basis on the access client-data, drawing on the nLPD's
-    vocabulary, so the basis travels with the technical authorization and lives in the audit
-    trail. Determining which basis applies is the controller's editorial and legal
-    judgement.
-    Detail: The pattern mirrors lawful-basis recording: the cited basis is stored per access
-    and anchored in time by the audit log. HDS stores and audits it; it does not select it.
+  HDS: facilitated (effort saved: low) (mode: primitive)
+    The safeguards against each case are mapped on the rows of Art. 6 (principles), Art. 8
+    (data security) and Art. 31 (grounds for justification). In the vault, data enters only
+    with the individual's explicit consent, and the individual decides who may access it
+    afterwards, through stream-scoped permissions recorded in the audit log.
+    Detail: Whether a given processing breaches personality rights, and whether a ground of
+    Art. 31 justifies it, is the controller's legal judgement. HDS supplies the permission
+    and audit primitives that make each access attributable; it makes no determination of
+    lawfulness.
     Evidence: internal:hipaa/policies/access-control
     Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
-    applies_when: [connects]
-    Determine the justification basis for your own processing and record it in your own
-    register.
-  IMPLEMENTER [processor] coverage: documented
-    applies_when: [connects]
-    Process only on the basis the controller records.
-    Templates to sign: dpa
+    applies_when: [processes-personal-data]
+    Do not process personal data contrary to the principles of Art. 6 and 8 or against the
+    data subject's express wishes, and do not disclose sensitive personal data to third
+    parties without a ground under Art. 31.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -674,35 +690,26 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.23 — Privacy by default
-  Requirement: The controller must by default ensure processing is limited to the minimum
-  required for the purpose, in particular through appropriate technical settings.
+## swiss-nlpd Art.23 — Consultation of the FDPIC
+  Requirement: Where a data protection impact assessment shows that the planned processing
+  would still entail a high risk to the personality or fundamental rights of the data
+  subject despite the measures envisaged, the controller must consult the FDPIC beforehand
+  (al. 1). A private controller may instead consult its data protection officer under Art.
+  10 (al. 4).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-23
-  PRYV PLATFORM: facilitated (mode: primitive)
-    Pryv defaults lean privacy- protective by construction: smallest-permission default is
-    "none"; system streams isolate privileged data; per-user storage isolates subjects. The
-    operator's deployment-time choices (token-scope defaults, retention policy, MFA-on)
-    determine whether the by-default posture is fully exercised.
-  HDS: facilitated (effort saved: medium) (mode: primitive)
-    The platform HDS operates leans privacy-protective by construction: the
-    smallest-permission default is none, system streams isolate privileged data, and
-    per-user storage isolates subjects. Whether the by-default posture is fully exercised
-    depends on the controller's deployment-time choices.
-    Detail: The smallest-permission default is none. The vault's own defaults are HDS's to
-    set, with interactive session lifetime and per-grant token expiry under the account
-    holder's control and approval, and multi-factor authentication available to them. An
-    organisation sets the equivalent defaults in its own systems. HDS supplies the
-    minimum-by-default primitives those settings exercise.
-    Evidence: internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control
-    Evidence backing: every internal document cited above has completed approval.
+  HDS: facilitated (effort saved: low) (mode: evidence)
+    Prior consultation is the controller's step when its impact assessment leaves a high
+    risk. For the vault, HDS's impact-assessment procedure carries it: HDS consults the
+    FDPIC, or its data protection officer once one is designated. For an organisation's own
+    processing, HDS contributes the same technical inputs as under Art. 22.
+    Detail: The decision to consult, and the consultation itself, remain the controller's.
+    HDS supplies the data-flow and residency artefacts that the assessment and the
+    consultation rest on.
+    Evidence: internal:gdpr/procedures/dpia
   IMPLEMENTER [controller] coverage: documented
-    applies_when: [processes-personal-data]
-    Keep your own processing to the minimum: request the narrowest grant, retain the least,
-    and enforce MFA on your own systems. The vault's defaults are HDS's.
-  IMPLEMENTER [processor] coverage: documented
-    applies_when: always
-    Operate within the minimal defaults the controller sets.
-    Templates to sign: dpa
+    applies_when: [analytics]
+    Consult the FDPIC before processing when your impact assessment leaves a high risk, or
+    your data protection officer if you meet the conditions of Art. 10 al. 3.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -732,10 +739,11 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.33 — Cross-border international cooperation
-  Requirement: The Federal Council may conclude international treaties on the cross-border
-  exchange of personal data, including treaties on mutual data-protection cooperation.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-33
+## swiss-nlpd Art.67 — International treaties
+  Requirement: The Federal Council may conclude international treaties on cooperation
+  between data protection authorities and on the mutual recognition of an adequate level
+  of protection for the disclosure of personal data abroad.
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-67
   PRYV PLATFORM: out-of-scope
     Treaty-level activity. No software role; no implementer obligation arises from this
     Article alone.
@@ -743,16 +751,20 @@ HDS's own position on Swiss nLPD:
     This is treaty-level activity with no software role. No implementer obligation arises
     from this Article alone, and HDS supplies no control specific to it.
     Detail: The Article addresses inter-state instruments rather than processing operations;
-    HDS's residency and transfer controls under Art. 34 are the relevant operational layer.
+    HDS's residency and transfer controls under Art. 16 and 17 are the relevant operational
+    layer.
   IMPLEMENTER [controller] coverage: out-of-scope
     applies_when: always; nature: orientation (not a duty); PLACES NO DUTY ON THIS PERSONA
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
 ## swiss-nlpd Art.9 — Processing by a processor
-  Requirement: The controller may entrust processing to a processor only where the
-  processor processes data solely as instructed, ensures equivalent data security, and
-  obtains controller approval before engaging a sub-processor.
+  Requirement: Processing may be entrusted to a processor by contract or by law only where
+  the processor processes the data only as the controller itself would be permitted to,
+  and no statutory or contractual duty of secrecy prohibits it (al. 1). The controller
+  must ensure in particular that the processor can guarantee data security (al. 2). The
+  processor may entrust processing to a third party only with the controller's prior
+  authorisation (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-9
   PRYV PLATFORM: facilitated (mode: storage)
     Same pattern as GDPR Art. 28: when the Pryv operator is a processor distinct from the
@@ -771,7 +783,6 @@ HDS's own position on Swiss nLPD:
     engages, and uses the audit and access primitives to evidence what was done under which
     access.
     Evidence: internal:hipaa/registers/subprocessor-register, internal:hipaa/policies/access-control
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [stores-phi-copy, third-parties]
     If you engage processors of your own for the copy you hold, contract with them, give
@@ -783,6 +794,29 @@ HDS's own position on Swiss nLPD:
     Process only as instructed, ensure equivalent security and obtain approval before
     engaging sub-processors.
     Templates to sign: dpa, subprocessor
+  IMPLEMENTER [data-subject] coverage: out-of-scope
+    applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
+
+## swiss-nlpd Art.10 — Data protection officer (advisor)
+  Requirement: A private controller may appoint a data protection officer (al. 1), who is
+  the contact point for data subjects and the authorities, trains and advises the
+  controller and helps apply the data protection rules (al. 2). The controller may rely on
+  the exception of Art. 23 al. 4 only where the officer acts independently and without
+  instructions, has no incompatible duties, has the necessary expertise, and the
+  controller publishes the officer's contact details and notifies them to the FDPIC (al.
+  3).
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-10
+  HDS: out-of-scope
+    Appointing a data protection officer is an optional organisational choice of each
+    controller with no software role. HDS supplies no control specific to this Article. For
+    the vault, where HDS is the controller, whether to appoint one is an open internal
+    decision.
+    Detail: Whether to appoint an officer, and who, are the controller's decisions outside
+    the platform's scope.
+  IMPLEMENTER [controller] coverage: documented
+    applies_when: [processes-personal-data]
+    Decide whether to appoint a data protection officer; to consult it instead of the FDPIC
+    under Art. 23 al. 4, meet the conditions of al. 3.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -821,11 +855,13 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.17 — Exceptions to the duty to inform
+## swiss-nlpd Art.20 — Exceptions to the duty to provide information and restrictions
   Requirement: The information duty may be waived where the subject already has the
-  information, the processing is provided for by law, the controller is bound by
-  professional secrecy, or informing would be disproportionate.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-17
+  information, the processing is provided for by law, the controller is bound by a
+  statutory duty of secrecy, or, for data not collected from the subject, informing is
+  impossible or would be disproportionate; the controller may also restrict, defer or
+  waive the information in the cases the Article lists.
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-20
   PRYV PLATFORM: out-of-scope
     Exception-applicability is the controller's legal judgement; no software role. Where the
     exception applies, the controller's reasoning is documentable in
@@ -839,32 +875,6 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Determine whether an exception applies and document the reasoning.
-  IMPLEMENTER [data-subject] coverage: out-of-scope
-    applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
-
-## swiss-nlpd Art.18 — Information when collecting personal data — specific cases
-  Requirement: Beyond the Art. 19 baseline, the controller must provide additional
-  information when transferring abroad, when processing involves automated
-  decision-making, and in cases involving sensitive personal data.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-18
-  PRYV PLATFORM: facilitated (mode: storage)
-    Additional disclosures are stored alongside the baseline notice in
-    `access.clientData.privacy_notice` (or as additional `consent/notice` events for
-    clarity). The cross-border transfer element ties to Art. 34; automated-decision element
-    ties to Art. 21.
-  HDS: facilitated (effort saved: low) (mode: storage)
-    HDS stores the additional disclosures alongside the baseline notice as client-data or
-    dedicated notice events. The cross-border element ties to Art. 34 and the
-    automated-decision element to Art. 21; HDS preserves what was presented.
-    Detail: The content of the additional disclosures is the controller's editorial
-    responsibility. HDS makes the presented text recoverable per subject and per time as a
-    durable artefact.
-    Evidence: internal:hipaa/policies/notice-of-privacy-practices
-    Evidence backing: every internal document cited above has completed approval.
-  IMPLEMENTER [controller] coverage: documented
-    applies_when: [processes-personal-data]
-    Provide the additional information for transfers abroad, automated decisions and
-    sensitive data, and record what was presented.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -888,9 +898,11 @@ HDS's own position on Swiss nLPD:
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
 ## swiss-nlpd Art.14 — Representative in Switzerland
-  Requirement: A controller established abroad whose processing concerns persons in
-  Switzerland on a large scale, regularly and with high risk must designate a
-  representative in Switzerland.
+  Requirement: A private controller established abroad must designate a representative in
+  Switzerland where it processes personal data of persons in Switzerland in connection
+  with offering them goods or services or monitoring their behaviour, and the processing
+  is large-scale, regular and entails a high risk for the personality of the data
+  subjects.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-14
   PRYV PLATFORM: out-of-scope
     Representative designation is a contractual / regulatory registration step for non-Swiss
@@ -907,52 +919,33 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.15 — Duty of the processor to inform the controller
-  Requirement: The processor must inform the controller of all data security breaches
-  without delay and cooperate with the controller in fulfilling its obligations toward
-  data subjects.
+## swiss-nlpd Art.15 — Duties of the representative
+  Requirement: The representative of a controller established abroad keeps a record of
+  that controller's processing activities (al. 1), provides it to the FDPIC on request
+  (al. 2), and informs data subjects on request how to exercise their rights (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-15
-  PRYV PLATFORM: facilitated (mode: evidence)
-    When Pryv operator acts as processor, the breach-notification channel to the controller
-    is the operator's contractual commitment. Pryv's audit + observability + access
-    primitives give the operator the scoping data needed for the notification; CMC's
-    cross-platform messaging is a structured channel when both sides run Pryv.
-  HDS: facilitated (effort saved: medium) (mode: evidence)
-    This duty binds a processor toward its controller. HDS holds no such role in the vault:
-    it acts on the individual's permissions rather than on an organisation's instructions,
-    so the duty does not attach to it here. What HDS supplies is the audit and access
-    primitives that give whoever does carry the duty the scoping data a notification needs.
-    An organisation's own processors owe it this duty, and its contracts with them are where
-    that is fixed.
-    Detail: The notification channel and the assistance on subject requests are fixed in the
-    contract between an organisation and its own processors. HDS supplies the scoping
-    evidence from the audit and access-version data; the duties toward subjects remain the
-    controller's.
-    Evidence: internal:hipaa/procedures/security-incident-response, internal:gdpr/procedures/breach-notification-72h
-  IMPLEMENTER [processor] coverage: documented
-    applies_when: always
-    Notify the controller of breaches without delay and assist with data-subject
-    obligations.
-    Templates to sign: dpa
+  HDS: out-of-scope
+    HDS is established in Switzerland and needs no representative, so this Article places no
+    duty on it. HDS supplies no control specific to this Article.
+    Detail: Whether a representative is needed, and how it carries these duties, are
+    decisions of controllers established abroad, as under Art. 14.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
-    Ensure the contracts with your own processors oblige them to notify breaches and assist
-    you.
-    Templates to sign: dpa
+    If you have designated a Swiss representative under Art. 14, give it what it needs to
+    keep your record of processing activities and to answer the FDPIC and data subjects.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.29 — Information from official registers
-  Requirement: Anyone may obtain information from official registers under the conditions
-  set out in special legislation.
+## swiss-nlpd Art.29 — Restrictions on the right to data portability
+  Requirement: The controller may refuse, restrict or defer the delivery or transmission
+  of personal data under Art. 28 for the same reasons that allow it to limit the right to
+  information under Art. 26 al. 1 and 2.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-29
-  PRYV PLATFORM: out-of-scope
-    Public-register access is regulatory framing; no software role.
   HDS: out-of-scope
-    Access to official public registers is a regulatory framing with no software role. HDS
-    supplies no control specific to this Article.
-    Detail: The Article concerns statutory public-register access rather than the
-    controller's own processing operations.
+    Restricting portability is the controller's legal judgement with no software role. Where
+    a restriction is invoked, its rationale can be recorded as described under Art. 26.
+    Detail: HDS makes no restriction determination. In the vault the individual exports
+    their own data, as described under Art. 28.
   IMPLEMENTER [controller] coverage: out-of-scope
     applies_when: always; PLACES NO DUTY ON THIS PERSONA
   IMPLEMENTER [data-subject] coverage: out-of-scope

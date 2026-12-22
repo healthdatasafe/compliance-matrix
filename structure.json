@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "generated": "2026-12-11",
+  "generated": "2026-12-22",
   "note": "Digests cover STRUCTURAL fields only; prose may change without moving any digest. Digests are comparable only within the same `format`: a format bump means the computation changed, so compare content across one by diffing, not by hash.",
   "fields": [
     "ref",
@@ -11,7 +11,7 @@
     "implementer[].nature",
     "implementer[].applies_when"
   ],
-  "combined": "f872be1ea8b95361",
+  "combined": "6bbb1e7332f2e2d2",
   "profiles": {
     "version": 1,
     "digest": "bd5c667c7a134ce6"
@@ -252,8 +252,8 @@
       "unauthored": []
     },
     "swiss-nlpd": {
-      "rows": 30,
-      "digest": "97fc9cd9e3df12e2",
+      "rows": 29,
+      "digest": "42d2bf20e8eb88b9",
       "requirements": {
         "Art.5": "11fff2661a526764",
         "Art.6": "62f022d5c2258e1a",
@@ -262,28 +262,27 @@
         "Art.19": "b35d04ade8403a69",
         "Art.21": "e3abc92ffc191e8a",
         "Art.22": "b54335cbe28e9e6c",
-        "Art.24": "ac9b536005af17ba",
+        "Art.24": "5d4cba8818fbd41a",
         "Art.25": "ec36de7ba7f43c42",
         "Art.28": "134de3be900e633f",
-        "Art.31": "a3f9859132072354",
+        "Art.31": "74af9e5bb7c6ff48",
         "Art.32": "018ef81bc6c04eb9",
-        "Art.34": "83347d0633192dd9",
-        "Art.35": "bbfc33bf5d28c3fb",
+        "Art.16": "12cef95d558aa31e",
+        "Art.17": "b9e921ea2544c3b8",
         "Art.2": "976e8b7912313e82",
         "Art.3": "9d72c3a1be59db81",
-        "Art.16": "d66b6a0001ad9e06",
-        "Art.30": "aa8c6d2602f2ebbb",
+        "Art.30": "e1070402cfb58e5d",
         "Art.4": "a0831ad5626c4129",
-        "Art.23": "37acde28b8d8b3ce",
+        "Art.23": "4654a955bfe8e994",
         "Art.26": "76860d089888e8d0",
-        "Art.33": "c45fd8e9b3d94c49",
+        "Art.67": "7db45b1ff5a3922c",
         "Art.9": "bd96fce847cb4227",
+        "Art.10": "b5562f49db412e47",
         "Art.12": "78ab2564adf97059",
-        "Art.17": "4cc34d866b6e41c4",
-        "Art.18": "c6fdd0e75ab51a37",
+        "Art.20": "4a2389de9542900e",
         "Art.11": "ac6999258f159e91",
         "Art.14": "d04196705f86a494",
-        "Art.15": "562d25f3fb447bd4",
+        "Art.15": "abde6d2d78f89d9d",
         "Art.29": "62f57d61e038bdab"
       },
       "unauthored": []

@@ -1,6 +1,6 @@
 # HDS Compliance Matrix — full text
 
-Generated 2026-12-11 from https://github.com/healthdatasafe/compliance-matrix
+Generated 2026-12-22 from https://github.com/healthdatasafe/compliance-matrix
 Summary and the rules for computing an implementer's answer: https://compliance.datasafe.dev/llms.txt
 
 NOT LEGAL ADVICE. Engineering and operational guidance; confirm obligations with counsel.
@@ -47,19 +47,19 @@ Official text: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0
 HDS's own position on GDPR:
   - vault: HDS is controller. The individual's vault. HDS determines the purposes and means of operating it, so HDS is the Art.4(7) controller. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
   External assurance: self-assessed. No supervisory-authority certification under Art.42, no independent audit and no readiness review has been performed against this scope. Every claim below is HDS's own assessment of HDS, reviewed internally only.
-  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001, 27017 and 27018 (us region hosting layer, obtained 2026-07-28)
-  Evidence: 3 of 47 requirements answered from approved HDS documentation (41 cite internal evidence), as of 2026-12-11.
+  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001, 27017 and 27018 (us region hosting layer, obtained 2026-07-28); Exoscale ISO/IEC 27001 (ch-dk-2 site named in the certified locations) and SOC 2 Type II, with the data-centre operator's ISO/IEC 27001 and SOC 2 Type II (ch region hosting layer, obtained 2026-12-22)
+  Evidence: 1 of 47 requirements answered from approved HDS documentation (41 cite internal evidence), as of 2026-12-22.
   HDS operates a GDPR programme rather than holding a GDPR credential. A Data Protection
   Officer was designated on 2026-07-17, a controller-side record of processing activities
   under Art.30(1) is maintained with eight live activities, and the platform supplies the
   technical measures the articles require. The Art.30(2) processor record is deliberately
   empty: HDS processes on no controller's instructions, so there is nothing true to record
-  there. This is the least settled of the four frameworks on paper: three requirements
-  rest on fully approved documentation and thirty-eight more are evidenced by documents
-  still in review. The two material open items are the transfer stack for the US hosting
-  layer, where the AWS DPA, the EU and Swiss standard contractual clauses and the transfer
-  impact assessment are not yet executed, and HDS's own DPIA process, which is drafted but
-  not yet operating.
+  there. This is the least settled of the four frameworks on paper: one requirement rests
+  on fully approved documentation and forty more are evidenced by documents still in
+  review. The US hosting layer's transfer rests on the Data Privacy Framework
+  certification of the hosting provider, with standard contractual clauses as fallback.
+  The material open item is HDS's own DPIA process, which is drafted but not yet
+  operating.
   NOTE: HDS is not an Art.28 processor for this product, and the matrix does not offer
   that arrangement. Art.28(3) requires processing on the controller's documented
   instructions, assistance with data subject rights, and deletion or return of the data at
@@ -70,8 +70,7 @@ HDS's own position on GDPR:
   controller instructing HDS. Any future engagement in which HDS genuinely does process on
   instructions falls outside this matrix and carries its own documentation.
   Known gaps in HDS's own position:
-  - [high] Nothing is on file evidencing the Swiss hosting region's physical and environmental controls. The safeguards HDS inherits there are asserted by the provider rather than evidenced by a third-party audit, and the provider's public encryption statement is a product claim, not an attestation.
-  - [high] Art.46 transfer stack for the US hosting layer is not executed: the AWS GDPR DPA, EU and Swiss SCCs and the transfer impact assessment are all outstanding. (refs: Art.46)
+  - [low] The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
   - [medium] The Art.30 register carries no retention period on the recruitment, CRM and contact-mailbox rows, and its Art.30(2) half stays empty until the first partner DPA is signed. (refs: Art.30)
   - [medium] Art.32 encryption rests on provider-managed keys. End-to-end or operator-held-key encryption, where the server never holds plaintext, is queued upstream and not shipped. (refs: Art.32)
   - [medium] The audit.onUserDelete pseudonymise mode is refused at boot upstream, so the Art.17 erasure story is complete only in its erase and keep modes. (refs: Art.17)
@@ -711,7 +710,11 @@ HDS's own position on GDPR:
     preserved per version) and, for cross-account flows, the consent/* event sequence
     carried by the CMC plugin. Withdrawal is a full revoke or a permission scope-down, both
     versioned and auditable. Granular consent is expressed as separate per-purpose accesses.
-    Evidence: internal:gdpr/policies/lawful-basis-and-consent
+    For the vault, HDS obtains its own explicit consent to process health data as a separate
+    act, distinct from accepting the Terms, at registration or at next sign-in; each act is
+    recorded with its document version and date in the individual's account, and withdrawing
+    it means deleting the account.
+    Evidence: doc:https://www.healthdatasafe.org/users/health-data-consent/, doc:https://www.healthdatasafe.org/legal/manifest.json, internal:gdpr/policies/lawful-basis-and-consent
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Write the consent UX and notice text; HDS preserves and versions the record but does not
@@ -777,8 +780,12 @@ HDS's own position on GDPR:
     Detail: Recommended layout reserves top-level subtrees per Art.9(1) category, mints
     accesses listing only the subtrees they may touch, and records the Art.9(2) lit-letter
     on the access. Per-stream (not per-field) permission granularity means events mixing
-    ordinary and special-category fields must be split into distinct event-types.
-    Evidence: internal:gdpr/policies/lawful-basis-and-consent, internal:hipaa/policies/access-control
+    ordinary and special-category fields must be split into distinct event-types. For the
+    vault, HDS is the controller and obtains its own explicit consent to process health data
+    as a separate act, distinct from accepting the Terms, at registration or at next
+    sign-in; each act is recorded with its document version and date in the individual's
+    account, and withdrawing it means deleting the account.
+    Evidence: doc:https://www.healthdatasafe.org/users/health-data-consent/, doc:https://www.healthdatasafe.org/legal/manifest.json, internal:gdpr/policies/lawful-basis-and-consent, internal:hipaa/policies/access-control
   IMPLEMENTER [controller] coverage: documented
     applies_when: [connects, stores-phi-copy, analytics, secondary-use]
     Determine the Art.9(2) condition for each special-category activity you carry out, and
@@ -1338,12 +1345,17 @@ HDS's own position on GDPR:
     via the now-shipped `randomAlias` primitive while preserving forensic value) remains
     unavailable — refused at boot upstream until the audit-row null-out lands — so
     erasure-vs-audit-retention on HDS resolves through `erase` (default) or `keep`, not
-    pseudonymisation. The operator-facing healthdatasafe.org `/users/data-deletion` page
-    surfaces the portability tool as the first step ("Before You Delete — Download a Copy")
-    so the subject's right to a copy under Art.20 is exercised ahead of an irreversible
-    erasure.
+    pseudonymisation. Because the per-user audit log goes with the account, the evidence of
+    an account deletion is a per-core erasure log kept outside the account (in place on
+    every core since 2026-10-09), and a restore deletes again every account in that log
+    before serving anyone (disaster-recovery plan, step 5); residual: deletions made after a
+    lost host's last nightly copy of the log. The operator-facing healthdatasafe.org
+    `/users/data-deletion` page surfaces the portability tool as the first step ("Before You
+    Delete — Download a Copy") so the subject's right to a copy under Art.20 is exercised
+    ahead of an irreversible erasure.
     Evidence: doc:https://www.healthdatasafe.org/users/data-deletion, doc:https://demo-portability.datasafe.dev, doc:https://portability.hds.ngo, internal:gdpr/procedures/data-subject-rights, internal:gdpr/policies/data-retention, internal:hipaa/procedures/data-backup-plan
     PLANNED (platform, impact medium): The audit.onUserDelete setting ships and is deployed, with erase and keep both usable; its third mode, pseudonymise (audit-row PII null-out), is enumerated but refused at boot because the audit-row null-out itself is not implemented. This row's erasure-vs-audit-retention position stays partial until that lands upstream and HDS deploys it.
+    PLANNED (procedure, impact medium): A replicated erasure ledger, so that deletions made after a lost host's last nightly copy of the per-core erasure log are not lost; the per-core log and the restore replay are in place.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [stores-phi-copy, own-records]
     Decide when an erasure obligation is triggered and invoke deletion; define your own
@@ -2271,7 +2283,6 @@ HDS's own position on GDPR:
     HDS as operator runs CI test matrices and a monitored, alert-wired production
     environment; the controller runs its own organisational testing regime.
     Evidence: internal:hipaa/policies/encryption, internal:hipaa/policies/transmission-security, internal:hipaa/policies/access-control, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (platform, impact medium): End-to-end / operator-held-key encryption is queued upstream as the strengthening for the provider-managed-key at-rest residual; claimable on this row only after pryv ships it AND HDS deploys and enables it on all cores.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [connects, stores-phi-copy]
@@ -2441,7 +2452,7 @@ HDS's own position on GDPR:
     minimum-necessary stream design, and the measures inventory from the Art.32 row. The
     risk assessment and the DPIA document itself are the controller's.
     Evidence: internal:gdpr/procedures/dpia
-    PLANNED (procedure, impact low): HDS's own DPIA process is being stood up: the DPIA procedure (baseline) and its record template are drafted in the internal pipeline; the first executed assessment is the tracked remainder.
+    PLANNED (procedure, impact low): HDS's own DPIA process is being stood up: the DPIA procedure (baseline) and its record template are drafted in the internal pipeline, and a first DPIA record is open (draft) for a new connector activity; the platform DPIA is still owed.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [analytics, secondary-use]
     Run the DPIA where required, using the platform's technical inputs and this matrix's
@@ -2487,7 +2498,6 @@ HDS's own position on GDPR:
     Publishing a public DPO contact point through the service-info convention is the Art.38
     follow-up, tracked on that row.
     Evidence: internal:hipaa/registers/designated-roles
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Determine whether a DPO is required for your processing and designate one where it is.
@@ -2694,9 +2704,11 @@ HDS's own position on GDPR:
     HDS's data-residency option is the technical enforcement layer, and the region is chosen
     by the individual when they register their vault rather than assigned by an
     organisation. A vault in the Switzerland region keeps EU and EEA data under an adequacy
-    regime, so no Chapter-V analysis is needed; the US region is an international transfer
-    requiring an Art.45 or Art.46 mechanism. Where a transfer is intentional, the recipient
-    and legal basis are recorded on the access, making compliance auditable per transfer.
+    regime, so no Chapter-V analysis is needed; the US region is an international transfer,
+    which HDS grounds on the importer's EU-US / Swiss-US Data Privacy Framework
+    certification, with standard contractual clauses as fallback. Where a transfer is
+    intentional, the recipient and legal basis are recorded on the access, making compliance
+    auditable per transfer.
     Detail: Content and audit data stay pinned to the individual's chosen region; a
     deliberate cross-region move, such as a US counterparty fetching from a Swiss core, is
     the transfer event. The recipient and transfer basis are recorded on the access, and an
@@ -2728,9 +2740,10 @@ HDS's own position on GDPR:
     regulatory responsibility of whoever relies on it.
     Detail: The region is the individual's choice at registration, and the hosting recorded
     per user proves residency; an organisation can read it but cannot set it. The US region
-    is not an adequacy-based transfer for general EU data and needs Art.46 safeguards
-    instead.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/hosting-provider-attestations
+    is grounded on the EU-US and Swiss-US Data Privacy Framework adequacy decisions for
+    certified importers: the US hosting provider is certified, and HDS records the basis,
+    the contracting chain and the evidence on file in an internal transfer record.
+    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/hosting-provider-attestations, internal:gdpr/risk/us-region-transfer-record
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-eu-us, transfer-eu-ch]
     You cannot route subjects: the individual chooses their vault's region when they
@@ -2774,20 +2787,19 @@ HDS's own position on GDPR:
     `adequacy_decision` field if relying on an adequacy decision. Full field reference in
     the convention note.
   HDS: facilitated (effort saved: low) (mode: storage)
-    A vault registered in the US region is a transfer that needs an Art.46 safeguard,
-    typically standard contractual clauses. HDS records the chosen mechanism on the
-    transferring access clientData so the Art.30 transfers register is derivable. HDS's own
-    upstream instrument for the US hosting layer is still being executed: the AWS HIPAA BAA
-    is in force, while the GDPR DPA plus EU and Swiss standard contractual clauses with the
-    transfer impact assessment are the tracked remainder (see the planned chip). Until those
-    are signed and recorded, US-region transfers rest on the HIPAA instrument alone. The
-    safeguard documents themselves are legal artefacts of whoever concludes them.
+    Where no adequacy decision covers a transfer, an Art.46 safeguard, typically standard
+    contractual clauses, is needed. HDS records the chosen mechanism on the transferring
+    access clientData so the Art.30 transfers register is derivable. HDS's own upstream
+    instrument for the US hosting layer is in place: the AWS HIPAA BAA, and the Data Privacy
+    Framework basis (Art.45) for the certified hosting provider, with the standard
+    contractual clauses incorporated in the provider's DPA as fallback rather than as the
+    primary instrument. The safeguard documents themselves are legal artefacts of whoever
+    concludes them.
     Detail: The transfer surfaces, which are access-bound counterparty fetches, the region a
     vault sits in, and subprocessor outbound flows, each carry the mechanism reference on
     the relevant artefact. HDS persists the references with versioning and audit; whoever
     makes the transfer concludes the safeguard instrument.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/subprocessor-register, internal:hipaa/risk/cross-core-residency-data-flow
-    PLANNED (doc, impact high): Execution of the AWS GDPR DPA plus EU/Swiss SCCs with the transfer impact assessment for the US hosting layer is the tracked remediation (the HIPAA BAA is already in force; the crossing is pseudonymised since 2026-06-24, which strengthens the TIA).
+    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/subprocessor-register, internal:gdpr/risk/us-region-transfer-record
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-eu-us, transfer-eu-ch, third-parties]
     Conclude SCCs or another Art.46 safeguard for the third-country transfers you make
@@ -2888,13 +2900,14 @@ Official text: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/par
 HDS's own position on HIPAA-Breach:
   - vault: HDS is not-applicable. Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
   External assurance: self-assessed. No independent review. The incident and breach procedure has been rehearsed, not tested by a real reportable breach.
-  Evidence: 3 of 13 requirements answered from approved HDS documentation (12 cite internal evidence), as of 2026-12-11.
+  Evidence: 1 of 13 requirements answered from approved HDS documentation (12 cite internal evidence), as of 2026-12-22.
   HIPAA does not reach HDS in the vault, but the question this rule turns on is one the
   platform can answer: who was affected and what did they hold. The breach-scope primitive
   is deployed to every core with the access index backfilled, so the blast radius of a
   compromised token is enumerated rather than estimated, and twelve of the thirteen
-  requirements are answered from approved documentation. The notification procedure is
-  approved and rehearsed; no real reportable breach has exercised it.
+  requirements are answered from HDS documentation, most of it approved documents reopened
+  for revision and back in review. The notification procedure is rehearsed; no real
+  reportable breach has exercised it.
   NOTE: Consent is not delegation. When an individual grants a clinician or an application
   access to their own vault, that access flows from their consent, not from anyone
   instructing HDS, so it creates no business associate relationship: not with the
@@ -2983,7 +2996,6 @@ HDS's own position on HIPAA-Breach:
     given event meets the breach definition — remains the implementer's, supported by HDS
     evidence.
     Evidence: internal:hipaa/procedures/breach-risk-assessment, internal:hipaa/risk/at-rest-encryption
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Apply the breach and unsecured-PHI definitions to each incident and record the
@@ -3025,7 +3037,6 @@ HDS's own position on HIPAA-Breach:
     these factors and reaches the low-probability conclusion is the implementer's artefact;
     HDS supplies and preserves the inputs.
     Evidence: internal:hipaa/procedures/breach-risk-assessment
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Perform and document the four-factor risk assessment for each impermissible use or
@@ -3401,14 +3412,14 @@ Official text: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/par
 HDS's own position on HIPAA-Privacy:
   - vault: HDS is not-applicable. Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
   External assurance: self-assessed. No independent Privacy Rule assessment covers HDS.
-  Evidence: 30 of 35 requirements answered from approved HDS documentation (33 cite internal evidence), as of 2026-12-11.
+  Evidence: 29 of 35 requirements answered from approved HDS documentation (33 cite internal evidence), as of 2026-12-22.
   HIPAA does not reach HDS in the vault. Thirty-three of the thirty-five requirements are
-  answered from approved HDS documentation, which is what an implementer holding a
-  covered-entity or business-associate role inherits when it builds here. Most of this
-  rule is the covered entity's to discharge in any case. What the platform supplies
-  directly is the individual-rights machinery, access, amendment, accounting of
-  disclosures and restriction, each an approved procedure, exercised in rehearsal rather
-  than against production volume.
+  answered from HDS documentation, twenty-nine of them from documents that have completed
+  approval, which is what an implementer holding a covered-entity or business-associate
+  role inherits when it builds here. Most of this rule is the covered entity's to
+  discharge in any case. What the platform supplies directly is the individual-rights
+  machinery, access, amendment, accounting of disclosures and restriction, each an
+  approved procedure, exercised in rehearsal rather than against production volume.
   NOTE: Consent is not delegation. When an individual grants a clinician or an application
   access to their own vault, that access flows from their consent, not from anyone
   instructing HDS, so it creates no business associate relationship: not with the
@@ -4392,7 +4403,6 @@ HDS's own position on HIPAA-Privacy:
     representative status yet, and no evidence template; it records that as pending
     remediation rather than implying the check exists.
     Evidence: internal:hipaa/policies/personal-representatives
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Verify representative status, grant appropriate access, and apply exceptions where
@@ -4644,20 +4654,20 @@ Official text: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/par
 HDS's own position on HIPAA-Security:
   - vault: HDS is not-applicable. Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
   External assurance: self-assessed. No HIPAA audit, no independent Security Rule assessment and no third-party report covers HDS. The attestations on file belong to the hosting providers and cover their facilities, not HDS's practices.
-  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001 (us-east-1 named in the certified locations), 27017, 27018 — obtained 2026-07-28
-  Evidence: 31 of 43 requirements answered from approved HDS documentation (43 cite internal evidence), as of 2026-12-11.
+  Certificates HDS relies on but does NOT hold: AWS ISO/IEC 27001 (us-east-1 named in the certified locations), 27017, 27018 — obtained 2026-07-28; Exoscale ISO/IEC 27001 (ch-dk-2 site named in the certified locations) and SOC 2 Type II, with the data-centre operator's ISO/IEC 27001 and SOC 2 Type II — obtained 2026-12-22
+  Evidence: 20 of 43 requirements answered from approved HDS documentation (43 cite internal evidence), as of 2026-12-22.
   HIPAA does not reach HDS in the vault, so what follows is not a claim that HDS meets the
   Security Rule: it is what the platform supplies to an implementer that does hold a role.
-  All forty-three requirements are answered from HDS documentation, and forty of them rest
-  entirely on documents that have completed approval; the other three cite a
-  procedure-execution record still in review, which is the evidence that the control
-  actually ran on the date claimed. The safeguards behind those answers are live rather
-  than paper: a risk analysis and risk-management plan are approved, workforce training
-  runs continuously against a completion register, and backups run on a daily timer on
-  both regional cores, first verified live on 2026-07-30, with a first restore rehearsal
-  executed on 2026-07-29. Recovery at production scale is not yet demonstrated, nine
-  requirements carry remediation HDS has committed to and not delivered, and encryption at
-  rest uses provider-managed keys.
+  All forty-three requirements are answered from HDS documentation, and twenty of them
+  rest entirely on documents that have completed approval; the other twenty-three cite at
+  least one document still in review, most of them approved documents reopened for
+  revision. The safeguards behind those answers are live rather than paper: a risk
+  analysis and risk-management plan are maintained, workforce training runs continuously
+  against a completion register, and backups run on a daily timer on both regional cores,
+  first verified live on 2026-07-30, with a first restore rehearsal executed on
+  2026-07-29. Recovery at production scale is not yet demonstrated, nine requirements
+  carry remediation HDS has committed to and not delivered, and encryption at rest uses
+  provider-managed keys.
   NOTE: Consent is not delegation. When an individual grants a clinician or an application
   access to their own vault, that access flows from their consent, not from anyone
   instructing HDS, so it creates no business associate relationship: not with the
@@ -4671,7 +4681,7 @@ HDS's own position on HIPAA-Security:
   Known gaps in HDS's own position:
   - [high] Addressable encryption at rest rests on provider-managed keys. Neither customer-managed keys nor end-to-end encryption is available, so a compromise of the hosting layer is not cryptographically contained. (refs: 164.312(a)(2)(iv))
   - [medium] Platform telemetry is mid-migration from a removed vendor agent to a self-hosted collector; the information-system activity review depends on that pipeline landing. (refs: 164.308(a)(1)(ii)(D))
-  - [high] Nothing is on file evidencing the Swiss hosting region's physical and environmental controls, which is where the primary store sits. The safeguards inherited there are asserted by the provider, not evidenced by a third-party audit. (refs: 164.310(d)(1))
+  - [low] The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31. (refs: 164.310(d)(1))
 
 ## hipaa-security 164.308(a)(1)(i) — Security management process — standard
   Requirement: Implement policies and procedures to prevent, detect, contain, and correct
@@ -4847,7 +4857,6 @@ HDS's own position on HIPAA-Security:
     designated separately (see hipaa-privacy §164.530(a)). A partner running ePHI on HDS
     names their own security official.
     Evidence: internal:hipaa/policies/assigned-security-responsibility, internal:hipaa/registers/designated-roles
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Designate and document your own security official.
@@ -5103,7 +5112,7 @@ HDS's own position on HIPAA-Security:
     service level are not yet defined, so currency rests on practice rather than on a
     control that can be evidenced; HDS records that as an open risk-analysis item. Partners
     must protect their own workstations and any infrastructure they operate outside HDS.
-    Evidence: internal:hipaa/policies/malware-protection
+    Evidence: internal:hipaa/policies/malware-protection, internal:hipaa/procedures/vulnerability-management
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Operate and document anti-malware controls on your own endpoints and infrastructure.
@@ -5248,7 +5257,6 @@ HDS's own position on HIPAA-Security:
     advisory affecting the deployed release enters HDS's incident procedure as a provider
     notification.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Run and document your own incident-response procedures.
@@ -5619,14 +5627,13 @@ HDS's own position on HIPAA-Security:
     environment per region, binds a deployment to that region's data residency, and holds
     the provider attestations on file. The facility-control hardware itself remains the
     certified provider's; HDS's contribution is selection, documentation and the residency
-    guarantee. Evidence grades differ by region: the US region (AWS, us-east-1) is evidenced
-    by independent third-party attestations obtained 2026-07-28 and on file (SOC 2 Type II
-    with a continued-operations letter, ISO/IEC 27001 with us-east-1 named in the certified
-    locations, 27017 and 27018). The Swiss region is contractually assured but not yet
-    evidenced: nothing is on file for it, and the provider's audit clause is the route to
-    closing that.
+    guarantee. Both regions are evidenced by third-party attestations on file (US since
+    2026-07-28, Switzerland since 2026-12-22): for the US region (AWS, us-east-1), SOC 2
+    Type II with a continued-operations letter, ISO/IEC 27001 with us-east-1 named in the
+    certified locations, 27017 and 27018; for the Swiss region (Exoscale, ch-dk-2), ISO/IEC
+    27001 with the site named in the certified locations and SOC 2 Type II, with the
+    data-centre operator's ISO/IEC 27001 and SOC 2 Type II.
     Evidence: internal:hipaa/policies/physical-safeguards, internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects, stores-phi-copy]; basis: integration
     Rely on the HDS-selected hosting region for the server-side facility controls; you
@@ -5654,13 +5661,11 @@ HDS's own position on HIPAA-Security:
     Detail: HDS does not operate its own data centres; it deploys open-pryv.io onto
     certified infrastructure in the EU/Switzerland and US regions. The
     facility-access-control specification is satisfied at the server tier by the provider's
-    attested controls, which HDS records in its hosting-provider register. Evidence grades
-    differ by region: the US region's facility controls rest on third-party attestations on
-    file since 2026-07-28; the Swiss region's rest on contract alone, with no attestation
-    yet obtained. The implementer's own facilities (offices where workforce members access
+    attested controls, which HDS records in its hosting-provider register. Both regions are
+    evidenced by third-party attestations on file (US since 2026-07-28, Switzerland since
+    2026-12-22). The implementer's own facilities (offices where workforce members access
     ePHI) remain their responsibility.
     Evidence: internal:hipaa/registers/hosting-provider-attestations, internal:hipaa/policies/physical-safeguards
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects, stores-phi-copy]; basis: integration
     Inherit the server-tier facility controls from the HDS hosting region; implement and
@@ -5754,17 +5759,15 @@ HDS's own position on HIPAA-Security:
     subject's data can be transferred or archived discretely.
     Detail: The server-tier device-and-media-controls obligation (secure disposal, media
     re-use, sanitisation) is satisfied by the hosting provider's attested controls, recorded
-    in the HDS hosting-provider register, where the US region is evidenced by attestations
-    on file and the Swiss region rests on contract alone. At the application tier,
-    open-pryv.io's per-user data model means an individual subject's ePHI can be exported
-    and moved as a discrete unit. Production volumes are encrypted at rest (hosting-layer
-    full-volume encryption, every region, since 2026-06-26), so decommissioned server media
-    are protected by construction; a per-subject export leaving the platform is a fresh
-    plaintext artefact, and encrypting it in transport/storage remains the mover's
-    responsibility — HDS documents this boundary explicitly.
+    in the HDS hosting-provider register; both regions are evidenced by third-party
+    attestations on file (US since 2026-07-28, Switzerland since 2026-12-22). At the
+    application tier, open-pryv.io's per-user data model means an individual subject's ePHI
+    can be exported and moved as a discrete unit. Production volumes are encrypted at rest
+    (hosting-layer full-volume encryption, every region, since 2026-06-26), so
+    decommissioned server media are protected by construction; a per-subject export leaving
+    the platform is a fresh plaintext artefact, and encrypting it in transport/storage
+    remains the mover's responsibility — HDS documents this boundary explicitly.
     Evidence: internal:hipaa/registers/hosting-provider-attestations, internal:hipaa/procedures/media-controls, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
-    PLANNED (doc, impact low): Swiss region only. The US region's media-sanitisation evidence is on file (AWS third-party attestations obtained 2026-07-28), so the collection remediation is discharged for that half. Nothing is on file for the Swiss region, whose provider is contractually obliged to supply a current ISO/IEC 27001 certificate and SOC 2 Type II summary on request; obtaining them is the remaining remediation.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [stores-phi-copy]; basis: integration
     Inherit server-tier media sanitisation from the hosting provider; apply your own at-rest
@@ -6010,24 +6013,24 @@ HDS's own position on HIPAA-Security:
   HDS: configurable (effort saved: medium)
     The platform provides an operator-held administrative access mechanism that serves as a
     break-glass path to ePHI during an emergency, and every action taken under it is
-    captured by the per-user audit log. HDS runs its own approved procedure over that
-    mechanism: the Security Official authorises each grant with a stated scope and
-    justification, time-boxes it to 24 hours by default, and reviews the audit and host logs
-    against the grant within two business days. An implementer authors the equivalent
-    procedure for its own workload.
+    captured by the per-user audit log. HDS runs its own procedure over that mechanism: the
+    Security Official authorises each grant with a stated scope and justification,
+    time-boxes it to 24 hours by default, and reviews the audit and host logs against the
+    grant within two business days. An implementer authors the equivalent procedure for its
+    own workload.
     Detail: Routine access to a user's ePHI is by the user and their granted tokens; this
     procedure covers the exceptional operator-level case, such as assisting an individual
     locked out during an outage or validating a disaster-recovery restore. Temporary
     credentials are revoked on completion and the time box confirmed closed. One grant is
-    standing rather than per-incident: HDS Leadership holds administrative access to the
-    provider consoles and does not use it, as the means by which HDS can revoke the Security
-    Official's own access, so that no single individual can lock the organisation out of its
-    infrastructure. That grant carries the mandated multi-factor authentication, is reviewed
-    on the quarterly access-review cadence (first cycle 2026-07-30, confirmed still unused),
-    and rests on attestation by signature rather than a captured configuration record, a
+    standing rather than per-incident: the Security Deputy holds administrative access to
+    the provider consoles and does not use it, as the means by which HDS can revoke the
+    Security Official's own access, so that no single individual can lock the organisation
+    out of its infrastructure. The grant is reviewed on the quarterly access-review cadence;
+    the 2026-12-21 cycle found it in place on one hosting provider only, as a shared
+    sign-in, and it is being completed on the second with multi-factor authentication. It
+    rests on attestation by signature rather than a captured configuration record, a
     residual HDS has accepted.
     Evidence: internal:hipaa/procedures/emergency-access
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: configurable
     applies_when: [connects, stores-phi-copy]; basis: integration
     Define and document your emergency-access procedure — who may invoke break-glass access,
@@ -6138,7 +6141,6 @@ HDS's own position on HIPAA-Security:
     us1 on the Security Official's attestation, since AWS EBS encryption is opt-in per
     volume and vendor documentation cannot establish it is in force.
     Evidence: internal:hipaa/policies/encryption, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: configurable
     applies_when: [stores-phi-copy]; basis: integration
     HDS encrypts ePHI at rest with provider-managed keys. In your own risk analysis, decide
@@ -6279,7 +6281,6 @@ HDS's own position on HIPAA-Security:
     substrate; the implementer defines the written review cadence (see
     §164.308(a)(1)(ii)(D)) and who performs it.
     Evidence: internal:hipaa/policies/audit-controls
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects, stores-phi-copy]; basis: integration
     Define and document your audit-review cadence and who performs it; retain the review
@@ -6333,7 +6334,6 @@ HDS's own position on HIPAA-Security:
     operates these primitives and documents its integrity policy; the implementer owns the
     surrounding procedural obligation.
     Evidence: internal:hipaa/policies/integrity
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [stores-phi-copy]; basis: entity
     Author your integrity policy — change-control, who may alter records, and how
@@ -6406,7 +6406,6 @@ HDS's own position on HIPAA-Security:
     where an implementer's risk analysis demands stronger tamper-proofing, they layer in
     content-integrity verification themselves.
     Evidence: internal:hipaa/policies/integrity
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: configurable
     applies_when: [stores-phi-copy]; basis: integration
     Decide, per your risk analysis, whether the platform's versioning + audit evidence
@@ -6559,15 +6558,16 @@ HDS's own position on HIPAA-Security:
     Detail: Every request reaching ePHI through the API must present a valid access token,
     so the platform verifies the requester before any access is granted; credentials are
     stored one-way hashed in a separately access-controlled namespace. The MFA mandate
-    covers the provider consoles, the code-hosting organisation carrying deploy rights, and
-    administrative access to the platform hosts, because those are the surfaces from which
-    production can be reached. It is attested by the Security Official rather than
-    demonstrated by a captured configuration record, and HDS records that evidence gap as an
-    accepted residual. This control governs the platform path; privileged infrastructure
-    access is a separate path covered under access authorization. An implementer decides the
-    MFA position for its own workforce and its own users.
+    covers the provider consoles, the code-hosting organisation carrying deploy rights, the
+    DNS provider account and administrative access to the platform hosts; enforcement is
+    still pending on one hosting console and on the code-hosting organisation (found at the
+    2026-12-21 access review, under way). It is attested by the Security Official rather
+    than demonstrated by a captured configuration record, and HDS records that evidence gap
+    as an accepted residual. This control governs the platform path; privileged
+    infrastructure access is a separate path covered under access authorization. An
+    implementer decides the MFA position for its own workforce and its own users.
     Evidence: internal:hipaa/policies/authentication
-    Evidence backing: every internal document cited above has completed approval.
+    PLANNED (procedure, impact medium): Enforcement of the workforce MFA mandate on one hosting console and on the code-hosting organisation, found missing at the 2026-12-21 access review, under way.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: [connects]; basis: integration
     Decide and document your authentication strength (e.g. whether MFA is required, and for
@@ -7058,11 +7058,11 @@ Official text: https://www.aicpa-cima.com/resources/landing/trust-services-crite
 HDS's own position on SOC 2:
   - vault: HDS is service-organization. HDS is the service organisation operating the vault; an organisation building on it is a user entity. The hosting providers are subservice organisations, carved in or out depending on the criterion.
   External assurance: none. HDS holds NO SOC 2 report. There is no Type I and no Type II, no audit period has been defined and no CPA firm has been engaged. Nothing on this site should be read as a SOC 2 opinion.
-  Certificates HDS relies on but does NOT hold: AWS SOC 2 (hosting layer only, as a subservice organisation)
-  Evidence: 41 of 61 requirements answered from approved HDS documentation (61 cite internal evidence), as of 2026-12-11.
-  Forty-five of the sixty-one Trust Services Criteria are answered from approved HDS
-  documentation, and the remaining sixteen are evidenced by documents still moving through
-  review. This is a readiness map: it shows which criteria the existing control
+  Certificates HDS relies on but does NOT hold: AWS SOC 2 (us region hosting layer only, as a subservice organisation); Exoscale SOC 2 Type II and ISO/IEC 27001, with the data-centre operator's SOC 2 Type II and ISO/IEC 27001 (ch region hosting layer only, as subservice organisations; obtained 2026-12-22)
+  Evidence: 18 of 61 requirements answered from approved HDS documentation (61 cite internal evidence), as of 2026-12-22.
+  Eighteen of the sixty-one Trust Services Criteria are answered from approved HDS
+  documentation, and the remaining forty-three are evidenced by documents still moving
+  through review. This is a readiness map: it shows which criteria the existing control
   environment already meets, which is what a service organisation needs before engaging an
   auditor. It is not an audit and confers no opinion. Twelve criteria carry open
   remediation, including change management, vendor management and a tamper-evident audit
@@ -7256,7 +7256,6 @@ HDS's own position on SOC 2:
     the same substrate to feed its own control-monitoring process and defines its own
     thresholds and review cadence.
     Evidence: internal:hipaa/policies/audit-controls, internal:soc2/procedures/control-monitoring
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define what control-relevant information you collect and how you act on it, drawing on
@@ -7319,7 +7318,6 @@ HDS's own position on SOC 2:
     register. A partner attesting under SOC 2 authors its own external-communication
     programme.
     Evidence: internal:hipaa/policies/information-security-policy, internal:hipaa/registers/subprocessor-register
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Author your own external communications about internal control to customers,
@@ -7348,7 +7346,6 @@ HDS's own position on SOC 2:
     assessment. A partner cannot inherit these — it specifies its own objectives — but can
     use this matrix to map identified risks onto the platform controls that address them.
     Evidence: internal:soc2/policies/system-description
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Specify and document your own service objectives with enough clarity to drive your risk
@@ -7590,7 +7587,6 @@ HDS's own position on SOC 2:
     2026-06-26; see CC6.7 for the provider-managed-key residual). A partner selects,
     configures and operates these controls; it does not build them.
     Evidence: internal:hipaa/policies/access-control, internal:hipaa/policies/audit-controls, internal:hipaa/policies/transmission-security
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Select, configure and operate the platform general IT controls; document the
@@ -7719,7 +7715,6 @@ HDS's own position on SOC 2:
     documents its access-control and authentication policy. The implementer configures which
     grants its application mints.
     Evidence: internal:hipaa/policies/access-control, internal:hipaa/policies/authentication
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [stores-phi-copy, connects]
     Configure least-privilege per-stream access grants for your application and document
@@ -7957,7 +7952,6 @@ HDS's own position on SOC 2:
     server-tier physical-access obligation is satisfied by inheritance; an organization's
     own facilities (offices where workforce access the service) remain its responsibility.
     Evidence: internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Inherit the server-tier facility controls from the HDS hosting region and reference the
@@ -7997,11 +7991,10 @@ HDS's own position on SOC 2:
     the configured storage engine (a per-user file model unlinks cleanly, a shared
     relational store retains rows in historical dump artefacts until rotated). HDS documents
     the engine posture it operates and relies on the hosting provider's media-sanitisation
-    for physical disposal, which is evidenced by third-party attestation for the US region
-    while the Swiss region rests on contract alone, with nothing yet on file. An
-    organization selects the engine matching its disposal commitment.
+    for physical disposal; both regions are evidenced by third-party attestations on file
+    (US since 2026-07-28, Switzerland since 2026-12-22). An organization selects the engine
+    matching its disposal commitment.
     Evidence: internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: configurable
     applies_when: [stores-phi-copy]
     Choose the storage engine that matches your destruction policy and document how
@@ -8104,7 +8097,6 @@ HDS's own position on SOC 2:
     platform-managed content encryption (operator-held-key volumes or end-to-end) remains an
     optional strengthening an organization weighs in its risk analysis.
     Evidence: internal:hipaa/policies/transmission-security, internal:hipaa/policies/encryption, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (platform, impact medium): End-to-end / operator-held-key encryption is queued upstream as the strengthening for the provider-managed-key at-rest residual; claimable here only after pryv ships it AND HDS deploys and enables it on all cores.
   IMPLEMENTER [service-organization] coverage: configurable
     applies_when: [stores-phi-copy]
@@ -8193,8 +8185,7 @@ HDS's own position on SOC 2:
     HDS operates a patching and update process over the platform and documents it. A partner
     defines its own vulnerability-scanning and configuration-drift detection cadence over
     the same substrate.
-    Evidence: internal:hipaa/policies/audit-controls, internal:soc2/procedures/control-monitoring
-    Evidence backing: every internal document cited above has completed approval.
+    Evidence: internal:hipaa/policies/audit-controls, internal:soc2/procedures/control-monitoring, internal:hipaa/procedures/vulnerability-management
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your own vulnerability-scanning and configuration-drift detection cadence over
@@ -8230,7 +8221,6 @@ HDS's own position on SOC 2:
     event, is governance and is each organization's own, fed by the raw signal HDS exposes
     and operates.
     Evidence: internal:hipaa/policies/audit-controls, internal:hipaa/procedures/login-monitoring
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your anomaly thresholds and the analysis that classifies an anomaly as a security
@@ -8260,7 +8250,6 @@ HDS's own position on SOC 2:
     partner authors its own classification rule and response triggers over the same inputs.
     The substrate is operated; the judgement is governance.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define how you classify a security event as an incident and what response it triggers.
@@ -8299,7 +8288,6 @@ HDS's own position on SOC 2:
     release enters HDS's procedure as a provider notification. A partner authors and
     rehearses its own incident-response programme over the same technical substrate.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define and rehearse your own incident-response programme — roles, escalation,
@@ -8442,9 +8430,11 @@ HDS's own position on SOC 2:
     process and this matrix for monitoring. As an operator it holds a subprocessor register
     listing its own downstream vendors, available to partners for their due diligence. HDS
     states plainly that its full vendor-risk programme — assessment criteria, periodic
-    reassessment, SLA review — is not yet formalised. A partner runs its own vendor-risk
-    programme, treating HDS as one assessed vendor.
-    Evidence: internal:hipaa/registers/subprocessor-register, internal:soc2/policies/vendor-management
+    reassessment, SLA review — is not yet formalised. The terms HDS accepts from the vendors
+    its connectors read records from are recorded and read before production use, in an
+    internal register. A partner runs its own vendor-risk programme, treating HDS as one
+    assessed vendor.
+    Evidence: internal:hipaa/registers/subprocessor-register, internal:soc2/policies/vendor-management, internal:shared/registers/data-source-agreements
     PLANNED (doc, impact medium): A formal vendor-management programme (assessment criteria, scored risk tiers, scheduled re-assessment and SLA review) is drafted in the internal pipeline; its formalisation is the tracked remediation.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [third-parties]
@@ -8685,7 +8675,6 @@ HDS's own position on SOC 2:
     specifications themselves remain the implementer's editorial work; HDS documents the
     data-quality posture it operates.
     Evidence: internal:soc2/policies/data-quality
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define and communicate your processing objectives and service specifications; declare
@@ -8720,7 +8709,6 @@ HDS's own position on SOC 2:
     catalogue. Judging whether a structurally valid value is the right value stays with the
     implementer.
     Evidence: internal:hipaa/policies/integrity, internal:soc2/policies/data-quality
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your event types and any tighter structural constraints, and own the
@@ -8759,7 +8747,6 @@ HDS's own position on SOC 2:
     application-level processing the implementer builds on top — calculations,
     transformations, workflows — is its own completeness-and-accuracy responsibility.
     Evidence: internal:hipaa/policies/integrity
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Implement and document completeness-and-accuracy controls over your own processing
@@ -8792,7 +8779,6 @@ HDS's own position on SOC 2:
     delivery substrate. Defining output specifications and the timeliness commitments to
     downstream recipients, and verifying they are met, is the implementer's control.
     Evidence: internal:soc2/policies/data-quality
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your output specifications and delivery SLAs and verify outputs meet them; the
@@ -8838,7 +8824,6 @@ HDS's own position on SOC 2:
     is provisioned rather than proven. HDS documents the integrity posture; the implementer
     owns the surrounding storage-control procedure.
     Evidence: internal:hipaa/policies/integrity, internal:hipaa/procedures/data-backup-plan
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (platform, impact medium): A hash-chained (tamper-evident) audit log is queued upstream; the tamper-evidence half of this row becomes claimable after it ships and HDS deploys it.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
@@ -8963,7 +8948,8 @@ HDS's own position on SOC 2:
     folding it into general consent, so a sensitive-data grant is separable in evidence. HDS
     operates and documents the access-control substrate. The "explicit" step — a separate
     affirmative action — is the implementer's to present; the platform records it
-    discretely.
+    discretely. For its own vault, HDS presents that separate affirmative step itself (since
+    2026-10-11).
     Evidence: internal:hipaa/policies/access-control, internal:soc2/policies/privacy-notice
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [connects, analytics, secondary-use]
@@ -9161,7 +9147,6 @@ HDS's own position on SOC 2:
     integrity and access substrate. Deciding the correctness of a request and committing to
     third-party communication is the implementer's.
     Evidence: internal:hipaa/policies/integrity, internal:hipaa/policies/access-control
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your process for assessing correction requests and your commitments to notify
@@ -9277,7 +9262,6 @@ HDS's own position on SOC 2:
     record is the implementer's process. HDS documents the detection posture and the gap
     that log content is not yet PII-minimised.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (feature, impact medium): PHI-safe log handling for operator telemetry is the tracked remediation: HDS-authored services are moving to an allow-list observability library feeding a self-hosted collector, replacing the deny-list scrubbing over a vendor agent; the live exception is recorded in the subprocessor register.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
@@ -9309,7 +9293,6 @@ HDS's own position on SOC 2:
     the contractual commitment. The implementer obtains and retains its own vendor
     commitments.
     Evidence: internal:hipaa/registers/subprocessor-register
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [third-parties]
     Obtain and retain privacy commitments from your own vendors and third parties; reference
@@ -9340,7 +9323,6 @@ HDS's own position on SOC 2:
     monitoring substrate. The implementer obtains equivalent commitments from its vendors
     and runs its own response when notified (see CC7.4-equivalent incident handling).
     Evidence: internal:hipaa/procedures/security-incident-response, internal:hipaa/registers/subprocessor-register
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [third-parties]
     Obtain notification commitments from your third parties and run your response process
@@ -9379,7 +9361,6 @@ HDS's own position on SOC 2:
     sends the breach notices and meets the regulatory clock; HDS's incident procedure
     governs the report it produces.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Own the breach-notification workflow — assess scope, draft and send notices to subjects
@@ -9448,7 +9429,6 @@ HDS's own position on SOC 2:
     that preserve history. HDS operates and documents the data-quality posture. Semantic
     correctness — is this the right value — stays with the implementer's application logic.
     Evidence: internal:soc2/policies/data-quality, internal:hipaa/policies/minimum-necessary
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Own semantic-accuracy validation in your application, surface update paths to subjects,
@@ -9497,16 +9477,16 @@ Official text: https://www.fedlex.admin.ch/eli/cc/2022/491/en
 
 HDS's own position on Swiss nLPD:
   - vault: HDS is controller. The individual's vault. HDS determines the purposes and means of operating it, so HDS is the controller under the Act. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
-  External assurance: self-assessed. No FDPIC review, no certification under Art.13 nLPD and no independent audit has been performed. This is HDS's own assessment. Nothing is on file for the Swiss hosting region either: the physical safeguards HDS inherits there are asserted by the provider, not evidenced by a third-party audit.
-  Evidence: 11 of 30 requirements answered from approved HDS documentation (24 cite internal evidence), as of 2026-12-11.
+  External assurance: self-assessed. No FDPIC review, no certification under Art.13 nLPD and no independent audit has been performed. This is HDS's own assessment.
+  Evidence: 5 of 29 requirements answered from approved HDS documentation (21 cite internal evidence), as of 2026-12-22.
   Swiss residency is the strongest part of this position: the ch region runs on Swiss
   infrastructure and the data does not leave it, which is what most of this Act's
-  residency and transfer concern is about. Thirteen of the thirty requirements rest on
-  approved documentation and eleven more are evidenced by documents in review, the same
-  pipeline as the GDPR. Six articles are recorded as out of scope because they address
-  federal bodies or obligations that attach only to the controller, marked on the rows
-  themselves rather than omitted.
-  NOTE: HDS is not an processor for this product, and the matrix does not offer that
+  residency and transfer concern is about. Five of the twenty-nine requirements rest on
+  approved documentation and sixteen more are evidenced by documents in review, the same
+  pipeline as the GDPR. Eight articles are recorded as out of scope because they address
+  federal authorities, controllers established abroad, or decisions that rest with the
+  controller alone, marked on the rows themselves rather than omitted.
+  NOTE: HDS is not a processor for this product, and the matrix does not offer that
   arrangement. Acting as a processor would require processing on a controller's
   instructions and returning or deleting the data at its choice. HDS acts on the
   individual's permissions, the individual exercises their rights directly from their own
@@ -9516,9 +9496,9 @@ HDS's own position on Swiss nLPD:
   which HDS genuinely does process on instructions falls outside this matrix and carries
   its own documentation.
   Known gaps in HDS's own position:
-  - [high] Nothing is on file evidencing the Swiss hosting region's physical and environmental controls. The safeguards HDS inherits there are asserted by the provider rather than evidenced by a third-party audit, and the provider's public encryption statement is a product claim, not an attestation.
+  - [low] The Swiss data-centre operator's evidence must be refreshed: its certificate expires on 2026-12-30 and its SOC 2 period closed on 2025-10-31.
   - [medium] The processor-side register lacks retention periods on the recruitment, CRM and contact-mailbox activities, the same gap as the GDPR Art.30 row. (refs: Art.12)
-  - [medium] Only one of the thirty rows has completed review. The rest are drafts that state HDS's position but have not been checked by a second reader.
+  - [medium] Only one of the twenty-nine rows has completed review. The rest are drafts that state HDS's position but have not been checked by a second reader.
 
 ## swiss-nlpd Art.5 — Definitions
   Requirement: Defines key terms including personal data, sensitive personal data,
@@ -9586,8 +9566,11 @@ HDS's own position on Swiss nLPD:
     presented to the data subject, satisfying the nLPD's recognisability criterion as a
     durable record. Storage limitation is operated through the same erasure mechanics
     described under Art. 32; automated retention enforcement is a known gap that the
-    controller must cover by process.
-    Evidence: internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control, internal:gdpr/policies/lawful-basis-and-consent
+    controller must cover by process. For the vault, HDS obtains its own explicit consent to
+    process health data (al. 7) as a separate act, distinct from accepting the Terms, at
+    registration or at next sign-in; each act is recorded with its document version and date
+    in the individual's account, and withdrawing it means deleting the account.
+    Evidence: doc:https://www.healthdatasafe.org/users/health-data-consent/, doc:https://www.healthdatasafe.org/legal/manifest.json, internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control, internal:gdpr/policies/lawful-basis-and-consent
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Determine the lawful purpose, present it recognisably at collection, and define a
@@ -9602,8 +9585,9 @@ HDS's own position on Swiss nLPD:
 
 ## swiss-nlpd Art.7 — Data protection by design and by default
   Requirement: The controller must ensure, from planning through implementation, that
-  processing complies with the Act through suitable technical and organisational measures,
-  with privacy-protective default settings.
+  processing complies with the Act through suitable technical and organisational measures
+  (al. 1 and 2), and must by default limit processing to the minimum required for the
+  purpose through appropriate pre-set settings (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-7
   PRYV PLATFORM: facilitated (mode: infrastructure)
     Pryv's architecture is designed to satisfy Art. 7's "from planning through
@@ -9622,14 +9606,20 @@ HDS's own position on Swiss nLPD:
     Detail: What stays with an organisation is the defaults in what it builds: how narrow a
     grant it requests, its own retention, and its own collection notice. Vault registration
     and the notices shown there belong to HDS, which supplies and operates the
-    privacy-by-design substrate those choices configure.
-    Evidence: internal:hipaa/policies/access-control
+    privacy-by-design substrate those choices configure. By default (al. 3), the
+    smallest-permission default is none. The vault's own defaults are HDS's to set, with
+    interactive session lifetime and per-grant token expiry under the account holder's
+    control and approval, and multi-factor authentication available to them. An organisation
+    sets the equivalent defaults in its own systems. HDS supplies the minimum-by-default
+    primitives those settings exercise.
+    Evidence: internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control
     Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
-    Set privacy-protective defaults in what you deploy: the narrowest grant you request,
-    your own retention policy, and your own collection notice. Vault registration and its
-    notices belong to HDS.
+    Set privacy-protective defaults in what you deploy and keep your own processing to the
+    minimum: the narrowest grant you request, your own retention policy, your own collection
+    notice, and MFA on your own systems. Vault registration, its notices and the vault's
+    defaults belong to HDS.
   IMPLEMENTER [processor] coverage: documented
     applies_when: always
     Operate within the design and defaults the controller sets.
@@ -9659,7 +9649,6 @@ HDS's own position on Swiss nLPD:
     provider-held keys as the documented residual (operator-held-key or end-to-end
     encryption remain optional strengthenings).
     Evidence: internal:hipaa/policies/transmission-security, internal:hipaa/policies/encryption, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Assess whether the operated measures meet your security obligation, weighing the
@@ -9675,7 +9664,8 @@ HDS's own position on Swiss nLPD:
 ## swiss-nlpd Art.19 — Information duty when collecting personal data
   Requirement: The controller must inform the data subject of any acquisition of personal
   data, whether collected from the subject or from a third party, including controller
-  identity, purpose, recipients and any transfer abroad.
+  identity, purpose and recipients; where data is disclosed abroad, also the State or
+  international body and the safeguard or exception relied on (al. 4).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-19
   PRYV PLATFORM: facilitated (mode: storage)
     Same mapping as GDPR Art. 13/14: notice text lives in `access.clientData.privacy_notice`
@@ -9696,12 +9686,14 @@ HDS's own position on Swiss nLPD:
     Detail: The nLPD unifies direct and indirect collection into a single information duty;
     where data did not come from the subject, provenance metadata on the event client-data
     records the source. HDS stores these artefacts; presenting the notice is the
-    controller's.
+    controller's. The disclosure abroad (al. 4) is stored alongside the baseline notice in
+    the same way, and the duty to inform of an automated decision is mapped under Art. 21.
     Evidence: internal:hipaa/policies/notice-of-privacy-practices, internal:gdpr/policies/lawful-basis-and-consent
   IMPLEMENTER [controller] coverage: documented
     applies_when: [connects, own-records]
-    Author the information notice, present it at collection and record the source where data
-    is acquired indirectly.
+    Author the information notice, including any disclosure abroad and its safeguard or
+    exception, present it at collection and record the source where data is acquired
+    indirectly.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -9723,7 +9715,6 @@ HDS's own position on Swiss nLPD:
     event on a designated stream, time-anchored by the audit log. The decision logic and the
     duty to inform are the controller's.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [analytics]
     Identify exclusively-automated decisions, inform the subject and offer the opportunity
@@ -9766,7 +9757,9 @@ HDS's own position on Swiss nLPD:
   Requirement: The controller must notify the Federal Data Protection and Information
   Commissioner of a breach likely to result in a high risk to the personality or
   fundamental rights of the data subject as soon as possible; subject notification is
-  required only where needed for their protection or on the Commissioner's request.
+  required only where needed for their protection or on the Commissioner's request. A
+  processor must notify the controller of any breach of data security as quickly as
+  possible (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-24
   PRYV PLATFORM: facilitated (mode: evidence)
     Same Pryv contribution as GDPR Art. 33: the shipped `bin/breach-scope.js` toolchain +
@@ -9796,7 +9789,12 @@ HDS's own position on Swiss nLPD:
     in its incident-response matrix. The event store is encrypted at rest by hosting-layer
     volume encryption since 2026-06-26, which strengthens the safe-harbour assessment of a
     leaked at-rest artefact: a lost or decommissioned medium is protected, while a
-    live-system compromise reaches decrypted content and is assessed on its facts.
+    live-system compromise reaches decrypted content and is assessed on its facts. The
+    processor's duty to notify its controller (al. 3) does not attach to HDS in the vault:
+    it acts on the individual's permissions rather than on an organisation's instructions.
+    What HDS supplies is the audit and access primitives that give whoever does carry the
+    duty the scoping data a notification needs. An organisation's own processors owe it this
+    duty, and its contracts with them are where that is fixed.
     Evidence: internal:hipaa/procedures/security-incident-response, internal:gdpr/procedures/breach-notification-72h, internal:hipaa/risk/at-rest-encryption
   IMPLEMENTER [controller] coverage: documented
     applies_when: [stores-phi-copy]
@@ -9804,12 +9802,18 @@ HDS's own position on Swiss nLPD:
     subject notification is required.
   IMPLEMENTER [processor] coverage: documented
     applies_when: [stores-phi-copy]
-    Notify the controller of breaches without undue delay and assist scoping.
+    Notify the controller of breaches as quickly as possible, assist scoping and assist with
+    data-subject obligations.
+    Templates to sign: dpa
+  IMPLEMENTER [controller] coverage: documented
+    applies_when: [processes-personal-data]
+    Ensure the contracts with your own processors oblige them to notify breaches and assist
+    you.
     Templates to sign: dpa
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.25 — Right to information (data-subject access)
+## swiss-nlpd Art.25 — Right to information (right of access)
   Requirement: A data subject may request information from the controller as to whether
   personal data about them is processed, with the information needed to assert their
   rights — purpose, categories, recipients, retention, source and any automated decisions.
@@ -9879,41 +9883,46 @@ HDS's own position on Swiss nLPD:
     Provide the controller with the data needed to satisfy portability.
     Templates to sign: dpa
 
-## swiss-nlpd Art.31 — Justification for processing sensitive personal data
-  Requirement: Processing of sensitive personal data without consent requires an
-  overriding private or public interest, with enumerated grounds such as medical care,
-  social assistance and statistics under conditions.
+## swiss-nlpd Art.31 — Grounds for justification
+  Requirement: A breach of personality rights is unlawful unless it is justified by the
+  data subject's consent, by an overriding private or public interest, or by law (al. 1).
+  Al. 2 lists cases in which an overriding interest of the controller may be considered,
+  in particular processing directly connected with concluding or performing a contract
+  with the data subject, economic competition, assessing creditworthiness, professional
+  publication in the periodical media, purposes not related to specific persons such as
+  research, planning or statistics, and data on a person of public life relating to their
+  public activities.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-31
   PRYV PLATFORM: facilitated (mode: storage)
-    Same approach as GDPR Art. 9: legal-ground determination is your programmatic decision;
-    Pryv preserves the cited ground per access in `access.clientData.legal_ground` so the
-    justification travels with the technical authorization and lives in the audit trail. The
-    Swiss-specific enumeration (Art. 31 §2 list) drives the vocabulary your implementer uses
-    for the `legal_ground` values.
+    Same pattern as GDPR Art. 6, justification basis is recorded on the access's
+    `clientData.legal_basis` (Swiss-specific vocabulary drawn from Art. 30 §2 list).
+    Determination of which basis applies is your editorial / legal judgement.
   HDS: facilitated (effort saved: low) (mode: storage)
-    The legal-ground determination is the controller's programmatic decision. HDS preserves
-    the cited ground per access in client-data so the justification travels with the
-    technical authorization and lives in the audit trail.
-    Detail: The nLPD's enumerated grounds drive the vocabulary the controller uses for the
-    recorded legal-ground values. HDS stores and audits the ground; it does not determine
-    which ground applies.
+    HDS records the justification basis on the access client-data, drawing on the nLPD's
+    vocabulary, so the basis travels with the technical authorization and lives in the audit
+    trail. Determining which basis applies is the controller's editorial and legal
+    judgement.
+    Detail: The pattern mirrors lawful-basis recording: the cited basis is stored per access
+    and anchored in time by the audit log. The cases listed in al. 2 can drive the
+    vocabulary the controller uses for the recorded values. HDS stores and audits the basis;
+    it does not select it.
     Evidence: internal:hipaa/policies/access-control
     Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
-    applies_when: [secondary-use]
-    Determine the overriding interest or consent basis for what you hold, and record the
-    cited ground in your own register.
+    applies_when: [connects]
+    Determine the justification basis for your own processing and record it in your own
+    register.
   IMPLEMENTER [processor] coverage: documented
-    applies_when: [secondary-use]
-    Process sensitive data only on the ground the controller records.
+    applies_when: [connects]
+    Process only on the basis the controller records.
     Templates to sign: dpa
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.32 — Rectification, erasure and destruction of personal data
-  Requirement: The controller must take appropriate measures to keep personal data
-  accurate; the data subject may request rectification, erasure or destruction of
-  inaccurate or no-longer-needed personal data.
+## swiss-nlpd Art.32 — Legal claims (rectification, erasure, destruction)
+  Requirement: The data subject may request that inaccurate personal data be rectified
+  (al. 1), and may bring claims to protect their personality, including a ban on
+  processing or disclosure and the erasure or destruction of the data (al. 2).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-32
   PRYV PLATFORM: implemented
     Rectification and erasure: same mapping as GDPR Art. 16 + 17. `events.update` for
@@ -9948,11 +9957,17 @@ HDS's own position on Swiss nLPD:
     Execute rectification and erasure on the controller's instruction.
     Templates to sign: dpa
 
-## swiss-nlpd Art.34 — Disclosure of personal data abroad
-  Requirement: Personal data may be disclosed abroad only where the receiving state
-  guarantees adequate protection or, in defined cases, with appropriate safeguards such as
-  standard contractual clauses or Federal Council approval.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-34
+## swiss-nlpd Art.16 — Disclosure of personal data abroad: principles
+  Requirement: Personal data may be disclosed abroad if the Federal Council has found that
+  the legislation of the State or the international body concerned guarantees adequate
+  protection (al. 1). Without such a decision, it may be disclosed where appropriate
+  protection is guaranteed by a treaty under international law, data protection clauses in
+  a contract notified beforehand to the FDPIC, specific safeguards drawn up by the
+  competent federal body and notified beforehand to the FDPIC, standard data protection
+  clauses approved, issued or recognised beforehand by the FDPIC, or binding corporate
+  rules approved beforehand by the FDPIC or by a foreign data protection authority (al.
+  2).
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-16
   PRYV PLATFORM: configurable
     The `data-residency` primitive is the technical control here: bind each subject's data
     to a hosting whose jurisdiction matches your transfer regime. For CH data, route
@@ -9976,11 +9991,11 @@ HDS's own position on Swiss nLPD:
     question is moot. For legitimate transfers the per-user hosting field exposes which
     jurisdiction the data sits in, recoverable for audit.
     Detail: Cross-account disclosures inherit the same control: the counterparty access
-    endpoint reveals the receiving jurisdiction, and the legal basis — adequacy, standard
-    contractual clauses or another safeguard — is recorded on the originating access
-    client-data. The CH region is operated in Switzerland; residency is enforced at the core
-    level by architecture.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/registers/hosting-provider-attestations
+    endpoint reveals the receiving jurisdiction, and the legal basis (an adequacy decision,
+    standard data protection clauses or another safeguard) is recorded on the originating
+    access client-data. The CH region is operated in Switzerland; residency is enforced at
+    the core level by architecture.
+    Evidence: internal:gdpr/policies/international-transfers, internal:gdpr/risk/us-region-transfer-record, internal:hipaa/registers/hosting-provider-attestations, internal:hipaa/risk/cross-core-residency-data-flow
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-ch-us, third-parties]
     You cannot choose a region per subject; the individual picks it when they register.
@@ -9992,11 +10007,15 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.35 — Disclosure of personal data abroad — particular cases
-  Requirement: Disclosure abroad without adequate protection requires one of the defined
-  exceptions, such as the subject's consent, performance of a contract or an overriding
-  interest.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-35
+## swiss-nlpd Art.17 — Disclosure of personal data abroad: exceptions
+  Requirement: Without adequate protection or a safeguard under Art. 16 al. 2, personal
+  data may be disclosed abroad only in the listed cases, such as the data subject's
+  explicit consent, a disclosure directly connected with concluding or performing a
+  contract with the data subject, an overriding public interest, establishing or
+  exercising legal claims, protecting the life or physical integrity of the data subject
+  or a third party, data the data subject has made generally accessible, or data from a
+  register provided for by law.
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-17
   PRYV PLATFORM: facilitated (mode: storage)
     Exception-based transfers require recording the legal basis. Pryv pattern: the access
     authorising the disclosure carries the exception type in `clientData.transfer_exception`
@@ -10009,7 +10028,7 @@ HDS's own position on Swiss nLPD:
     Detail: The exception vocabulary follows the nLPD enumeration; HDS preserves the cited
     exception and the disclosure event. Whether an exception applies is the controller's
     legal judgement.
-    Evidence: internal:gdpr/policies/international-transfers
+    Evidence: internal:gdpr/policies/international-transfers, internal:gdpr/risk/us-region-transfer-record
   IMPLEMENTER [controller] coverage: documented
     applies_when: [transfer-ch-us]
     Determine the applicable exception and record it against the disclosure you make, in
@@ -10058,11 +10077,10 @@ HDS's own position on Swiss nLPD:
     Applicability turns on whether processing affects data subjects in Switzerland, not on
     where infrastructure lives. HDS operates a CH region in Switzerland, and an individual
     who chooses it at registration keeps their vault under Swiss jurisdiction.
-    Detail: The cross-border transfer side is handled under Art. 34. HDS supplies and
+    Detail: The cross-border transfer side is handled under Art. 16 and 17. HDS supplies and
     operates the residency mechanism; the determination of territorial applicability to an
     organisation's own processing is that organisation's.
     Evidence: internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: always; nature: orientation (not a duty)
     Work out whether the Act reaches your own processing, if you carry out any. You cannot
@@ -10070,51 +10088,29 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.16 — Disclosure of personal data abroad — principles (cross-link)
-  Requirement: Personal data may be disclosed abroad only where adequate protection has
-  been determined or appropriate safeguards are in place; Art. 34 sets out the operative
-  framework.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-16
-  PRYV PLATFORM: facilitated (mode: awareness)
-    Framing row pointing at Art. 34 for the operative Pryv mapping and at GDPR Chapter V
-    (Art. 44-50) for the parallel EU regime.
-  HDS: facilitated (effort saved: low) (mode: awareness)
-    This is a framing row pointing at Art. 34 for the operative HDS mapping. HDS's
-    contribution — data residency and recorded transfer basis — is described there.
-    Detail: See Art. 34 for the data-residency control and the basis-recording pattern that
-    satisfy the cross-border principle in practice.
-    Evidence: internal:gdpr/policies/international-transfers, internal:hipaa/risk/cross-core-residency-data-flow
-  IMPLEMENTER [controller] coverage: documented
-    applies_when: [transfer-ch-us, third-parties]
-    Apply the Art. 34 framework; this row is cross-reference only.
-  IMPLEMENTER [data-subject] coverage: out-of-scope
-    applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
-
-## swiss-nlpd Art.30 — Justification of breaches of privacy
-  Requirement: Processing that breaches privacy is unlawful unless justified by the
-  subject's consent, an overriding private or public interest, or by law.
+## swiss-nlpd Art.30 — Breaches of personality rights
+  Requirement: Whoever processes personal data must not unlawfully breach the personality
+  rights of the data subjects (al. 1). A breach arises in particular where personal data
+  is processed contrary to the principles of Art. 6 and 8, against the data subject's
+  express wishes, or where sensitive personal data is disclosed to third parties (al. 2).
+  Art. 31 sets out what can justify a breach.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-30
-  PRYV PLATFORM: facilitated (mode: storage)
-    Same pattern as GDPR Art. 6, justification basis is recorded on the access's
-    `clientData.legal_basis` (Swiss-specific vocabulary drawn from Art. 30 §2 list).
-    Determination of which basis applies is your editorial / legal judgement.
-  HDS: facilitated (effort saved: low) (mode: storage)
-    HDS records the justification basis on the access client-data, drawing on the nLPD's
-    vocabulary, so the basis travels with the technical authorization and lives in the audit
-    trail. Determining which basis applies is the controller's editorial and legal
-    judgement.
-    Detail: The pattern mirrors lawful-basis recording: the cited basis is stored per access
-    and anchored in time by the audit log. HDS stores and audits it; it does not select it.
+  HDS: facilitated (effort saved: low) (mode: primitive)
+    The safeguards against each case are mapped on the rows of Art. 6 (principles), Art. 8
+    (data security) and Art. 31 (grounds for justification). In the vault, data enters only
+    with the individual's explicit consent, and the individual decides who may access it
+    afterwards, through stream-scoped permissions recorded in the audit log.
+    Detail: Whether a given processing breaches personality rights, and whether a ground of
+    Art. 31 justifies it, is the controller's legal judgement. HDS supplies the permission
+    and audit primitives that make each access attributable; it makes no determination of
+    lawfulness.
     Evidence: internal:hipaa/policies/access-control
     Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
-    applies_when: [connects]
-    Determine the justification basis for your own processing and record it in your own
-    register.
-  IMPLEMENTER [processor] coverage: documented
-    applies_when: [connects]
-    Process only on the basis the controller records.
-    Templates to sign: dpa
+    applies_when: [processes-personal-data]
+    Do not process personal data contrary to the principles of Art. 6 and 8 or against the
+    data subject's express wishes, and do not disclose sensitive personal data to third
+    parties without a ground under Art. 31.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -10140,35 +10136,26 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.23 — Privacy by default
-  Requirement: The controller must by default ensure processing is limited to the minimum
-  required for the purpose, in particular through appropriate technical settings.
+## swiss-nlpd Art.23 — Consultation of the FDPIC
+  Requirement: Where a data protection impact assessment shows that the planned processing
+  would still entail a high risk to the personality or fundamental rights of the data
+  subject despite the measures envisaged, the controller must consult the FDPIC beforehand
+  (al. 1). A private controller may instead consult its data protection officer under Art.
+  10 (al. 4).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-23
-  PRYV PLATFORM: facilitated (mode: primitive)
-    Pryv defaults lean privacy- protective by construction: smallest-permission default is
-    "none"; system streams isolate privileged data; per-user storage isolates subjects. The
-    operator's deployment-time choices (token-scope defaults, retention policy, MFA-on)
-    determine whether the by-default posture is fully exercised.
-  HDS: facilitated (effort saved: medium) (mode: primitive)
-    The platform HDS operates leans privacy-protective by construction: the
-    smallest-permission default is none, system streams isolate privileged data, and
-    per-user storage isolates subjects. Whether the by-default posture is fully exercised
-    depends on the controller's deployment-time choices.
-    Detail: The smallest-permission default is none. The vault's own defaults are HDS's to
-    set, with interactive session lifetime and per-grant token expiry under the account
-    holder's control and approval, and multi-factor authentication available to them. An
-    organisation sets the equivalent defaults in its own systems. HDS supplies the
-    minimum-by-default primitives those settings exercise.
-    Evidence: internal:hipaa/policies/minimum-necessary, internal:hipaa/policies/access-control
-    Evidence backing: every internal document cited above has completed approval.
+  HDS: facilitated (effort saved: low) (mode: evidence)
+    Prior consultation is the controller's step when its impact assessment leaves a high
+    risk. For the vault, HDS's impact-assessment procedure carries it: HDS consults the
+    FDPIC, or its data protection officer once one is designated. For an organisation's own
+    processing, HDS contributes the same technical inputs as under Art. 22.
+    Detail: The decision to consult, and the consultation itself, remain the controller's.
+    HDS supplies the data-flow and residency artefacts that the assessment and the
+    consultation rest on.
+    Evidence: internal:gdpr/procedures/dpia
   IMPLEMENTER [controller] coverage: documented
-    applies_when: [processes-personal-data]
-    Keep your own processing to the minimum: request the narrowest grant, retain the least,
-    and enforce MFA on your own systems. The vault's defaults are HDS's.
-  IMPLEMENTER [processor] coverage: documented
-    applies_when: always
-    Operate within the minimal defaults the controller sets.
-    Templates to sign: dpa
+    applies_when: [analytics]
+    Consult the FDPIC before processing when your impact assessment leaves a high risk, or
+    your data protection officer if you meet the conditions of Art. 10 al. 3.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -10198,10 +10185,11 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.33 — Cross-border international cooperation
-  Requirement: The Federal Council may conclude international treaties on the cross-border
-  exchange of personal data, including treaties on mutual data-protection cooperation.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-33
+## swiss-nlpd Art.67 — International treaties
+  Requirement: The Federal Council may conclude international treaties on cooperation
+  between data protection authorities and on the mutual recognition of an adequate level
+  of protection for the disclosure of personal data abroad.
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-67
   PRYV PLATFORM: out-of-scope
     Treaty-level activity. No software role; no implementer obligation arises from this
     Article alone.
@@ -10209,16 +10197,20 @@ HDS's own position on Swiss nLPD:
     This is treaty-level activity with no software role. No implementer obligation arises
     from this Article alone, and HDS supplies no control specific to it.
     Detail: The Article addresses inter-state instruments rather than processing operations;
-    HDS's residency and transfer controls under Art. 34 are the relevant operational layer.
+    HDS's residency and transfer controls under Art. 16 and 17 are the relevant operational
+    layer.
   IMPLEMENTER [controller] coverage: out-of-scope
     applies_when: always; nature: orientation (not a duty); PLACES NO DUTY ON THIS PERSONA
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
 ## swiss-nlpd Art.9 — Processing by a processor
-  Requirement: The controller may entrust processing to a processor only where the
-  processor processes data solely as instructed, ensures equivalent data security, and
-  obtains controller approval before engaging a sub-processor.
+  Requirement: Processing may be entrusted to a processor by contract or by law only where
+  the processor processes the data only as the controller itself would be permitted to,
+  and no statutory or contractual duty of secrecy prohibits it (al. 1). The controller
+  must ensure in particular that the processor can guarantee data security (al. 2). The
+  processor may entrust processing to a third party only with the controller's prior
+  authorisation (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-9
   PRYV PLATFORM: facilitated (mode: storage)
     Same pattern as GDPR Art. 28: when the Pryv operator is a processor distinct from the
@@ -10237,7 +10229,6 @@ HDS's own position on Swiss nLPD:
     engages, and uses the audit and access primitives to evidence what was done under which
     access.
     Evidence: internal:hipaa/registers/subprocessor-register, internal:hipaa/policies/access-control
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [stores-phi-copy, third-parties]
     If you engage processors of your own for the copy you hold, contract with them, give
@@ -10249,6 +10240,29 @@ HDS's own position on Swiss nLPD:
     Process only as instructed, ensure equivalent security and obtain approval before
     engaging sub-processors.
     Templates to sign: dpa, subprocessor
+  IMPLEMENTER [data-subject] coverage: out-of-scope
+    applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
+
+## swiss-nlpd Art.10 — Data protection officer (advisor)
+  Requirement: A private controller may appoint a data protection officer (al. 1), who is
+  the contact point for data subjects and the authorities, trains and advises the
+  controller and helps apply the data protection rules (al. 2). The controller may rely on
+  the exception of Art. 23 al. 4 only where the officer acts independently and without
+  instructions, has no incompatible duties, has the necessary expertise, and the
+  controller publishes the officer's contact details and notifies them to the FDPIC (al.
+  3).
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-10
+  HDS: out-of-scope
+    Appointing a data protection officer is an optional organisational choice of each
+    controller with no software role. HDS supplies no control specific to this Article. For
+    the vault, where HDS is the controller, whether to appoint one is an open internal
+    decision.
+    Detail: Whether to appoint an officer, and who, are the controller's decisions outside
+    the platform's scope.
+  IMPLEMENTER [controller] coverage: documented
+    applies_when: [processes-personal-data]
+    Decide whether to appoint a data protection officer; to consult it instead of the FDPIC
+    under Art. 23 al. 4, meet the conditions of al. 3.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -10287,11 +10301,13 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.17 — Exceptions to the duty to inform
+## swiss-nlpd Art.20 — Exceptions to the duty to provide information and restrictions
   Requirement: The information duty may be waived where the subject already has the
-  information, the processing is provided for by law, the controller is bound by
-  professional secrecy, or informing would be disproportionate.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-17
+  information, the processing is provided for by law, the controller is bound by a
+  statutory duty of secrecy, or, for data not collected from the subject, informing is
+  impossible or would be disproportionate; the controller may also restrict, defer or
+  waive the information in the cases the Article lists.
+  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-20
   PRYV PLATFORM: out-of-scope
     Exception-applicability is the controller's legal judgement; no software role. Where the
     exception applies, the controller's reasoning is documentable in
@@ -10305,32 +10321,6 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
     Determine whether an exception applies and document the reasoning.
-  IMPLEMENTER [data-subject] coverage: out-of-scope
-    applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
-
-## swiss-nlpd Art.18 — Information when collecting personal data — specific cases
-  Requirement: Beyond the Art. 19 baseline, the controller must provide additional
-  information when transferring abroad, when processing involves automated
-  decision-making, and in cases involving sensitive personal data.
-  Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-18
-  PRYV PLATFORM: facilitated (mode: storage)
-    Additional disclosures are stored alongside the baseline notice in
-    `access.clientData.privacy_notice` (or as additional `consent/notice` events for
-    clarity). The cross-border transfer element ties to Art. 34; automated-decision element
-    ties to Art. 21.
-  HDS: facilitated (effort saved: low) (mode: storage)
-    HDS stores the additional disclosures alongside the baseline notice as client-data or
-    dedicated notice events. The cross-border element ties to Art. 34 and the
-    automated-decision element to Art. 21; HDS preserves what was presented.
-    Detail: The content of the additional disclosures is the controller's editorial
-    responsibility. HDS makes the presented text recoverable per subject and per time as a
-    durable artefact.
-    Evidence: internal:hipaa/policies/notice-of-privacy-practices
-    Evidence backing: every internal document cited above has completed approval.
-  IMPLEMENTER [controller] coverage: documented
-    applies_when: [processes-personal-data]
-    Provide the additional information for transfers abroad, automated decisions and
-    sensitive data, and record what was presented.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
@@ -10354,9 +10344,11 @@ HDS's own position on Swiss nLPD:
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
 ## swiss-nlpd Art.14 — Representative in Switzerland
-  Requirement: A controller established abroad whose processing concerns persons in
-  Switzerland on a large scale, regularly and with high risk must designate a
-  representative in Switzerland.
+  Requirement: A private controller established abroad must designate a representative in
+  Switzerland where it processes personal data of persons in Switzerland in connection
+  with offering them goods or services or monitoring their behaviour, and the processing
+  is large-scale, regular and entails a high risk for the personality of the data
+  subjects.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-14
   PRYV PLATFORM: out-of-scope
     Representative designation is a contractual / regulatory registration step for non-Swiss
@@ -10373,52 +10365,33 @@ HDS's own position on Swiss nLPD:
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.15 — Duty of the processor to inform the controller
-  Requirement: The processor must inform the controller of all data security breaches
-  without delay and cooperate with the controller in fulfilling its obligations toward
-  data subjects.
+## swiss-nlpd Art.15 — Duties of the representative
+  Requirement: The representative of a controller established abroad keeps a record of
+  that controller's processing activities (al. 1), provides it to the FDPIC on request
+  (al. 2), and informs data subjects on request how to exercise their rights (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-15
-  PRYV PLATFORM: facilitated (mode: evidence)
-    When Pryv operator acts as processor, the breach-notification channel to the controller
-    is the operator's contractual commitment. Pryv's audit + observability + access
-    primitives give the operator the scoping data needed for the notification; CMC's
-    cross-platform messaging is a structured channel when both sides run Pryv.
-  HDS: facilitated (effort saved: medium) (mode: evidence)
-    This duty binds a processor toward its controller. HDS holds no such role in the vault:
-    it acts on the individual's permissions rather than on an organisation's instructions,
-    so the duty does not attach to it here. What HDS supplies is the audit and access
-    primitives that give whoever does carry the duty the scoping data a notification needs.
-    An organisation's own processors owe it this duty, and its contracts with them are where
-    that is fixed.
-    Detail: The notification channel and the assistance on subject requests are fixed in the
-    contract between an organisation and its own processors. HDS supplies the scoping
-    evidence from the audit and access-version data; the duties toward subjects remain the
-    controller's.
-    Evidence: internal:hipaa/procedures/security-incident-response, internal:gdpr/procedures/breach-notification-72h
-  IMPLEMENTER [processor] coverage: documented
-    applies_when: always
-    Notify the controller of breaches without delay and assist with data-subject
-    obligations.
-    Templates to sign: dpa
+  HDS: out-of-scope
+    HDS is established in Switzerland and needs no representative, so this Article places no
+    duty on it. HDS supplies no control specific to this Article.
+    Detail: Whether a representative is needed, and how it carries these duties, are
+    decisions of controllers established abroad, as under Art. 14.
   IMPLEMENTER [controller] coverage: documented
     applies_when: [processes-personal-data]
-    Ensure the contracts with your own processors oblige them to notify breaches and assist
-    you.
-    Templates to sign: dpa
+    If you have designated a Swiss representative under Art. 14, give it what it needs to
+    keep your record of processing activities and to answer the FDPIC and data subjects.
   IMPLEMENTER [data-subject] coverage: out-of-scope
     applies_when: NOT YET CLASSIFIED (always shown); PLACES NO DUTY ON THIS PERSONA
 
-## swiss-nlpd Art.29 — Information from official registers
-  Requirement: Anyone may obtain information from official registers under the conditions
-  set out in special legislation.
+## swiss-nlpd Art.29 — Restrictions on the right to data portability
+  Requirement: The controller may refuse, restrict or defer the delivery or transmission
+  of personal data under Art. 28 for the same reasons that allow it to limit the right to
+  information under Art. 26 al. 1 and 2.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-29
-  PRYV PLATFORM: out-of-scope
-    Public-register access is regulatory framing; no software role.
   HDS: out-of-scope
-    Access to official public registers is a regulatory framing with no software role. HDS
-    supplies no control specific to this Article.
-    Detail: The Article concerns statutory public-register access rather than the
-    controller's own processing operations.
+    Restricting portability is the controller's legal judgement with no software role. Where
+    a restriction is invoked, its rationale can be recorded as described under Art. 26.
+    Detail: HDS makes no restriction determination. In the vault the individual exports
+    their own data, as described under Art. 28.
   IMPLEMENTER [controller] coverage: out-of-scope
     applies_when: always; PLACES NO DUTY ON THIS PERSONA
   IMPLEMENTER [data-subject] coverage: out-of-scope

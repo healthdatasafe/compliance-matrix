@@ -32,13 +32,14 @@ being built cannot be described publicly, write instead to
 HDS's own position on HIPAA-Breach:
   - vault: HDS is not-applicable. Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
   External assurance: self-assessed. No independent review. The incident and breach procedure has been rehearsed, not tested by a real reportable breach.
-  Evidence: 3 of 13 requirements answered from approved HDS documentation (12 cite internal evidence), as of 2026-12-11.
+  Evidence: 1 of 13 requirements answered from approved HDS documentation (12 cite internal evidence), as of 2026-12-22.
   HIPAA does not reach HDS in the vault, but the question this rule turns on is one the
   platform can answer: who was affected and what did they hold. The breach-scope primitive
   is deployed to every core with the access index backfilled, so the blast radius of a
   compromised token is enumerated rather than estimated, and twelve of the thirteen
-  requirements are answered from approved documentation. The notification procedure is
-  approved and rehearsed; no real reportable breach has exercised it.
+  requirements are answered from HDS documentation, most of it approved documents reopened
+  for revision and back in review. The notification procedure is rehearsed; no real
+  reportable breach has exercised it.
   NOTE: Consent is not delegation. When an individual grants a clinician or an application
   access to their own vault, that access flows from their consent, not from anyone
   instructing HDS, so it creates no business associate relationship: not with the
@@ -127,7 +128,6 @@ HDS's own position on HIPAA-Breach:
     given event meets the breach definition — remains the implementer's, supported by HDS
     evidence.
     Evidence: internal:hipaa/procedures/breach-risk-assessment, internal:hipaa/risk/at-rest-encryption
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Apply the breach and unsecured-PHI definitions to each incident and record the
@@ -169,7 +169,6 @@ HDS's own position on HIPAA-Breach:
     these factors and reaches the low-probability conclusion is the implementer's artefact;
     HDS supplies and preserves the inputs.
     Evidence: internal:hipaa/procedures/breach-risk-assessment
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [covered-entity] coverage: documented
     applies_when: always; basis: entity
     Perform and document the four-factor risk assessment for each impermissible use or

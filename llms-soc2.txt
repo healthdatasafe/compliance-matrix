@@ -32,11 +32,11 @@ being built cannot be described publicly, write instead to
 HDS's own position on SOC 2:
   - vault: HDS is service-organization. HDS is the service organisation operating the vault; an organisation building on it is a user entity. The hosting providers are subservice organisations, carved in or out depending on the criterion.
   External assurance: none. HDS holds NO SOC 2 report. There is no Type I and no Type II, no audit period has been defined and no CPA firm has been engaged. Nothing on this site should be read as a SOC 2 opinion.
-  Certificates HDS relies on but does NOT hold: AWS SOC 2 (hosting layer only, as a subservice organisation)
-  Evidence: 41 of 61 requirements answered from approved HDS documentation (61 cite internal evidence), as of 2026-12-11.
-  Forty-five of the sixty-one Trust Services Criteria are answered from approved HDS
-  documentation, and the remaining sixteen are evidenced by documents still moving through
-  review. This is a readiness map: it shows which criteria the existing control
+  Certificates HDS relies on but does NOT hold: AWS SOC 2 (us region hosting layer only, as a subservice organisation); Exoscale SOC 2 Type II and ISO/IEC 27001, with the data-centre operator's SOC 2 Type II and ISO/IEC 27001 (ch region hosting layer only, as subservice organisations; obtained 2026-12-22)
+  Evidence: 18 of 61 requirements answered from approved HDS documentation (61 cite internal evidence), as of 2026-12-22.
+  Eighteen of the sixty-one Trust Services Criteria are answered from approved HDS
+  documentation, and the remaining forty-three are evidenced by documents still moving
+  through review. This is a readiness map: it shows which criteria the existing control
   environment already meets, which is what a service organisation needs before engaging an
   auditor. It is not an audit and confers no opinion. Twelve criteria carry open
   remediation, including change management, vendor management and a tamper-evident audit
@@ -230,7 +230,6 @@ HDS's own position on SOC 2:
     the same substrate to feed its own control-monitoring process and defines its own
     thresholds and review cadence.
     Evidence: internal:hipaa/policies/audit-controls, internal:soc2/procedures/control-monitoring
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define what control-relevant information you collect and how you act on it, drawing on
@@ -293,7 +292,6 @@ HDS's own position on SOC 2:
     register. A partner attesting under SOC 2 authors its own external-communication
     programme.
     Evidence: internal:hipaa/policies/information-security-policy, internal:hipaa/registers/subprocessor-register
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Author your own external communications about internal control to customers,
@@ -322,7 +320,6 @@ HDS's own position on SOC 2:
     assessment. A partner cannot inherit these — it specifies its own objectives — but can
     use this matrix to map identified risks onto the platform controls that address them.
     Evidence: internal:soc2/policies/system-description
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Specify and document your own service objectives with enough clarity to drive your risk
@@ -564,7 +561,6 @@ HDS's own position on SOC 2:
     2026-06-26; see CC6.7 for the provider-managed-key residual). A partner selects,
     configures and operates these controls; it does not build them.
     Evidence: internal:hipaa/policies/access-control, internal:hipaa/policies/audit-controls, internal:hipaa/policies/transmission-security
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Select, configure and operate the platform general IT controls; document the
@@ -693,7 +689,6 @@ HDS's own position on SOC 2:
     documents its access-control and authentication policy. The implementer configures which
     grants its application mints.
     Evidence: internal:hipaa/policies/access-control, internal:hipaa/policies/authentication
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [stores-phi-copy, connects]
     Configure least-privilege per-stream access grants for your application and document
@@ -931,7 +926,6 @@ HDS's own position on SOC 2:
     server-tier physical-access obligation is satisfied by inheritance; an organization's
     own facilities (offices where workforce access the service) remain its responsibility.
     Evidence: internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Inherit the server-tier facility controls from the HDS hosting region and reference the
@@ -971,11 +965,10 @@ HDS's own position on SOC 2:
     the configured storage engine (a per-user file model unlinks cleanly, a shared
     relational store retains rows in historical dump artefacts until rotated). HDS documents
     the engine posture it operates and relies on the hosting provider's media-sanitisation
-    for physical disposal, which is evidenced by third-party attestation for the US region
-    while the Swiss region rests on contract alone, with nothing yet on file. An
-    organization selects the engine matching its disposal commitment.
+    for physical disposal; both regions are evidenced by third-party attestations on file
+    (US since 2026-07-28, Switzerland since 2026-12-22). An organization selects the engine
+    matching its disposal commitment.
     Evidence: internal:hipaa/registers/hosting-provider-attestations
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: configurable
     applies_when: [stores-phi-copy]
     Choose the storage engine that matches your destruction policy and document how
@@ -1078,7 +1071,6 @@ HDS's own position on SOC 2:
     platform-managed content encryption (operator-held-key volumes or end-to-end) remains an
     optional strengthening an organization weighs in its risk analysis.
     Evidence: internal:hipaa/policies/transmission-security, internal:hipaa/policies/encryption, internal:hipaa/risk/at-rest-encryption, internal:hipaa/evidence/at-rest-encryption-verification
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (platform, impact medium): End-to-end / operator-held-key encryption is queued upstream as the strengthening for the provider-managed-key at-rest residual; claimable here only after pryv ships it AND HDS deploys and enables it on all cores.
   IMPLEMENTER [service-organization] coverage: configurable
     applies_when: [stores-phi-copy]
@@ -1167,8 +1159,7 @@ HDS's own position on SOC 2:
     HDS operates a patching and update process over the platform and documents it. A partner
     defines its own vulnerability-scanning and configuration-drift detection cadence over
     the same substrate.
-    Evidence: internal:hipaa/policies/audit-controls, internal:soc2/procedures/control-monitoring
-    Evidence backing: every internal document cited above has completed approval.
+    Evidence: internal:hipaa/policies/audit-controls, internal:soc2/procedures/control-monitoring, internal:hipaa/procedures/vulnerability-management
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your own vulnerability-scanning and configuration-drift detection cadence over
@@ -1204,7 +1195,6 @@ HDS's own position on SOC 2:
     event, is governance and is each organization's own, fed by the raw signal HDS exposes
     and operates.
     Evidence: internal:hipaa/policies/audit-controls, internal:hipaa/procedures/login-monitoring
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your anomaly thresholds and the analysis that classifies an anomaly as a security
@@ -1234,7 +1224,6 @@ HDS's own position on SOC 2:
     partner authors its own classification rule and response triggers over the same inputs.
     The substrate is operated; the judgement is governance.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define how you classify a security event as an incident and what response it triggers.
@@ -1273,7 +1262,6 @@ HDS's own position on SOC 2:
     release enters HDS's procedure as a provider notification. A partner authors and
     rehearses its own incident-response programme over the same technical substrate.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define and rehearse your own incident-response programme — roles, escalation,
@@ -1416,9 +1404,11 @@ HDS's own position on SOC 2:
     process and this matrix for monitoring. As an operator it holds a subprocessor register
     listing its own downstream vendors, available to partners for their due diligence. HDS
     states plainly that its full vendor-risk programme — assessment criteria, periodic
-    reassessment, SLA review — is not yet formalised. A partner runs its own vendor-risk
-    programme, treating HDS as one assessed vendor.
-    Evidence: internal:hipaa/registers/subprocessor-register, internal:soc2/policies/vendor-management
+    reassessment, SLA review — is not yet formalised. The terms HDS accepts from the vendors
+    its connectors read records from are recorded and read before production use, in an
+    internal register. A partner runs its own vendor-risk programme, treating HDS as one
+    assessed vendor.
+    Evidence: internal:hipaa/registers/subprocessor-register, internal:soc2/policies/vendor-management, internal:shared/registers/data-source-agreements
     PLANNED (doc, impact medium): A formal vendor-management programme (assessment criteria, scored risk tiers, scheduled re-assessment and SLA review) is drafted in the internal pipeline; its formalisation is the tracked remediation.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [third-parties]
@@ -1659,7 +1649,6 @@ HDS's own position on SOC 2:
     specifications themselves remain the implementer's editorial work; HDS documents the
     data-quality posture it operates.
     Evidence: internal:soc2/policies/data-quality
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define and communicate your processing objectives and service specifications; declare
@@ -1694,7 +1683,6 @@ HDS's own position on SOC 2:
     catalogue. Judging whether a structurally valid value is the right value stays with the
     implementer.
     Evidence: internal:hipaa/policies/integrity, internal:soc2/policies/data-quality
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your event types and any tighter structural constraints, and own the
@@ -1733,7 +1721,6 @@ HDS's own position on SOC 2:
     application-level processing the implementer builds on top — calculations,
     transformations, workflows — is its own completeness-and-accuracy responsibility.
     Evidence: internal:hipaa/policies/integrity
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Implement and document completeness-and-accuracy controls over your own processing
@@ -1766,7 +1753,6 @@ HDS's own position on SOC 2:
     delivery substrate. Defining output specifications and the timeliness commitments to
     downstream recipients, and verifying they are met, is the implementer's control.
     Evidence: internal:soc2/policies/data-quality
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your output specifications and delivery SLAs and verify outputs meet them; the
@@ -1812,7 +1798,6 @@ HDS's own position on SOC 2:
     is provisioned rather than proven. HDS documents the integrity posture; the implementer
     owns the surrounding storage-control procedure.
     Evidence: internal:hipaa/policies/integrity, internal:hipaa/procedures/data-backup-plan
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (platform, impact medium): A hash-chained (tamper-evident) audit log is queued upstream; the tamper-evidence half of this row becomes claimable after it ships and HDS deploys it.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
@@ -1937,7 +1922,8 @@ HDS's own position on SOC 2:
     folding it into general consent, so a sensitive-data grant is separable in evidence. HDS
     operates and documents the access-control substrate. The "explicit" step — a separate
     affirmative action — is the implementer's to present; the platform records it
-    discretely.
+    discretely. For its own vault, HDS presents that separate affirmative step itself (since
+    2026-10-11).
     Evidence: internal:hipaa/policies/access-control, internal:soc2/policies/privacy-notice
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [connects, analytics, secondary-use]
@@ -2135,7 +2121,6 @@ HDS's own position on SOC 2:
     integrity and access substrate. Deciding the correctness of a request and committing to
     third-party communication is the implementer's.
     Evidence: internal:hipaa/policies/integrity, internal:hipaa/policies/access-control
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Define your process for assessing correction requests and your commitments to notify
@@ -2251,7 +2236,6 @@ HDS's own position on SOC 2:
     record is the implementer's process. HDS documents the detection posture and the gap
     that log content is not yet PII-minimised.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
     PLANNED (feature, impact medium): PHI-safe log handling for operator telemetry is the tracked remediation: HDS-authored services are moving to an allow-list observability library feeding a self-hosted collector, replacing the deny-list scrubbing over a vendor agent; the live exception is recorded in the subprocessor register.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
@@ -2283,7 +2267,6 @@ HDS's own position on SOC 2:
     the contractual commitment. The implementer obtains and retains its own vendor
     commitments.
     Evidence: internal:hipaa/registers/subprocessor-register
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [third-parties]
     Obtain and retain privacy commitments from your own vendors and third parties; reference
@@ -2314,7 +2297,6 @@ HDS's own position on SOC 2:
     monitoring substrate. The implementer obtains equivalent commitments from its vendors
     and runs its own response when notified (see CC7.4-equivalent incident handling).
     Evidence: internal:hipaa/procedures/security-incident-response, internal:hipaa/registers/subprocessor-register
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: [third-parties]
     Obtain notification commitments from your third parties and run your response process
@@ -2353,7 +2335,6 @@ HDS's own position on SOC 2:
     sends the breach notices and meets the regulatory clock; HDS's incident procedure
     governs the report it produces.
     Evidence: internal:hipaa/procedures/security-incident-response
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Own the breach-notification workflow — assess scope, draft and send notices to subjects
@@ -2422,7 +2403,6 @@ HDS's own position on SOC 2:
     that preserve history. HDS operates and documents the data-quality posture. Semantic
     correctness — is this the right value — stays with the implementer's application logic.
     Evidence: internal:soc2/policies/data-quality, internal:hipaa/policies/minimum-necessary
-    Evidence backing: every internal document cited above has completed approval.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Own semantic-accuracy validation in your application, surface update paths to subjects,
