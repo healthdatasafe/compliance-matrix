@@ -18,8 +18,8 @@ hds_posture:
   evidence_backing:
     rows_total: 13
     rows_evidenced: 12
-    rows_approved: 3
-    as_of: "2026-12-11"
+    rows_approved: 1
+    as_of: "2026-12-22"
   roles:
     - arrangement: vault
       role: not-applicable
@@ -51,9 +51,10 @@ hds_posture:
     the platform can answer: who was affected and what did they hold. The
     breach-scope primitive is deployed to every core with the access index
     backfilled, so the blast radius of a compromised token is enumerated rather than
-    estimated, and twelve of the thirteen requirements are answered from approved
-    documentation. The notification procedure is approved and rehearsed; no real
-    reportable breach has exercised it.
+    estimated, and twelve of the thirteen requirements are answered from HDS
+    documentation, most of it approved documents reopened for revision and back
+    in review. The notification procedure is rehearsed; no real reportable
+    breach has exercised it.
   known_gaps:
     - summary: >
         No row in this scope has completed review, and the notification
@@ -62,6 +63,11 @@ hds_posture:
       internal_doc: procedures/security-incident-and-breach
 
 changelog:
+  - date: "2026-12-22"
+    change: >
+      The breach-notification and breach-risk-assessment procedures are back
+      in review after revision, so the rows citing them no longer carry the
+      approved flag until they are re-signed; statement and counts updated.
   - date: "2026-08-26"
     change: >
       The HDS-layer breach-notification procedures cited by these rows reached
@@ -168,7 +174,6 @@ requirements:
         compromises. The definitional analysis itself — deciding whether a given
         event meets the breach definition — remains the implementer's, supported
         by HDS evidence.
-      evidence_approved: true
       evidence:
         internal_docs:
           - hipaa/procedures/breach-risk-assessment
@@ -221,7 +226,6 @@ requirements:
         timestamps relative to the incident. The analytical write-up that weighs
         these factors and reaches the low-probability conclusion is the
         implementer's artefact; HDS supplies and preserves the inputs.
-      evidence_approved: true
       evidence:
         internal_docs:
           - hipaa/procedures/breach-risk-assessment

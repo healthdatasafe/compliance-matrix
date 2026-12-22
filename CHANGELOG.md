@@ -10,6 +10,14 @@
 
 ### Changed
 
+- **Content refresh 2026-12-22** (compliance-internal change instructions of 2026-10-09 to 2026-12-22): HIPAA
+  Security 164.312(d) and 164.312(a)(2)(ii) corrected (MFA enforcement still pending on two surfaces; emergency
+  console grant held by the Security Deputy and incomplete on one provider); GDPR transfer basis for the US hosting
+  layer is the Data Privacy Framework (Art.44 to Art.46); Art.17 erasure evidence and restore replay; HDS's own
+  explicit health-data consent for the vault (GDPR Art.7, Art.9, nLPD Art.6, SOC 2 P3.2); Swiss hosting region
+  evidenced by third-party attestations; Swiss nLPD article numbers corrected against SR 235.1; new citations
+  (vulnerability-management procedure, data-source agreements register, US-region transfer record); approval flags
+  and scope statements refreshed from the cited documents' current state.
 - Lint toolchain: eslint 10 and neostandard 0.14.1 (dev only, no code change).
 - **Licence: BSD-3-Clause → PolyForm Shield 1.0.0** (2026-11-20, plan 132): use, copy and adapt for any purpose
   except to provide a hosting and sharing platform for health data that competes with Health Data Safe;

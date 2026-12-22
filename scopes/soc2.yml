@@ -16,8 +16,8 @@ hds_posture:
   evidence_backing:
     rows_total: 61
     rows_evidenced: 61
-    rows_approved: 41
-    as_of: "2026-12-11"
+    rows_approved: 18
+    as_of: "2026-12-22"
   roles:
     - arrangement: vault
       role: service-organization
@@ -32,10 +32,11 @@ hds_posture:
       period has been defined and no CPA firm has been engaged. Nothing on this
       site should be read as a SOC 2 opinion.
     inherited_provider_assurance:
-      - AWS SOC 2 (hosting layer only, as a subservice organisation)
+      - AWS SOC 2 (us region hosting layer only, as a subservice organisation)
+      - Exoscale SOC 2 Type II and ISO/IEC 27001, with the data-centre operator's SOC 2 Type II and ISO/IEC 27001 (ch region hosting layer only, as subservice organisations; obtained 2026-12-22)
   statement: >
-    Forty-five of the sixty-one Trust Services Criteria are answered from
-    approved HDS documentation, and the remaining sixteen are evidenced by
+    Eighteen of the sixty-one Trust Services Criteria are answered from
+    approved HDS documentation, and the remaining forty-three are evidenced by
     documents still moving through review. This is a readiness map: it shows
     which criteria the existing control environment already meets, which is
     what a service organisation needs before engaging an auditor. It is not an
@@ -65,6 +66,15 @@ hds_posture:
       refs: ["PI1.5"]
 
 changelog:
+  - date: "2026-12-22"
+    change: >
+      Swiss hosting region now evidenced by third-party attestations (CC6.5,
+      inherited provider assurance). P3.2: HDS presents the separate
+      affirmative health-data consent step itself for its vault (since
+      2026-10-11). CC7.1 cites the vulnerability-management procedure; CC9.2
+      cites the register of terms accepted from connector data sources.
+      Approval flags and counts refreshed from the cited documents' current
+      state (CC6.1 and others no longer carry the approved flag).
   - date: "2026-09-08"
     change: >
       CC1.4: same correction as hipaa-security 164.308(a)(5)(ii)(A). The
@@ -426,7 +436,6 @@ requirements:
       operates. A partner consumes the same substrate to feed its own
       control-monitoring process and defines its own thresholds and review cadence.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/audit-controls
@@ -517,7 +526,6 @@ requirements:
       artefact and backed by the subprocessor register. A partner attesting under
       SOC 2 authors its own external-communication programme.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/information-security-policy
@@ -561,7 +569,6 @@ requirements:
       it specifies its own objectives — but can use this matrix to map identified
       risks onto the platform controls that address them.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - soc2/policies/system-description
@@ -913,7 +920,6 @@ requirements:
       always-on per-user audit log; mutually authenticated inter-core transport;
       hosting-layer full-volume at-rest encryption in every region.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/access-control
@@ -1014,7 +1020,6 @@ requirements:
       API call; token authentication by default with optional MFA; privileged data
       on a separately controlled namespace.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/access-control
@@ -1165,7 +1170,6 @@ requirements:
       satisfied by inheritance; an organization's own facilities (offices where
       workforce access the service) remain its responsibility.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/registers/hosting-provider-attestations
@@ -1210,16 +1214,15 @@ requirements:
       cleanly, a shared relational store retains rows in historical dump
       artefacts until rotated). HDS documents the engine posture it operates
       and relies on the hosting provider's media-sanitisation for physical
-      disposal, which is evidenced by third-party attestation for the US
-      region while the Swiss region rests on contract alone, with nothing yet
-      on file. An organization selects the engine matching its disposal
+      disposal; both regions are evidenced by third-party attestations on
+      file (US since 2026-07-28, Switzerland since 2026-12-22). An
+      organization selects the engine matching its disposal
       commitment.
     technical: |
       Per-user account deletion plus event/stream deletion for logical destruction;
       backup reach is storage-engine-dependent; physical media sanitisation
       inherited from the certified hosting provider.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/registers/hosting-provider-attestations
@@ -1325,7 +1328,6 @@ requirements:
       core-to-core bundles; hosting-layer full-volume at-rest encryption in both
       regions (provider-managed keys).
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/transmission-security
@@ -1431,11 +1433,11 @@ requirements:
       documents it. A partner defines its own vulnerability-scanning and
       configuration-drift detection cadence over the same substrate.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/audit-controls
         - soc2/procedures/control-monitoring
+        - hipaa/procedures/vulnerability-management
   implementer:
     - persona: service-organization
       applies_when: always
@@ -1483,7 +1485,6 @@ requirements:
       security event, is governance and is each organization's own, fed by the
       raw signal HDS exposes and operates.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/audit-controls
@@ -1528,7 +1529,6 @@ requirements:
       triggers over the same inputs. The substrate is operated; the judgement is
       governance.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/procedures/security-incident-response
@@ -1581,7 +1581,6 @@ requirements:
       rehearses its own incident-response programme over the same technical
       substrate.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/procedures/security-incident-response
@@ -1787,13 +1786,16 @@ requirements:
       subprocessor register listing its own downstream vendors, available to
       partners for their due diligence. HDS states plainly that its full
       vendor-risk programme — assessment criteria, periodic reassessment, SLA
-      review — is not yet formalised. A partner runs its own vendor-risk programme,
+      review — is not yet formalised. The terms HDS accepts from the vendors
+      its connectors read records from are recorded and read before production
+      use, in an internal register. A partner runs its own vendor-risk programme,
       treating HDS as one assessed vendor.
     regions: [us, ch]
     evidence:
       internal_docs:
         - hipaa/registers/subprocessor-register
         - soc2/policies/vendor-management
+        - shared/registers/data-source-agreements
     planned:
       - kind: doc
         summary: >-
@@ -2139,7 +2141,6 @@ requirements:
       objectives and service specifications themselves remain the implementer's
       editorial work; HDS documents the data-quality posture it operates.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - soc2/policies/data-quality
@@ -2185,7 +2186,6 @@ requirements:
       Server-side event-type schema validation at ingest; non-conforming inputs
       rejected with an error, no silent truncation or downgrade.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/integrity
@@ -2233,7 +2233,6 @@ requirements:
       Permission-gated, attributable writes; event version history; per-user
       audit log records every mutation.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/integrity
@@ -2280,7 +2279,6 @@ requirements:
       Canonical read serialisations; signal-only change notification with
       authenticated fetch of the authoritative state.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - soc2/policies/data-quality
@@ -2330,7 +2328,6 @@ requirements:
       Event version history; per-user audit log; per-user backup/restore. Audit
       tamper-evidence (chaining) and verified backups are not yet shipped.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/integrity
@@ -2521,7 +2518,9 @@ requirements:
       than folding it into general consent, so a sensitive-data grant is
       separable in evidence. HDS operates and documents the access-control
       substrate. The "explicit" step — a separate affirmative action — is the
-      implementer's to present; the platform records it discretely.
+      implementer's to present; the platform records it discretely. For its
+      own vault, HDS presents that separate affirmative step itself (since
+      2026-10-11).
     technical: |
       Sensitive data isolated in dedicated streams gated by a distinct access;
       explicit-consent basis recorded in access metadata and as a typed,
@@ -2781,7 +2780,6 @@ requirements:
       Update with prior-value version history; audit log attribution; change
       notification to holders of a shared access.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/policies/integrity
@@ -2922,7 +2920,6 @@ requirements:
       Audit log of access attempts (incl. failed/out-of-scope) plus
       infrastructure anomaly monitoring; logs may contain PII (known gap).
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/procedures/security-incident-response
@@ -2977,7 +2974,6 @@ requirements:
       auditable limit that complements the contractual commitment. The
       implementer obtains and retains its own vendor commitments.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/registers/subprocessor-register
@@ -3024,7 +3020,6 @@ requirements:
       commitments from its vendors and runs its own response when notified (see
       CC7.4-equivalent incident handling).
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/procedures/security-incident-response
@@ -3076,7 +3071,6 @@ requirements:
       implementer drafts and sends the breach notices and meets the regulatory
       clock; HDS's incident procedure governs the report it produces.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - hipaa/procedures/security-incident-response
@@ -3166,7 +3160,6 @@ requirements:
       Event-type schema validation at ingest; subject-driven update with version
       history; relevance bounded by per-stream access scope.
     regions: [us, ch]
-    evidence_approved: true
     evidence:
       internal_docs:
         - soc2/policies/data-quality

@@ -13,7 +13,7 @@ through `layered_on_pryv` on the scope and `pryv_ref` on a requirement.
 | `hipaa-privacy.yml` | 35 | `family: hipaa` |
 | `hipaa-breach.yml` | 13 | `family: hipaa` |
 | `gdpr.yml` | 47 | |
-| `swiss-nlpd.yml` | 30 | |
+| `swiss-nlpd.yml` | 29 | |
 | `soc2.yml` | 61 | 61 Trust Services criteria |
 
 The three HIPAA files share `family: hipaa`, so the site presents them as one
