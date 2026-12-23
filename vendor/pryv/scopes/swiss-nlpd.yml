@@ -368,11 +368,11 @@ requirements:
       Same approach as GDPR Art. 6 / Art. 9:
       legal-ground determination is your programmatic decision; Pryv
       preserves the cited ground per access in
-      `access.clientData.legal_ground` so the justification travels
+      `access.clientData.lawful_basis` so the justification travels
       with the technical authorization and lives in the audit trail.
       The Swiss-specific grounds (consent, law, overriding interest and
       the Art. 31 para. 2 list) drive the vocabulary your implementer
-      uses for the `legal_ground` values.
+      uses for the `lawful_basis` values.
     detail: |
       For sensitive personal data, consent must be explicit
       (Art. 6 para. 7), and disclosing sensitive data to third parties
@@ -445,7 +445,8 @@ requirements:
       same control: the counterparty access's `apiEndpoint` reveals
       which hosting (= jurisdiction) the receiving deployment lives
       in; document the legal basis (adequacy decision, BCRs, etc.) on
-      the originating access's `clientData.cross_border_basis`. The
+      the originating access's `clientData.transfer_basis` (shape in
+      `context/transfer-basis-convention.md`). The
       parallel EU regime is GDPR Chapter V (Art. 44-50).
 
       **Registration placement (open-pryv.io 2.0.0-rc.90).** A registration naming a CH `hosting` is created on

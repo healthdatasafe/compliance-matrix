@@ -599,7 +599,7 @@ GDPR Art.44 perspective this fetch *is* an international transfer
 (data crosses borders to reach the reader), but the data-at-rest
 residency is preserved (no copy in the US). The implementer
 records the recipient hosting + lawful basis on the access's
-`clientData.cross_border_basis` to make the transfer auditable.
+`clientData.transfer_basis` to make the transfer auditable.
 
 **Multi-core vs single-core**: a multi-core deployment is the only
 way to get per-user-jurisdiction residency on Pryv. A single-core

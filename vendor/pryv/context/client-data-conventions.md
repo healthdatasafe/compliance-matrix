@@ -30,6 +30,10 @@ values: `"art.6.1.a explicit consent"`, `"art.6.1.b contract"`,
 `"art.6.1.f legitimate interests"`. Records the controller's
 basis claim alongside the technical authorisation, handy when
 an auditor asks "under what basis was this access made?".
+Other regimes' equivalent of a legal basis reuse the same key with
+their own vocabulary (e.g. the Swiss FADP Art. 31 grounds on
+`swiss-nlpd.Art.31`; the DiGA legal-basis declaration on
+`diga.A1.1.1` uses the GDPR values directly).
 
 ### `clientData.consent` + `clientData.consent_event_id`: Art.7
 
@@ -189,6 +193,18 @@ the storage-limitation claim and the technical enforcement
 (access becomes inert after `expires` epoch). Operator's
 schedule for actually deleting the data is a separate
 operational concern.
+
+### `clientData.hipaa_permission`: HIPAA Privacy Rule
+
+The HIPAA Privacy Rule provision under which a use or disclosure
+is permitted without the individual's authorization, e.g.
+`"164.512(f) law enforcement"`, `"164.512(b) public health"`, or
+`"164.502(g) personal representative"`. It is deliberately not
+`lawful_basis`: a HIPAA permission is not a GDPR Art.6 basis, and
+a deployment under both regimes may need both keys on one access.
+Pairs with `clientData.disclosure_category` and `clientData.statute`
+on the §164.512 rows (`hipaa-privacy.164.512`,
+`hipaa-privacy.164.502(g)`).
 
 ## How to query the conventions for Art.30 register
 

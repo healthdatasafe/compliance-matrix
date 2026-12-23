@@ -175,14 +175,14 @@ requirements:
       health request, etc.). Pryv's contribution is durability: every
       such disclosure must still go through an access, and the audit
       log captures it. Recording the §512 category and rationale in
-      `access.clientData.legal_basis` makes the disclosure
+      `access.clientData.hipaa_permission` makes the disclosure
       justification recoverable later.
     detail: |
       Recommended pattern: mint a purpose-specific access per §512
       invocation (`clientData.disclosure_category: "law_enforcement"`,
       `clientData.statute: "..."` etc.), execute the disclosure, and
       revoke the access. The audit trail then shows the full lifecycle
-      attached to the legal-basis claim.
+      attached to the permission claim.
 
   # ───────────────────────────────────────────────────────────────
   # §164.514 Other requirements (de-identification + minimum necessary)
@@ -795,8 +795,8 @@ requirements:
       A lighter-weight alternative where full owner-equivalence is not
       wanted: the representative holds a scoped `app` / `shared`
       access instead, with `clientData.representative_relationship` +
-      `clientData.legal_basis` capturing the relationship and
-      `accesses.update` / `accesses.delete` narrowing or removing it.
+      `clientData.hipaa_permission` (the §164.502(g) provision relied
+      on) capturing the relationship and `accesses.update` / `accesses.delete` narrowing or removing it.
       The "abuse / neglect / endangerment" determination is clinical /
       legal judgement either way.
 
