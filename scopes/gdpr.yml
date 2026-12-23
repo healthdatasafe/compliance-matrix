@@ -17,7 +17,7 @@ hds_posture:
     rows_total: 47
     rows_evidenced: 41
     rows_approved: 1
-    as_of: "2026-12-22"
+    as_of: "2026-12-23"
   roles:
     - arrangement: vault
       role: controller
@@ -91,6 +91,12 @@ hds_posture:
       refs: ["Art.35"]
 
 changelog:
+  - date: "2026-12-23"
+    change: >
+      Art.17: the replicated erasure ledger is in place on every core (since
+      2026-11-26) and corroborates the per-core erasure log; its planned item
+      is retired, the residual narrows to losing every core at once, and the
+      row cites the disaster-recovery plan directly.
   - date: "2026-12-22"
     change: >
       Art.44, Art.45, Art.46: the US hosting layer's transfer rests on the
@@ -822,10 +828,13 @@ requirements:
         resolves through `erase` (default) or `keep`, not pseudonymisation.
         Because the per-user audit log goes with the account, the evidence of
         an account deletion is a per-core erasure log kept outside the account
-        (in place on every core since 2026-10-09), and a restore deletes again
-        every account in that log before serving anyone (disaster-recovery
-        plan, step 5); residual: deletions made after a lost host's last
-        nightly copy of the log. The operator-facing healthdatasafe.org `/users/data-deletion` page surfaces
+        (in place on every core since 2026-10-09), corroborated by a
+        replicated erasure ledger the platform keeps on every core (since
+        2026-11-26). A restore checks that ledger and deletes again every
+        account in the log and the ledger before serving anyone
+        (disaster-recovery plan, step 5); residual: only the loss of every
+        core at once brings back deletions made after the newest archive (at
+        most one RPO). The operator-facing healthdatasafe.org `/users/data-deletion` page surfaces
         the portability tool as the first step ("Before You Delete — Download a
         Copy") so the subject's right to a copy under Art.20 is exercised
         ahead of an irreversible erasure.
@@ -839,6 +848,7 @@ requirements:
           - gdpr/procedures/data-subject-rights
           - gdpr/policies/data-retention
           - hipaa/procedures/data-backup-plan
+          - hipaa/procedures/disaster-recovery-plan
       planned:
         - kind: platform
           summary: >-
@@ -850,13 +860,6 @@ requirements:
             upstream and HDS deploys it.
           impact: medium
           upstream_proposal: vendor/pryv/proposals/audit-on-user-delete.md
-        - kind: procedure
-          summary: >-
-            A replicated erasure ledger, so that deletions made after a lost
-            host's last nightly copy of the per-core erasure log are not lost;
-            the per-core log and the restore replay are in place.
-          impact: medium
-          internal_doc: hipaa/procedures/disaster-recovery-plan
     implementer:
       - persona: controller
         applies_when: [stores-phi-copy, own-records]

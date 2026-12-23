@@ -10,6 +10,8 @@
 
 ### Changed
 
+- **GDPR Art.17, 2026-12-23**: the replicated erasure ledger is in place on every core and corroborates the per-core
+  erasure log; its planned item is retired and the residual narrows to losing every core at once.
 - **Content refresh 2026-12-22** (compliance-internal change instructions of 2026-10-09 to 2026-12-22): HIPAA
   Security 164.312(d) and 164.312(a)(2)(ii) corrected (MFA enforcement still pending on two surfaces; emergency
   console grant held by the Security Deputy and incomplete on one provider); GDPR transfer basis for the US hosting
