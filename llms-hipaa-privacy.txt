@@ -221,12 +221,12 @@ HDS's own position on HIPAA-Privacy:
     Section 512 disclosures are operationally driven by the circumstances (subpoena, public-
     health request, etc.). Pryv's contribution is durability: every such disclosure must
     still go through an access, and the audit log captures it. Recording the §512 category
-    and rationale in `access.clientData.legal_basis` makes the disclosure justification
+    and rationale in `access.clientData.hipaa_permission` makes the disclosure justification
     recoverable later.
     Detail: Recommended pattern: mint a purpose-specific access per §512 invocation
     (`clientData.disclosure_category: "law_enforcement"`, `clientData.statute: "..."` etc.),
     execute the disclosure, and revoke the access. The audit trail then shows the full
-    lifecycle attached to the legal-basis claim.
+    lifecycle attached to the permission claim.
   HDS: facilitated (effort saved: low) (mode: storage)
     HDS contributes durability: every §164.512 disclosure still rides on an access and is
     captured in the audit log, and the §512 category and rationale can be recorded against
@@ -1049,10 +1049,10 @@ HDS's own position on HIPAA-Privacy:
     named on every record. Revoking the representative revokes every app access granted that
     way (open-pryv.io 2.0.0-rc.23). A lighter-weight alternative where full
     owner-equivalence is not wanted: the representative holds a scoped `app` / `shared`
-    access instead, with `clientData.representative_relationship` + `clientData.legal_basis`
-    capturing the relationship and `accesses.update` / `accesses.delete` narrowing or
-    removing it. The "abuse / neglect / endangerment" determination is clinical / legal
-    judgement either way.
+    access instead, with `clientData.representative_relationship` +
+    `clientData.hipaa_permission` (the §164.502(g) provision relied on) capturing the
+    relationship and `accesses.update` / `accesses.delete` narrowing or removing it. The
+    "abuse / neglect / endangerment" determination is clinical / legal judgement either way.
   HDS: facilitated (effort saved: low) (mode: storage)
     HDS supports the representative holding an access to the individual's data with the
     appropriate scope — the technical "treat as the individual" permission — with the

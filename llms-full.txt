@@ -4810,12 +4810,12 @@ HDS's own position on HIPAA-Privacy:
     Section 512 disclosures are operationally driven by the circumstances (subpoena, public-
     health request, etc.). Pryv's contribution is durability: every such disclosure must
     still go through an access, and the audit log captures it. Recording the §512 category
-    and rationale in `access.clientData.legal_basis` makes the disclosure justification
+    and rationale in `access.clientData.hipaa_permission` makes the disclosure justification
     recoverable later.
     Detail: Recommended pattern: mint a purpose-specific access per §512 invocation
     (`clientData.disclosure_category: "law_enforcement"`, `clientData.statute: "..."` etc.),
     execute the disclosure, and revoke the access. The audit trail then shows the full
-    lifecycle attached to the legal-basis claim.
+    lifecycle attached to the permission claim.
   HDS: facilitated (effort saved: low) (mode: storage)
     HDS contributes durability: every §164.512 disclosure still rides on an access and is
     captured in the audit log, and the §512 category and rationale can be recorded against
@@ -5638,10 +5638,10 @@ HDS's own position on HIPAA-Privacy:
     named on every record. Revoking the representative revokes every app access granted that
     way (open-pryv.io 2.0.0-rc.23). A lighter-weight alternative where full
     owner-equivalence is not wanted: the representative holds a scoped `app` / `shared`
-    access instead, with `clientData.representative_relationship` + `clientData.legal_basis`
-    capturing the relationship and `accesses.update` / `accesses.delete` narrowing or
-    removing it. The "abuse / neglect / endangerment" determination is clinical / legal
-    judgement either way.
+    access instead, with `clientData.representative_relationship` +
+    `clientData.hipaa_permission` (the §164.502(g) provision relied on) capturing the
+    relationship and `accesses.update` / `accesses.delete` narrowing or removing it. The
+    "abuse / neglect / endangerment" determination is clinical / legal judgement either way.
   HDS: facilitated (effort saved: low) (mode: storage)
     HDS supports the representative holding an access to the individual's data with the
     appropriate scope — the technical "treat as the individual" permission — with the
@@ -12940,10 +12940,10 @@ HDS's own position on Swiss nLPD:
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-31
   PRYV PLATFORM: facilitated (mode: storage)
     Same approach as GDPR Art. 6 / Art. 9: legal-ground determination is your programmatic
-    decision; Pryv preserves the cited ground per access in `access.clientData.legal_ground`
+    decision; Pryv preserves the cited ground per access in `access.clientData.lawful_basis`
     so the justification travels with the technical authorization and lives in the audit
     trail. The Swiss-specific grounds (consent, law, overriding interest and the Art. 31
-    para. 2 list) drive the vocabulary your implementer uses for the `legal_ground` values.
+    para. 2 list) drive the vocabulary your implementer uses for the `lawful_basis` values.
     Detail: For sensitive personal data, consent must be explicit (Art. 6 para. 7), and
     disclosing sensitive data to third parties is in itself a breach of personality rights
     (Art. 30 para. 2 lit. c) that needs one of these grounds. Determination of which ground
@@ -13029,21 +13029,22 @@ HDS's own position on Swiss nLPD:
     Detail: Cross-account / CMC disclosures across hostings inherit the same control: the
     counterparty access's `apiEndpoint` reveals which hosting (= jurisdiction) the receiving
     deployment lives in; document the legal basis (adequacy decision, BCRs, etc.) on the
-    originating access's `clientData.cross_border_basis`. The parallel EU regime is GDPR
-    Chapter V (Art. 44-50). **Registration placement (open-pryv.io 2.0.0-rc.90).** A
-    registration naming a CH `hosting` is created on an available core of that hosting or
-    refused (`400 invalid-parameters-format`, `data.reason` `hosting-unknown` or
-    `hosting-unavailable`), never created on a core of another hosting `[MCHR1]`, `[MC05E]`;
-    earlier releases created it on the core that received the request. A registration
-    without a hosting goes to any available core `[MC05F]`: send the hosting whenever the
-    subject's data must stay in Switzerland. From open-pryv.io 2.0.0-rc.108, on a platform
-    without `dns.domain`, a registration for the hosting of a core that joined moments ago,
-    whose address the receiving core does not know yet, answers `503
-    cross-core-registration-failed` and is retried by the client; before, for up to 30 s
-    after the join, it could be created on the receiving core, under its hosting `[DLRF1]`
-    (see `gdpr.Art.3`). **Residency guarantee level**: core-level, enforced by architecture
-    (see `context/core-affinity-architecture.md`). Cores share no event / stream / audit
-    data; the data plane is core-affine + the client ↔ core path is direct over TLS with no
+    originating access's `clientData.transfer_basis` (shape in
+    `context/transfer-basis-convention.md`). The parallel EU regime is GDPR Chapter V (Art.
+    44-50). **Registration placement (open-pryv.io 2.0.0-rc.90).** A registration naming a
+    CH `hosting` is created on an available core of that hosting or refused (`400
+    invalid-parameters-format`, `data.reason` `hosting-unknown` or `hosting-unavailable`),
+    never created on a core of another hosting `[MCHR1]`, `[MC05E]`; earlier releases
+    created it on the core that received the request. A registration without a hosting goes
+    to any available core `[MC05F]`: send the hosting whenever the subject's data must stay
+    in Switzerland. From open-pryv.io 2.0.0-rc.108, on a platform without `dns.domain`, a
+    registration for the hosting of a core that joined moments ago, whose address the
+    receiving core does not know yet, answers `503 cross-core-registration-failed` and is
+    retried by the client; before, for up to 30 s after the join, it could be created on the
+    receiving core, under its hosting `[DLRF1]` (see `gdpr.Art.3`). **Residency guarantee
+    level**: core-level, enforced by architecture (see
+    `context/core-affinity-architecture.md`). Cores share no event / stream / audit data;
+    the data plane is core-affine + the client ↔ core path is direct over TLS with no
     Pryv-shipped intermediary. A CH-assigned subject's data lives exclusively on the CH
     core. The CMC-counterparty pattern is the one runtime case where a cross-jurisdiction
     read can happen (a foreign counterparty's client connects to the CH `apiEndpoint`), and
