@@ -17,24 +17,27 @@ in Virginia (US) and `core-euc1` in Geneva (Switzerland)),
 **every PlatformDB row lives on both cores**.
 
 Verified contents (read from `storages/interfaces/platformStorage/
-PlatformDB.ts:120-244`):
+PlatformDB.ts`):
 
 | Keyspace | Contents | Personal-data class |
 |---|---|---|
 | `user-core/<username>` | username → coreId mapping (residency anchor, Q12) | **PII** (username identifies a person) |
 | User unique fields (`setUserUniqueField`) | system-stream-driven uniqueness check: typically **username**, **email**, optionally phone / employee-id / SSN-equivalent per `custom.systemStreams.account` config | **PII**, possibly sensitive |
 | User indexed fields (`setUserIndexedField`) | deployment-configured non-unique fields (country code, language, etc.) | typically PII |
-| `dns/<subdomain>` | per-user subdomain → core address mapping (subdomain == username in standard deployments) | **PII** |
-| `access-state/<key>` | short-lived OAuth2 rows: authorization codes (10 min) and refresh-token chains (up to 90 days), keyed by the SHA-256 of the code or token, never the credential itself, and carrying no access token; also email-verification challenge counters (hashed keys) | PII (the OAuth rows carry the username and user id) |
-
-Not in PlatformDB (core-local, never replicated): `/reg/access` sign-in request state (including the app token once the user accepts and, since open-pryv.io 2.0.0-rc.32, the capability URLs of any cross-account consent invites the app sent with `cmcInvites`) and MFA sessions live in `cluster_kv`, an in-memory store held by each core's master process and shared only by that core's workers. Until open-pryv.io `3e72be4f`, `/reg/access` request state was stored in PlatformDB, so accepted app tokens and usernames were replicated to every core for up to an hour.
+| `dns-record/<name>` | the operator's runtime DNS records (`bin/dns-records.js`, `/reg/records`, the bare domain's `@`, ACME challenges), keyed by the record name in clear in both PII modes; an account's `<username>.<domain>` host is answered from its `user-core/` row, never from this keyspace, and a record cannot be written under a name an account holds | operator metadata only |
+| `access-state/<key>` | short-lived OAuth2 rows: authorization codes (10 min) and refresh-token chains (up to 90 days), keyed by the SHA-256 of the code or token, never the credential itself, and carrying no access token; also registration email challenge rows and the failed-password and password-reset budgets per client address, keyed by an HMAC-SHA256 of the email or address under a key derived from `auth.adminAccessKey` from open-pryv.io 2.0.0-rc.90 (a plain SHA-256 before, which a listing reverses by running candidate addresses or a mailing list through it) `[SKHA1]`..`[SKHA3]`; from open-pryv.io 2.0.0-rc.99 the short verification codes of account addresses (`email-verify-code/`, `email-verify-code-gen/`, `email-verify-code-fails/`: the account id and the keyed hash of the address in the key; a keyed hash of the code, the wrong tries, a random generation; until the code expires, `account.emailVerification.tokenMaxAgeMs`, 24 h by default, the day's failures one day), never the code or the address | PII (the OAuth rows carry the username and user id; the keyed rows are pseudonymised, readable back only by a holder of the admin key testing candidates) |
+| `invitation/<sha256 of the token>` | registration invitation tokens (administrators' listing `GET /reg/admin/invitations`): creation time and author, description, and once used, the account that used it (`consumedBy`) and when | PII once used: the account, as its username token in hashed mode from open-pryv.io 2.0.0-rc.102, as the plain username in both modes before; `bin/platform-pii-migrate.js up` rewrites the earlier rows |
 | `tls-cert/<hostname>`, `tls-acme-account` | LE certs + account (optional ACME integration) | operator metadata only |
 | `observability/*` | encrypted observability secrets | operator secrets |
-| `mail-template/<type>/<lang>/<part>` | (planned mail-template admin work) | operator-controlled (could leak example PII in templates) |
+| `mail-template/<type>/<lang>/<part>` | the platform's stored mail templates (`bin/mail.js templates`, `/system/admin/mail/templates`), cluster-wide | operator-controlled text (could leak example PII in templates); no account data |
 | `core-<id>`, bootstrap tokens | cluster topology + join state | operator metadata |
 
+With `platform.piiMode: hashed` (the default since open-pryv.io 2.0.0-rc.3), usernames and unique values are stored as keyed hashes (option B below), not in clear; `cleartext` is a legacy opt-out. One exception up to open-pryv.io 2.0.0-rc.101: the `consumedBy` of a used invitation row held the plain username (corrected 2026-12-07; from 2.0.0-rc.102 the username token, re-keyed by `bin/platform-pii-rotate.js`). The DNS records are not hashed in either mode: their names are operator infrastructure names, not account data (corrected 2026-12-03; the server's `INSTALL.md` and `bin/platform-pii-rotate.js` said otherwise until open-pryv.io `48df3b2a`, and a pepper rotation leaves them as they are).
+
+Not in PlatformDB (core-local, never replicated): `/reg/access` sign-in request state (including the app token once the user accepts and, since open-pryv.io 2.0.0-rc.32, the capability URLs of any cross-account consent invites the app sent with `cmcInvites`) and MFA sessions live in `cluster_kv`, an in-memory store held by each core's master process and shared only by that core's workers. Until open-pryv.io `3e72be4f`, `/reg/access` request state was stored in PlatformDB, so accepted app tokens and usernames were replicated to every core for up to an hour.
+
 Per-user steady state: ~50-200 bytes (username + email + 1
-user-core mapping + 1 DNS record). For 100k users, ~5-20 MB
+user-core mapping). For 100k users, ~5-20 MB
 cluster-wide. Small compared to event data (which can be GBs per
 user); but **quantity doesn't change the legal analysis**, it's
 still personal data crossing borders.
@@ -82,18 +85,41 @@ classification. The same holds for an off-host backup: an
 encrypted copy stored in another jurisdiction is still personal
 data under the controller's control; encryption changes the
 security posture (breach notification, what the storage provider
-can read), not the classification.
+can read), not the classification. A whole-core backup carries the
+unique and indexed account-field rows of every core of the cluster,
+as stored. See `context/encrypted-offhost-backups.md`.
 
 **Value**: real defence-in-depth against passive forfeiture
 scenarios. Cheap (~1 day).
 
-**Backlog**: internal slug `PLATFORMDB-AT-REST-ENCRYPTION`.
+**Status**: no code of its own. On a containerised deployment the
+`container-encrypted-volume` companion (opt-in) encrypts the PlatformDB
+files with the rest of the data; elsewhere, disk encryption of the host
+does (`PLATFORMDB-AT-REST-ENCRYPTION`, superseded).
 
 ### B. HMAC-pseudonymisation of PII at PlatformDB layer
 
 **What it changes**: persisted rows are HMAC-derived hashes; live
-request paths unchanged; pepper shared cluster-wide. Operator
-opts into `platform.piiMode: hashed` (or `minimised`, see below).
+request paths unchanged; pepper shared cluster-wide.
+**Shipped, and the default since open-pryv.io 2.0.0-rc.3**:
+`platform.piiMode: hashed` (`cleartext` is the legacy opt-out; the
+`minimised` posture below is not implemented). It covers usernames and
+unique values; indexed values are stored as given, under a hashed
+username.
+
+**Rotating the pepper** (`bin/platform-pii-rotate.js`). From open-pryv.io
+2.0.0-rc.103 a rotation re-keys every
+row an account owns in PlatformDB: the account fields, its aliases and their
+`user-core/` rows, every address of its emails container, its breach-scope
+index rows and its own name reservation. Up to 2.0.0-rc.102 the rows besides
+the account fields stayed under the retired pepper, where an erasure missed the
+index rows and another account could take a former name or
+a second address. Third-party sign-in bindings cannot be re-derived (the
+provider's subject is not held in clear) and are deleted, so users link again
+at their next sign-in from a proved address. A wrong `--old-pepper` is refused
+before any write. A backup taken before a rotation holds the rows under the
+old pepper: take a new one after it. The DNS records are not re-keyed (they
+are not hashed, see above).
 
 **Legal status under EDPB / WP29 Opinion 05/2014**: classified as
 **pseudonymisation**, NOT anonymisation. Re-identification by
@@ -129,8 +155,7 @@ local (no cluster-global guarantee). Lost feature: "find username
 by email" recovery. Acceptable tradeoff for many deployments
 where username-based recovery suffices.
 
-Effort: ~3-5 days. **Backlog**: internal slug
-`PLATFORMDB-PII-HASHING`.
+Internal slug `PLATFORMDB-PII-HASHING` (shipped; `minimised` deferred).
 
 ### C. Tokenisation with per-region mapping table (the structural answer)
 
@@ -141,7 +166,7 @@ NEVER replicated to PlatformDB. Cluster-replicated rows reference
 the token, not the username:
 
 - `user-core/<token>` → `<coreId>`.
-- `dns/<token-subdomain>` → core URL.
+- `<token-subdomain>` hosts routed through the `user-core/<token>` row.
 - Uniqueness columns are HMAC-of-tokenised-input; mapping back
   requires the home core.
 
@@ -196,7 +221,7 @@ justifies the investment).
 - `gdpr.Art.32` `planned:` chip added for `PLATFORMDB-AT-REST-
   ENCRYPTION` (concrete encryption-at-rest evidence) +
   `PLATFORMDB-PII-HASHING` (concrete pseudonymisation evidence).
-- `swiss-nlpd.Art.34` cross-references via `derives_from`.
+- `swiss-nlpd.Art.16` cross-references via `derives_from`.
 - `iso-27001.A.8.11` (data masking) `planned:` chip for
   `PLATFORMDB-PII-HASHING`.
 - `iso-27001.A.8.24` (use of cryptography) `planned:` chip for
@@ -212,6 +237,8 @@ justifies the investment).
   parallel to this PlatformDB-level note.
 - `context/subprocessor-posture-and-data-flow.md`: the third
   cross-border surface (vendor integrations).
+- `context/encrypted-offhost-backups.md`: the backup surface
+  (transfer and processor questions for encrypted copies abroad).
 - `context/core-affinity-architecture.md`: the Tier 2 residency
   guarantee.
 - Internal backlog slug `PLATFORMDB-AT-REST-ENCRYPTION`,

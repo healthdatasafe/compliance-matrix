@@ -106,7 +106,7 @@ history is the durable, queryable record.
 ### 3. Custom event-type catalogue with sensitivity annotations
 
 The Q14 / Q21 custom-catalogue extension (`service.eventTypes` URL
-→ `deepMerge` over baked-in defaults) is the operator's lever for
+, applied entry by entry over the bundled defaults) is the operator's lever for
 **encoding** the Art.9 classification in the event-type schemas
 themselves. Pryv's catalogue meta-schema accepts JSON Schema
 extension fields (`x-*` properties are passed through), so the
@@ -128,9 +128,14 @@ operator can author:
 Pryv doesn't *enforce* these annotations server-side, but the
 operator's client code reads them and gates writes accordingly;
 their export tooling uses them to drive a "you're exporting Art.9
-data, confirm exception applies" warning; their DPIA tooling
-(the planned `GET /system/admin/config/effective` admin endpoint,
-when shipped) surfaces them in the deployment summary.
+data, confirm exception applies" warning; their DPIA tooling reads
+them from the catalogue for the deployment summary. The
+effective-configuration admin route
+(`GET /system/admin/config/effective`, open-pryv.io
+2.0.0-rc.90) does not carry these annotations: it
+reports each core's configuration (for example which event-type
+catalogue URL the core is set to), so the DPIA tooling combines the
+two.
 
 The HDS data-model exemplar already does similar annotations for
 HDS-specific FHIR-R4 bindings; the same authoring pattern carries
@@ -184,8 +189,10 @@ custom-auth-step extension point; `default-config.yml`
 
 ### 7. Audit log automatic capture
 
-The audit primitive is invariant, every API call against every
-stream is audited, regardless of sensitivity. The operator gets
+The audit is on by default and does not depend on the stream: API
+calls on a sensitive stream are recorded like any other (exceptions:
+high-frequency series and previews, see the `audit` entry of
+`docs/pryv-primitives.md`). The operator gets
 the audit trail "for free" for sensitive streams; nothing extra to
 configure. The audit-minimality posture (Q9: no request body
 captured) is a feature here, not a limitation, audit captures

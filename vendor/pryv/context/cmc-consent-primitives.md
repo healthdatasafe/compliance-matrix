@@ -10,7 +10,7 @@ accounts. Findings from reading `open-pryv.io/components/cmc/` and
   (`components/cmc/`). The plugin is the manifest-level on/off toggle (loaded
   or not).
 - `data-types`: `consent/*` formats merged to master (`c76fc07`). Built
-  artefacts at `https://raw.github.com/pryv/data-types/master/dist/{event-types,flat,extras}.json`.
+  artefacts at `https://raw.github.com/pryv/data-types/master/dist/{event-types,flat,flat.min}.json`.
 - Client SDK: `@pryv/cmc` npm package (sibling to `@pryv/monitor`,
   `@pryv/socket.io`).
 
@@ -22,8 +22,9 @@ state transitions that establish, modify, or tear down that record.**
 
 ## What `consent/*` formats are
 
-Ten formats on the cross-account consent state machine (event-type
-catalogue 1.3.0, bundled with open-pryv.io 2.0.0-rc.53):
+Eleven formats on the cross-account consent state machine (event-type
+catalogue 1.5.0, bundled with open-pryv.io 2.0.0-rc.97; the first ten
+since catalogue 1.3.0, bundled with open-pryv.io 2.0.0-rc.53):
 
 | Format | State transition | Who writes it |
 |---|---|---|
@@ -37,6 +38,12 @@ catalogue 1.3.0, bundled with open-pryv.io 2.0.0-rc.53):
 | `consent/invalidate-link-cmc` | Invalidate an open-link capability, or (since 2.0.0-rc.56) a single-use invite nobody accepted yet | Requester app (on the invite's own scope or an ancestor, since 2.0.0-rc.53) |
 | `consent/member-access-cmc` | A group member asks the group's core for an access of their own on a patient's account | Member app, through its membership access (group accounts, 2.0.0-rc.53) |
 | `consent/member-revoke-cmc` | Record of the sweep that deletes a departing member's accesses | Group's plugin only; a client write is refused (group accounts, 2.0.0-rc.53) |
+| `consent/relationship-cmc` | Record of each accepted relationship, ended on teardown, revived by a new accept | The CMC plugin only; a client create is refused (2.0.0-rc.97) |
+
+From open-pryv.io 2.0.0-rc.97 (catalogue 1.5.0) the eleventh format,
+`consent/relationship-cmc`, is the requester core's record of each
+accepted relationship (see "The relationship record" below), and
+`message/chat-cmc` gains the server-set `from` and `sentBy` fields.
 
 These are **typed events validated server-side by the CMC plugin**.
 Group accounts (open-pryv.io 2.0.0-rc.53) also add a
@@ -147,6 +154,59 @@ parties are bounded by what the person accepted, and recorded where the
 consent is recorded. Whether to offer chat or system messaging in a given
 offer (and what your consent text says about it) stays your decision.
 
+### The `reach` term (relationship reach)
+
+From open-pryv.io 2.0.0-rc.111 (code `components/cmc/src/features.ts`, `reachRoster.ts`,
+`handleReachAccess.ts`, `reachStamp.ts`, `reachSweep.ts`; public description
+in open-pryv.io `components/cmc/README.md`, "Relationship reach") a third
+feature joins `chat` and `systemMessaging`, with the opposite default:
+
+- **Both sides must say yes.** `reach` is true only when the offer
+  (`request.features.reach`) and the accept (`features.reach`) both say
+  `true`, on a delegable offer (`accessType: 'app'`); absent on either side
+  it is false, and a membership never has it `[RCH1]`, `[RCH3]`, `[RCH3B]`,
+  `[RCH3C]`. The resolved value is stamped where the other features are, and
+  on the relationship record.
+- **What it lets the requester do.** An application the requesting account
+  authorized, holding the feature permission `relationshipReach: allowed`
+  (never held by default) and an anchor on the relationship's scope stream,
+  lists the relationships under ids that carry no identity
+  (`cmc.reachRoster`) and obtains a read-only access on the person's account,
+  within the grant as it stands (read live), for two hours at most
+  (`cmc.reachAccess`) `[RRO1]`, `[RRO5]`, `[RAS1]`, `[RAS3]`. The person's
+  core admits it only with its own `cmc.reach.enabled`, names the requesting
+  account and the application on it (`clientData.cmc.role: 'reach-child'`),
+  forbids it to create accesses, webhooks or shared secrets, and lets only the
+  person's own personal access change its permissions or expiry `[RST1]`,
+  `[RST4]`, `[RST7]`. On a relationship with reach, every access created
+  through the grant must name who it is for (`cmc-stamp-required`) `[RST5]`.
+- **The person withdraws it alone.** A `consent/scope-update-cmc` carrying
+  `features: { reach: false }` turns it off, keeping the relationship: the
+  person's core deletes the reach accesses of the grant first, then the
+  requester's copy and record follow; only a new accept turns it on again
+  `[RCH4]`, `[RAS6A]`, `[RAS6B]`. Withdrawing the consent, narrowing the
+  grant, and the end of the application's authorization on the requesting
+  account end or narrow the reach accesses too `[RSW1A]`, `[RSW3A]`,
+  `[RSW4A]`, `[RSW4D]`.
+- **Where the authority sits.** The person's consent grant is the bound; the
+  requesting account decides which of its applications may reach (the
+  feature permission and the anchor, judged on the application's consent
+  grant at each call for an OAuth session) `[RRM3]`; the operator decides
+  whether the feature runs at all (`cmc.reach.enabled`, `false` by default;
+  `cmc.reach.sameCoreOnly`, `true` by default), and every core of a platform
+  must run that release before the switch is set on any of them. `actor`,
+  the application's display name, is the requesting core's word about its
+  own application.
+
+What Pryv does not promise here: the roster ids are not confidential towards
+an application that also holds the requesting account's personal token, and
+they are not stable across an erasure and re-creation of that account or a
+restore from an export made through the API (a core's own backup keeps them);
+reach across cores only when the operator turns `cmc.reach.sameCoreOnly` off.
+
+What stays yours: a consent text that names this term when your offer asks
+for it, and a control in your account UI that turns it off.
+
 ## An account cannot consent to itself
 
 Since open-pryv.io 2.0.0-rc.38 (merge `7aab1e85`,
@@ -165,6 +225,121 @@ delivery to a peer `[CN69]`, `[DH23]`; an ordinary relationship is not
 mistaken for one `[DH24]`. The `@pryv/cmc` client
 (3.19.0) exposes the id as `errorIds.SELF_ACCEPT_FORBIDDEN`.
 
+## One counterparty per short name
+
+From open-pryv.io 2.0.0-rc.99 (merge `3d87e585`). The per-peer streams
+(`<scope>:chats:<peer>`, `<scope>:collectors:<peer>`), the choice of a
+relationship access and the relationship record name a counterparty by a slug,
+`<username>--<host>` without the port and with each `.` of the host as `-`:
+`bob@clinic.example.com`, `bob@clinic-example.com` and
+`bob@clinic.example.com:8443` share one. Two such counterparties of one
+account shared its channel streams and its relationship key.
+
+- **Refused when new.** A new relationship whose slug is another
+  counterparty's is refused before anything is created or minted on the
+  account that finds it: the accept trigger on the accepter's side, the
+  incoming accept on the requester's. The other counterparty is one with a live
+  relationship (any scope), the one a per-peer stream of the scope is stamped
+  with, the one the relationship records of the scope name for a stream made
+  earlier, or the account's own slug under another spelling: failure
+  `cmc-counterparty-identity-conflict`, `detail.cause` `live-relationship`,
+  `anchor-stream`, `relationship-record` or `own-identity`, never naming the
+  other counterparty, not retried `[SLGC1]`..`[SLGC7]`, `[SLGCA]`, `[SLGCF]`,
+  `[SLGCG]`, `[SLGCH]`. Two accepts racing on one scope give one relationship
+  `[SLGCM]`, `[SLGCR]`.
+- **Fails closed.** Accesses, streams or records that cannot be read, or (on the
+  accepter's side) a per-peer stream that cannot be made, give
+  `cmc-counterparty-conflict-check-failed`, retried, with no grant minted
+  `[SLGCT]`.
+- **What counts as the same counterparty.** The exact user name and host (case
+  aside, one trailing dot of the host dropped, the port kept), or the same
+  account verified on the same endpoint under another spelling `[SLGC3]`,
+  `[SLGC4]`, `[SLGCO]`. Accepting again after a revoke works as before
+  `[SLGC6]`.
+- **The streams carry it.** Per-peer streams hold
+  `clientData.cmc.counterparty: { username, host }`, written when they are
+  created or next used; it outlives the relationship `[SLGC5]`, `[SLGCJ]`.
+- **Limits.** Counterparties that already shared a slug keep the scopes they
+  hold (a warning in the core's log names the accesses) `[SLGC9]` and each gets
+  its own record `[SLGCC]`; an earlier stream with no record is taken on first
+  use `[SLGC8]`; first come, first served: a lookalike that related first keeps
+  the other out until the owner ends that relationship and, for streams already
+  made, deletes them; a refused peer can infer that the account relates to a
+  counterparty of that slug; two lookalikes accepting in two scopes at the same
+  instant are not stopped.
+
+For the consent record this means that a relationship, its channels and its
+record belong to one counterparty, for every relationship made from that
+release on, within the limits above.
+
+## Who the counterparty is: identity bound to its endpoint
+
+From open-pryv.io 2.0.0-rc.99 (merge `166dbb42`). In the handshake each side
+names itself (`user@host`): the requester in the offer the accepter reads
+through the invite link (`requesterUsername`, `requesterHost`), the accepter in
+the accept (`from`) the requester receives. Up to 2.0.0-rc.98 that name was
+taken as written, so any server could present itself as an account of another
+host, in both directions: on the accepter's side the person's grant and its
+token went to the impersonating server; on the requester's side a relationship
+was recorded in a real account's name.
+
+- **The identity is checked against the endpoint.** A core takes the
+  counterparty's identity only when the endpoint the traffic uses (invite
+  link, granted `apiEndpoint`, back-channel endpoint) is the one the named
+  host's platform gives that user: this platform's own `service.api` for its
+  own accounts; for another host, the `api` template it publishes at
+  `https://<host>/reg/service/info` (then `https://reg.<host>/service/info`),
+  which must sit on that host or `{username}.<host>`; or a pin in
+  `cmc.trustedPeers` (`[{ host, api }]`, checked at boot). Nothing is
+  provisioned, minted or delivered before `[CSPF1]`, `[CSPF3]`..`[CSPF8]`,
+  `[CSPFE]`, `[PIDV1]`..`[PIDV9]`, `[PIDVA]`..`[PIDVF]`, `[CHID1]`..`[CHID3]`.
+  There is no switch that turns the check off.
+- **The grant must be minted for this account.** Before an incoming accept
+  records, heals or re-pairs a relationship, the requester's core reads
+  `access-info` with the granted token and requires the role
+  (`counterparty`, or `member` for a membership), the exact identity it
+  stamped on its own offer, the invite's scope and the named account
+  (`cmc-incoming-accept-grant-mismatch`, permanent;
+  `cmc-incoming-accept-grant-unreadable`, retried) `[CSPFG]`, `[CSPFH]`,
+  `[CIAV1]`..`[CIAV4]`. A holder of an invite link can therefore no longer
+  record a relationship in another account's name on a grant that account
+  gave the holder.
+- **The offer is the requester core's.** An offer counts only in the offer
+  stream of its own invite link, and its identity fields are always stamped
+  by the requester's core; no token, a personal one included, writes into an
+  offer stream, and an app or shared access cannot grant a permission under
+  `:_cmc:_internal` (`cmc-protected-stream-grant`) `[CSPF9]`, `[CSPFB]`,
+  `[CSPFD]`, `[CMIN1]`, `[CMIN2]`, `[CHID4]`. Its app scope
+  (`originStreamId`) is server-set too from open-pryv.io 2.0.0-rc.102 (see
+  "One app-code on both sides" below).
+- **Back-channels and replacements follow the verified endpoint.** The
+  verified endpoint is stamped on new grants and back-channels
+  (`clientData.cmc.counterparty.verifiedEndpoint`, server-owned); a
+  back-channel on another endpoint is refused, and a newer accept ends an
+  older grant only on the same endpoint `[CBCE1]`, `[CBCE2]`, `[CRGE1]`,
+  `[CSPFF]`.
+- **Failure ids** (permanent unless marked): `cmc-counterparty-unverified`
+  (`detail.cause`: `invalid-claim`, `service-info-invalid`,
+  `host-not-anchored`, `endpoint-mismatch`, `destination-refused`,
+  `no-verifier`), `cmc-counterparty-verification-unavailable` (retried),
+  `cmc-capability-offer-not-minted`, `cmc-back-channel-endpoint-mismatch`,
+  `cmc-mint-identity-unavailable`, `cmc-protected-stream-grant`,
+  `cmc-incoming-accept-grant-mismatch`,
+  `cmc-incoming-accept-grant-unreadable` (retried).
+- **Limits.** A core is still trusted about its own users: it can mint, on its
+  own account, a grant naming any requester, and serve offers for its own
+  accounts. Peer cores of earlier releases make no such check on their side.
+  Relationships recorded before the release are not re-verified (an older
+  grant is verified when its back-channel next arrives). Invites minted by an
+  earlier release that could not stamp the requester's identity are refused at
+  accept: they are issued again. An incoming accept costs one more
+  `access-info` read, and each core must reach its peers' service information
+  over https.
+
+For the consent record this means that the accept event and the relationship
+record name the account that actually holds the grant, for every relationship
+made from that release on.
+
 ## What the access carries (as consent record)
 
 Per [`access-versioning.md`](./access-versioning.md), fully snapshotted on
@@ -173,12 +348,57 @@ every update, including `clientData`. So:
 - `permissions` = legally enforced scope at each version
 - `clientData` = relationship metadata (counterparty, app, originating
   `consent/request-cmc` event id, optionally a copy of the consent text
-  shown, by convention)
+  shown, by convention). From open-pryv.io 2.0.0-rc.94
+  `clientData.cmc` names the counterparty and back-channel endpoints
+  without their token, for every caller; the token-bearing URLs the
+  core calls the other account with are a sealed server-only property
+  of the access (`peerEndpoints`), bound to that access (a value copied
+  onto another access does not open there), never returned, dropped
+  when the access is deleted. An app that read the token from `clientData.cmc` takes the
+  data-grant endpoint from the accept in its `:_cmc:inbox` instead
+  (see "Who can read the grants an account received" below).
 - `serial` chain = full audit of scope changes
 
-`accesses.update` via composite-id (per `access-versioning.md`) is what
-`consent/scope-update-cmc` triggers under the hood, the access's history
-chain mirrors the negotiation history.
+A `consent/scope-update-cmc` that changes the permissions versions the access
+as `accesses.update` does from open-pryv.io 2.0.0-rc.100 (merge `aecfef5a`): serial raised, the version before in the
+history, `modifiedBy` the access that wrote the trigger, `accessRef` (the
+current id) on the trigger beside `accessId` (the base id) `[CSER6]`, `[CSER7]`,
+`[CSER12]`, `[MAAV1]`. Two decided on one serial: one applies, the other fails
+with `stale-access-id` `[CSER8]`, `[CSER10]`, `[HSVR2]`; a delivery retried does
+not write the permissions again `[HSVR3]`, `[RQSU1]`; a grant deleted meanwhile
+is not written `[HSVR5]`, `[MAAV6]`. The access's history chain then mirrors the
+negotiation history.
+
+**Correction (2026-12-03).** Earlier versions of this note said so of every
+release. Up to 2.0.0-rc.99 a scope update, and the repair of a relationship
+access whose permissions differ, wrote the permissions in place: the serial did
+not change and the version before was lost. For a scope changed that way the
+demonstrable record is the `consent/scope-request-cmc` / `consent/scope-update-cmc`
+events and the audit trail (`accesses.changed`), not the access history;
+`accesses.update` by the owner was versioned throughout.
+
+### Naming an updated access in a consent trigger
+
+The API gives an updated access's id as `<base>:<serial>`. From open-pryv.io
+2.0.0-rc.100 (merged on master `08401ce4`):
+
+- **Withdrawal** (`consent/revoke-cmc`, and the write gate): the base id
+  designates the access, any serial, current or not `[CSER1]`..`[CSER3]`; a value
+  that is no reference designates nothing `[CSER5]`, `[ACRF2]`. From 2.0.0-rc.10
+  the trigger failed (`cmc-revoke-counterparty-access-not-found`) and the
+  relationship stood, with no sweep for a membership; `accesses.delete` worked.
+- **Scope update**: the current serial or none (`stale-access-id` otherwise,
+  nothing changed) `[CSER4]`; refused since 2.0.0-rc.21 when given with one.
+- **Group accounts**: a membership narrowed with `accesses.update` is swept
+  `[CSERG2]` (nothing was swept since 2.0.0-rc.53; a membership narrowed before
+  the upgrade is swept at its next update `[CSERG5]` or revocation, else its
+  accesses last until they expire); a member access updated by the patient is
+  deleted and read back by its base id `[CSERG3]`, `[CSERP1]`..`[CSERP4]`.
+- **Detach keep list**: see `delegation-model.md`.
+- **Accesses made through a grant** (a group member's included) are narrowed
+  with it by a scope update, deleted when nothing is left `[CSERG6]` (merge
+  `aecfef5a`); they kept the withdrawn reach until their expiry or the end of
+  the relationship before.
 
 ## Same-account / non-cross-account consent
 
@@ -234,6 +454,22 @@ rc.74, `origin` since rc.80). The stamp is written by the server and refused
 by `accesses.update`; a grant made before rc.80 gains it at its next consent,
 its sessions at their next refresh. See `UPDATE-TRIGGERS.md` B.9 (walks of
 2026-11-09 and 2026-11-12).
+
+**Launch context, from open-pryv.io 2.0.0-rc.110.** A registry client may
+name the context it was started from (`launch`), verified by the installed
+extension's `verifyLaunch` hook; the consent made with it records the
+verified context on the sessions (`clientData.oauth.launch`, server-owned,
+answered to the account's personal access only), a launch serves one consent,
+and one bound to an account is refused to any other before anything is
+written `[OLNC7]`, `[OLNC8]`, `[OLNC15]`, `[OLNC16]`. The grant itself (the
+consent record) is unchanged. **Lineage and the cross-account namespace, from
+open-pryv.io 2.0.0-rc.111**: sessions and
+the accesses they create record their lineage (`clientData.oauth.lineage`,
+server-owned), and an access under a registry client's consent reads, lists
+and writes nothing under `:_cmc:`, whatever its permissions; its entries on
+app scope streams, offered only with `relationshipReach: allowed`, designate
+the relationships it may reach (above, "The `reach` term") `[RFO8]`,
+`[RFO13]`, `[RFO18]`.
 
 Evidence surface: OAuth2 authorization activity is in the audit trail since
 open-pryv.io `07b6d3b6` (`oauth.*` events: consent shown / granted / refused
@@ -327,6 +563,29 @@ distinct gate shapes, chosen per trigger by what's at stake:
   access on the user's account from a colluding requester's offer, without
   a consent UI ever being shown to the user.
 
+  The accesses the plugin mints itself are exempt only for the one type
+  each delivers: the invite link's capability access for
+  `consent/accept-cmc`, the relationship access (`role: counterparty`) for
+  `consent/scope-update-cmc`. Up to open-pryv.io 2.0.0-rc.101 a relationship
+  access holding `contribute` could also write a `consent/accept-cmc` on
+  the account it was minted on, stored and handled as that account's
+  accept with only the handler's permission check left to refuse it; from
+  2.0.0-rc.102 (`099ee44e`, `262ee92b`)
+  any other accept or scope update they write is refused at write
+  (`cmc-accept-requires-personal-token`, nothing stored), and a
+  `consent/refuse-cmc` a relationship access (counterparty or membership)
+  writes outside `:_cmc:inbox` is refused (`cmc-event-type-not-allowed`)
+  `[CMCAUTH-ACC-CP]`, `[CMCAUTH-CAP]`, `[CMCAUTH-CP]`, `[ZFRF1]`, `[ZFRF2]`.
+  The same release judges an accept or scope update re-run by the retry
+  loop as on its first run: against the access that wrote it (rebuilt from
+  the stored trigger's `createdBy`; deleted, expired or narrowed since:
+  `cmc-insufficient-permissions`, not retried) and, for an accept sending
+  `grantedPermissions`, against the offer under the stream tree
+  (`cmc-granted-permissions-not-subset`) `[HARP1]`..`[HARP3]`, `[ZKRW1]`,
+  `[ZKRW2]`. Before, a re-run skipped both checks. Forced streams
+  (`forcedStreams`, accesses migrated from v1) are server-owned on a scope
+  update: one sent is ignored, the grant's are kept `[ZKFS1]`..`[ZKFS3]`.
+
 - **`consent/revoke-cmc` (delete a data-grant access)** uses the standard
   Pryv access-permission gate, NOT a token-class check. `handleRevoke`
   runs `triggerAccess.canDeleteAccess(target)` (the same primitive
@@ -338,8 +597,32 @@ distinct gate shapes, chosen per trigger by what's at stake:
     can terminate the relationship without bouncing through Pryv's auth
     pages, matching the natural access-management model;
   - app tokens that created the target can revoke it;
+  - from open-pryv.io 2.0.0-rc.97, an app access holding `contribute` or `manage` on the
+    relationship's scope stream may end a `counterparty` relationship
+    of that scope (never a membership seen from the group's side,
+    whose end stays an administrator's act; never through a shared
+    access, so a membership cannot end the group's patient
+    relationships). The relationship accesses the plugin mints are
+    created by the system, not by an app, so without this rule only a
+    personal token could leave them (a member's app leaving its group);
+    `read` and `create-only` do not suffice, and an app holding `*` at
+    `contribute` or `manage` covers every scope stream, so it may end
+    every relationship of the account `[HRAP6]`, `[HRAP7]`. One
+    predicate serves the write gate and the handler;
   - anything else fails with
-    `error.data.id === 'cmc-revoke-forbidden'`.
+    `error.data.id === 'cmc-revoke-forbidden'`. From open-pryv.io
+    2.0.0-rc.96 the refusal
+    happens when the trigger is written (`403 forbidden`, nothing
+    stored), `cmc-revoke-forbidden` is no longer retried, and a revoke
+    replayed by the retry loop is judged against the access named by
+    its `createdBy`, refused when that access is gone or expired
+    `[RVGT1]`, `[RVGT2]`, `[HRRP4]`, `[HRRP5]`, `[HRRP8]`, `[RQRF1]`.
+    Up to the release before, the check ran after the write, its
+    failure was treated as retryable, and the retry loop replayed the
+    trigger without the writer, skipping the check: any app or shared
+    token able to write in a `:_cmc:apps` scope could end any
+    relationship or membership of the account by access id
+    (integrity and availability; no data read).
 
   Revoke is a contraction, not an escalation, the access being deleted
   bounds the impact, so user-presence at the moment of revocation is not
@@ -375,11 +658,34 @@ distinct gate shapes, chosen per trigger by what's at stake:
   the lineage-stamping path) is still refused to a delegate token and to
   any access granted through a delegation: `400 invalid-operation` +
   `error.data.id === 'delegation-grant-requires-owner'`, before the content
-  is validated `[DCH14]`, `[DCH17]`, `[DDG01-03]`. The same rule refuses
+  is validated `[DCH14]`, `[DCH17]`, `[DDG01-03]`. Up to 2.0.0-rc.101
+  `events.update` escaped this rule (a type changed into one of these two,
+  an offer the account holder wrote edited in place); from open-pryv.io
+  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) it is refused the same way `[DDG05]`, `[DUPG4]`, `[DUPG5]` (see
+  `context/delegation-model.md`). The same rule refuses
   OAuth2 consent (`POST /oauth2/authorize/accept` answers `403
   access_denied`) `[OE27]`. Only the account holder, signed in genuinely,
   publishes offers, widens grants and gives OAuth2 consent; revoke is not
   affected.
+
+- **An offer may require a verified email address** (open-pryv.io
+  2.0.0-rc.88, `e9d6aca8`): with
+  `request.requireVerifiedEmail: true` the accepting account's core refuses
+  `consent/accept-cmc` while that account's primary address is not proved
+  (trigger `failed`, reason `cmc-verified-email-required`, no detail, not
+  retried, nothing sent to the requester; the link stays usable) `[RVE7]`,
+  `[RVED]`. It is checked before anything is created and again once the
+  grant exists `[RVEA]`, and refuses when the check cannot run `[RVE8]`. The
+  address is that of the account the accept is written on, also when a
+  delegate accepts `[RVEF]`. The offer must ask to read the address
+  (`:system:email`), so your requester never learns that an account has a
+  proved address without being granted it `[RVE2]`. **What it is not:** a
+  guarantee to you as the requester. The condition is enforced on the
+  accepter's side, and a person determined to can answer a link with a grant
+  made by hand. Read the `verification/email` event through the grant each
+  time you rely on the address `[RVEJ]`; a later change of address does not
+  end the consent. Making a consent conditional on a verified address is
+  your decision to justify (GDPR Art.7(4)), as for `mandatory`.
 
 Apps that hold only an app- or shared-access token (e.g. a third-party
 patient app that received its access via `/auth/access`) delegate **accept**
@@ -473,6 +779,45 @@ revoke notice to a refused destination is not re-sent by the retry loop (see
 "Delivery of the notification" below). Code:
 `open-pryv.io/components/business/src/outbound/peerFetch.ts`.
 
+## Closed deployments: `cmc.allowedPeerHosts`, and the audit of counterparties
+
+From open-pryv.io 2.0.0-rc.100 (merge `75f08e4d`). Default `null`: no restriction. A list, even empty, limits consent,
+chat and system exchanges to this platform (always allowed) and the listed
+identity hosts (the host of `user@host`, port included, exact) `[CAPH1]`,
+`[CAPH2]`.
+
+- **Both directions, decided before anything is read**: an invite of another host
+  is neither accepted nor refused, an accept coming from one is refused, nothing
+  is delivered to or taken from one; `cmc-peer-host-not-allowed`, not retried
+  `[CAPH5]`, `[CAPH7]`, `[CAPH8]`, `[CAPHD]`, `[CAPHG]`, `[CAPHK]`, `[CAPHL]`,
+  `[CAPHN]`. What such a counterparty writes in `:_cmc:`, or creates or changes
+  through its grant, gets `403`; so does what an access it made through its grant,
+  before the list included, writes there `[CAPHB]`, `[CAPHH]`, `[CAPHO]`, `[CAPHS]`,
+  `[CAPHU]`. An OAuth consent offer on such a host: `invalid_scope`, not read
+  `[CAPHP]`.
+- **A withdrawal is never in the way**: a relationship with an excluded host stays
+  readable and either side revokes it, notice delivered and enforced (queued ones
+  included) `[CAPHA]`, `[CAPHF]`, `[CAPH9]`. The revoke such a counterparty sends is
+  kept without its text, and one that would end nothing is refused `[CAPHR]`,
+  `[CAPHT]`.
+- **What it is not**: the access the counterparty holds keeps its data permissions
+  until revoked, and `accesses.update` still changes them; first contact may reach
+  `<label>.<listed host>` before the claimed identity is refused `[CAPH6]`,
+  `[CAPH3C]`; it does not decide the lawfulness of a transfer.
+- **Fails closed**: a value that is no list refuses the start and reads as an empty
+  list `[CAPHI]`, `[CAPH1]`; a handler without its policy refuses `[CAPHJ]`.
+- **`node bin/admin.js cmc audit-peers`** (per core, read-only): relationships whose
+  counterparty does not verify against the host it names, relationships recorded
+  before that check existed included, and those outside the list; `unpaired` ones
+  (no endpoint recorded) are listed for review, not as findings. No token is read or
+  printed `[CMAP1]`..`[CMAP8]`. Recorded in the platform trail, counts only.
+
+In the same merge: names that hold a double hyphen (an account `ab--cd`, a punycode
+host) can consent; the short name escapes the run, every existing stream id is
+unchanged and no two counterparties share one through it `[SLGE1]`..`[SLGE3]`,
+`[SLGEA]`. And no token, a personal one included, writes in `:_cmc:_internal`
+(`403 cmc-protected-event-write`) `[CAPHV]`.
+
 ## Group accounts: members acting under a patient's grant
 
 Shipped in open-pryv.io 2.0.0-rc.53 (release commit `61fb28dd`);
@@ -521,9 +866,12 @@ Pattern 3. What it means for the consent record:
 - **Gate.** `consent/member-access-cmc` may be written through a
   membership access only (the group's personal and delegate tokens
   are refused too, `cmc-member-access-not-member`); the minted
-  permissions must name data streams within the patient's offer, and
+  permissions must name data streams within the patient's consent grant
+  as it stands when the member asks (from open-pryv.io 2.0.0-rc.110, read
+  on the patient's core through the grant: the offer as accepted plus the
+  patient's later scope changes; before, the offer as first accepted), and
   the patient's core re-checks them against the grant `[GA12]`,
-  `[GA15]`. A membership access is not exempt from the personal-token
+  `[GA15]`, `[GAB1]`, `[GAB2]`. A membership access is not exempt from the personal-token
   gate: it cannot accept patient invites nor widen grants on the
   group's behalf `[GA01]`. A membership a delegate approved is not a
   delegate token for the patient invites the member publishes
@@ -532,7 +880,148 @@ Pattern 3. What it means for the consent record:
   membership included, cannot update or delete a
   `consent/member-access-cmc` or `consent/member-revoke-cmc` event,
   nor delete an inbox or internal event (`cmc-protected-event-write`)
-  `[GA42]`, `[CHD1]`.
+  `[GA42]`, `[CHD1]`. From open-pryv.io 2.0.0-rc.92 an internal event
+  answers `events.update`, `events.delete` and `events.deleteAttachment`
+  with `404 unknown-resource` for every access, personal included, as
+  `events.getOne` does; inbox events and member records keep
+  `cmc-protected-event-write`, and `events.deleteAttachment` applies the
+  same refusals as `events.delete`. From open-pryv.io 2.0.0-rc.97 the relationship records join the
+  protected set, and a membership can no longer delete or trash a chat
+  message.
+- **Member replies on patient chats** (open-pryv.io 2.0.0-rc.97). A membership with `contribute` or
+  `manage` on the chat stream of a patient of its teams may write a
+  `message/chat-cmc` there; the group's core relays it to the patient
+  as the group, with `sentBy = { username, host }`, the member, stamped
+  from the membership (a client `sentBy` or `from` is dropped). The
+  patient's core keeps `sentBy` only as two plain strings, and drops a
+  `sentBy` naming itself or one of its own members, so a patient cannot
+  make a message read as written by a member of the group `[MBCHA]`.
+  Every other
+  member chat, any member chat update, alerts and acks stay refused
+  (`cmc-member-channel-not-supported`); a per-membership budget
+  (`cmc.memberAccess.chatBurst`, `chatRatePerMinute`) answers `429`
+  `cmc-member-chat-rate-limited`. `sentBy` is the group core's claim
+  about its member, of the same trust as the member stamp on a member
+  access; a patient core of an earlier release stores it unchecked.
+- **What a member's reply discloses: `memberAttribution`** (open-pryv.io
+  2.0.0-rc.99, merge `b78613c3`). The group chooses, with
+  `account.setGroupSettings` (`PUT /<username>/account/group-settings`; read
+  with `account.getGroupSettings`; the owner's or a delegate
+  administrator's personal token only; both methods audited, every change
+  kept as a version of the account field), what `sentBy` the patient
+  receives: `member` (the default, also for a group that never set it:
+  `{ username, host }`), `pseudonym` (`{ pseudonym }`, `mp_` and 22
+  base64url characters, an HMAC-SHA256 of the member's identity under a
+  random per-group key held in a hidden plugin stream no API returns:
+  stable for one member across the group's patients, unrelated between
+  groups) or `none` (no `sentBy`) `[MSBA1]`..`[MSBA5]`, `[MSBA8]`,
+  `[SBPS1]`..`[SBPS4]`, `[SBPS9]`. The group's own copy always keeps the
+  member's account, with `sentBy.disclosure`, so the group maps a pseudonym
+  back on its own chat streams. The mode is applied when the member writes
+  and delivery follows what the message recorded; a setting or key that
+  cannot be read refuses the write, and an unknown stored setting reads as
+  `none` `[SBPS5]`, `[SBPS6]`, `[SBPSB]`. The patient's back-channel access
+  reads the forwarded shape only `[MSBA7]`, `[SBPSC]`; a receiving core
+  keeps a well-formed `{ pseudonym }`, drops a malformed one, and drops one
+  delivered to an account that is itself a group `[SBPS7]`, `[SBPS8]`. The
+  format is in event-type catalogue 1.6.0 (published with the release:
+  `message/chat-cmc` `sentBy` gains `pseudonym` and `disclosure`, additive)
+  `[MSBA6]`; a core still validating against an older catalogue refuses a
+  pseudonym, and the group's core then sends the message once more without
+  `sentBy` `[SBPSD]`, `[MSBAA]`. Not covered: the access a member opens on a
+  patient's data still names the member; a group restored from a backup gets
+  a new key (new pseudonyms).
+- **A counterparty changes only the messages it wrote** (open-pryv.io
+  2.0.0-rc.99, `011b1314`). A counterparty access (the peer's back-channel,
+  or the grant the requester's core delivers through) may update, trash,
+  delete, or add or delete attachments of a chat or system message
+  (`message/chat-cmc`, `notification/alert-cmc`, `notification/ack-cmc`,
+  the scope request and update) or of any event on a `chats` /
+  `collectors` stream only when it created it (`createdBy`, any serial or
+  caller id); otherwise `403 forbidden`, `cmc-counterparty-not-author`
+  `[CPWR1]`, `[MSBAB]`, `[MSBAC]`. Before, the patient's core could edit or
+  trash a group member's reply on the group's copy, and such an edit
+  re-stamped its `content.from` as the patient. Permission levels are
+  unchanged; every delivery between cores is a create.
+- **The relationship record** (open-pryv.io 2.0.0-rc.97). For each accept it processes, the
+  requester's core (single-use and open-link invites; the member's core
+  for a membership, `membership: true`) keeps one
+  `consent/relationship-cmc` event per (scope, counterparty) on the
+  invite's stream: `counterparty`, `scopeStreamId`, `appCode`,
+  `inviteEventId`, `mode`, `features`, `state` (`live` / `ended`),
+  `acceptedAt`, `endedAt`, `endedBy` (`self`, `counterparty`,
+  `unknown`). No endpoint, token or access id. Written as `system` with
+  history kept; a client create is refused for every token, an update or
+  delete for app and shared accesses (`cmc-protected-event-write`).
+  Readable by any access that reads the stream, which gives a group's
+  members the roster of an open link; it tells a member nothing a
+  single-use invite's `acceptedBy` did not already (who accepted, the
+  invite, the state). Relationships accepted before that release have
+  none, and none is written for them later.
+- **A single-use invite pairs one relationship, retries included**
+  (open-pryv.io 2.0.0-rc.101, master `715f193d` and `b0b46f97`). A
+  consumed single-use link records
+  which relationship consumed it (an opaque reference in the capability's
+  `clientData`, no access id), and an accept, delivered or retried by the
+  requester's retry loop, passes on it only for that relationship; any
+  other is refused `cmc-capability-consumed` before anything is written
+  `[CAR2]`, `[IA36]`..`[IA45]`. Before, a retried accept skipped those
+  checks: retried after another account had consumed the link, it made a
+  second relationship on a link meant for one. An accept refused that way
+  after its relationship was made (two accepters side by side, or a
+  handling cut while another account took the link) has that relationship
+  ended by the requester's core: record `ended` with `endedBy: 'self'`,
+  the access holding the losing accepter's grant deleted, then a
+  `consent/revoke-cmc` sent to the accepter (queued when its core is
+  down), whose core deletes the grant and records `withdrawal.by:
+  'peer-revoke'` on its accept `[CAR4]`..`[CAR7]`, `[IA46]`..`[IA55]`.
+  The invite, the link and the winning relationship are untouched. An
+  accepter core older than 2.0.0-rc.19 receives the revoke but keeps the
+  grant. The same release records an accept received through an invite
+  link before handling it, so the retry loop finishes one whose handling
+  was cut (relationship, link consumed, invite stamped, inbox copy,
+  back-channel, each once) `[CD40]`..`[CD43]`, `[CAR1]`, `[CAR3]`; not
+  covered: a requester core down longer than the accepter's retries
+  (about 22 minutes), after which the accepter releases its grant as
+  before.
+- **One app-code on both sides** (open-pryv.io 2.0.0-rc.98). The accepting account's data grant took its
+  `clientData.cmc.appCode` (and its default access name) from the request's
+  self-declared `requesterMeta.appId`, while the requester's side took the app
+  segment of the stream the request was published on, so one relationship could
+  name two different apps. The accepter now takes the app segment of the
+  offer's stream (stamped on the offer as `originStreamId`), and the accept it
+  delivers carries the same value; `requesterMeta.appId` is only the fallback
+  for an offer from an older requester core, and stays display metadata
+  `[CNAC1]`, `[AOAC1]`..`[AOAC3]`, `[HAAC1]`. A grant minted before is
+  realigned when the requester's back-channel arrives through it, only when the
+  delivered value is the app its own scope stream names `[BCAC1]`, `[BCAC2]`.
+  For the consent record this means the app named on the person's side is the
+  app whose scope the request used, not a name the requester chose.
+  **Correction (open-pryv.io 2.0.0-rc.102, `099ee44e`, `0c49c480`,
+  `00514af1`).** Up to 2.0.0-rc.101 the
+  server stamped `originStreamId` only when the request sat on a
+  `:_cmc:apps:*` stream: a request with a capability written on any other
+  stream kept the `originStreamId` its writer put in the content, and the
+  requester's core took that value as the invite's scope; and an accept
+  through an invite link whose offer had none named the requester's scope
+  itself (`requesterOriginStreamId` / `requesterAppCode`), so the accepter
+  could anchor the relationship, and the back-channel's permissions, under
+  any app scope of the requester's account. From 2.0.0-rc.102 the server
+  always sets it (a client value is dropped): from the request's
+  `:_cmc:apps:*` stream as before; on any other stream the request is taken
+  only from the account's personal token and scoped
+  `:_cmc:apps:<requesterMeta.appId>` (an app code: lower-case letters,
+  digits and `-`, at most 100 characters, not `chats` or `collectors`, else
+  `cmc-capability-request-app-id-invalid`); any other token is refused
+  (`cmc-capability-request-app-scope-required`), nothing stored or minted
+  `[COSI1]`, `[COSI2]`, `[ZSCM1]`..`[ZSCM4]`, `[ZSCE1]`..`[ZSCE3]`. So
+  `requesterMeta.appId` names the scope in that one case. An accept through
+  an invite link takes its scope from the offer copy alone (its
+  `originStreamId`, else `:_cmc:apps:unknown`, reached only by an offer
+  minted before that release on no app stream) `[ZRVS3]`. Both sides of
+  such an owner's invite anchor the relationship under the same app scope,
+  and the invite can be withdrawn (`consent/invalidate-link-cmc`) from that
+  scope.
 
 On a core older than 2.0.0-rc.53, a requester that wants per-member
 accesses on a patient account derives them from a delegable grant in
@@ -602,7 +1091,42 @@ the grant.
     `consent/revoke-cmc` (`revokeEventId` is that trigger) `[CN59]`,
     `[HR32]`, and `'peer-revoke'` when the requester withdraws
     (`revokeEventId` is the revocation's arrival in the person's inbox)
-    `[CN60]`. The marker sits on the person's side (the one who accepted);
+    `[CN60]`. Since open-pryv.io 2.0.0-rc.90 (merged
+    on master `42c6bd03`) a relationship is one
+    counterparty and one scope stream, and `by: 'replaced'` records a
+    consent the person replaced by accepting a second invite of the same
+    requester on the same scope: `withdrawal.replacedBy = {
+    acceptEventId, accessId }` names the newer accept and its grant; the
+    earlier grant and the accesses made through it are deleted once the
+    requester's core has taken the new one, and on the requester's
+    account the earlier invite reads `revoked` with `replacedBy = {
+    inviteEventId }`; no revoke notice is exchanged for it `[CSA05]`,
+    `[CSA06]`, `[CSA33]`. The same rule applies to the consents an OAuth
+    app-account client collects: two of its `cmcOffers` published on one
+    scope stream end each other's grant and sessions on consent, so each
+    offer needs its own scope stream; from open-pryv.io 2.0.0-rc.98 the core logs a warning, once per
+    client and scope stream, when it happens and `bin/oauth-client.js` reminds the operator at
+    registration; nothing is refused `[PMRG18]`, `[OCLI25]`. A retry never restores an older or ended
+    consent: the requester's core refuses an accept older than the one
+    it holds (`cmc-incoming-accept-superseded`) `[CSA30]`, the person's
+    core refuses a queued retry of an accept replaced or ended since
+    (`cmc-accept-withdrawn`) `[CSA40]`, `[CSA41]`, `[CSA46]`, and a
+    retried accept the requester refuses for good no longer deletes a
+    grant it already paired `[CSA47]`. From open-pryv.io 2.0.0-rc.100
+    (master `e6636c6a`) the requester's core handles an accept delivered
+    through an invite link before it answers (up to 5 s), so a single-use
+    link normally reads `consumed` when the person's trigger reads
+    `completed` (before, a display lag; a second accepter was refused all
+    the same; at most 6 deliveries of one account wait at a time)
+    `[CD34]`..`[CD39]`, `[CAA1]`, `[CAA2]`; and a redelivery of an
+    accept whose answer was lost, meeting its own consumed link before the
+    back-channel arrived, is retried (`cmc-handler-accept-awaiting-pairing`)
+    instead of deleting the grant; a grant still unpaired when the retries
+    run out is released as before `[CSA48]`. The same
+    release reaches a counterparty on the same core in-process on every
+    notice path (scope update, revocation at a delegation detach, member
+    sweep), so a core that cannot reach its own public URL no longer loses
+    those notices `[CN23B]`, `[LDFT1]`, `[LDFT2]`, `[IPAU10]`. The marker sits on the person's side (the one who accepted);
     the requester's record stays its request event and the revocation it
     wrote or received. It is written only once the grant is actually gone,
     never overwritten once set (the first teardown to record it wins), and
@@ -621,7 +1145,21 @@ the grant.
     (`cmc-revoke-delete-failed`, naming the accesses still in place) and
     is retried without delivering the revocation again to a peer the
     first attempt reached, and nothing is recorded as withdrawn until the
-    delete succeeds `[HR34]`, `[CD26]`. Apps listing a person's consents
+    delete succeeds `[HR34]`, `[CD26]`. On the receiving side, up to
+    open-pryv.io 2.0.0-rc.101 a revocation received from the counterparty
+    whose delete of a relationship access failed (a storage error, or the
+    accesses could not be read) was only logged, and the counterparty's
+    token stayed valid. From
+    2.0.0-rc.102 (`099ee44e`, `0c49c480`) the arrival ends `failed` (`cmc-revoke-delete-failed`,
+    `failure.detail.failedAccessIds`, `failedPairings`) and the retry loop
+    deletes what is left until it is gone, through a further failed read
+    or a handler error (`cmc-dispatch-handler-threw`), keeping an access
+    that a new accept of the same counterparty paired again meanwhile (that
+    relationship is new, not withdrawn), also for a revoke the counterparty
+    wrote outside the inbox `[ZKIR1]`..`[ZKIR3]`, `[ZRVM1]`, `[ZRVM2]`,
+    `[ZRVS1]`, `[ZRVS2]`. The same release matches a counterparty's user
+    name in any case, so a peer whose name holds an upper-case letter is
+    found by revocations, chat and system messages `[RKLC1]`. Apps listing a person's consents
     should treat an accept event carrying `withdrawal` as ended: the
     `@pryv/cmc` client's `listAcceptedRelationships` leaves those out by
     default since 3.18.0 (`includeWithdrawn:
@@ -662,10 +1200,15 @@ the grant.
     editing the accept event stays recorded, and a client cannot reset a
     dispatch outcome to make a failed delivery read completed.
     Revoke is access-permission-gated (`AccessLogic.canDeleteAccess`,
-    honours `selfRevoke`), so the relationship's own data-grant access
-    can self-revoke without an auth-page bounce, preserving the
+    honours `selfRevoke`; from open-pryv.io 2.0.0-rc.97 also an app
+    access holding `contribute` or `manage` on the relationship's
+    scope), so the relationship's own data-grant access can
+    self-revoke without an auth-page bounce, preserving the
     practical withdrawability guarantee while keeping the security
-    property (the access being deleted bounds the impact).
+    property (the access being deleted bounds the impact). From
+    open-pryv.io 2.0.0-rc.96 a revoke nobody entitled wrote is refused
+    at write and never carried out by the retry loop (see the gates
+    section above).
   - **Coverage: `implemented`** for cross-account flows; **`implemented`**
     for same-account flows.
 

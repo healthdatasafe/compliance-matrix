@@ -164,7 +164,11 @@ requirements:
     overview: |
       Same Pryv contribution as
       7.3.7, validation records stored as events with attachments;
-      audit chain proves authenticity over time. Clinical validation
+      the audit trail records each change with the event's checksum,
+      and from open-pryv.io 2.0.0-rc.108
+      that trail is hash-chained (`audit-chain` primitive: hash-only by
+      default, stronger with the checkpoint key and anchor copy you
+      configure). Clinical validation
       (the typical method for medical-device design validation)
       cross-references the MDR Art. 61 clinical-evaluation row.
 
@@ -203,8 +207,9 @@ requirements:
     pryv_primitives: [event, audit]
     overview: |
       CAPA records stored as Pryv
-      events with attachments; audit chain provides the tamper-
-      evidence layer. The corrective + preventive action workflow
+      events with attachments; the audit trail, hash-chained from
+      open-pryv.io 2.0.0-rc.108 (`audit-chain` primitive, within its stated limits), provides the
+      tamper-evidence layer. The corrective + preventive action workflow
       itself (root-cause analysis, effectiveness check, verification)
       is the manufacturer's process. Pryv carries the records.
 
@@ -220,7 +225,8 @@ requirements:
     pryv_effort_saved: medium
     facilitation_mode: storage
     draft: true
-    pryv_primitives: [event, stream, audit, backup-restore]
+    pryv_primitives: [event, stream, audit, audit-chain, backup-restore]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [iso-13485.4.2.5, mdr.Art.10]
     overview: |
       The design history file
@@ -229,7 +235,14 @@ requirements:
       design record as an event on a designated
       `design-history/<device-id>/*` stream, with event versioning
       for change traceability (set `versioning.forceKeepHistory: true`;
-      it is off by default) + audit log for tamper evidence +
+      it is off by default) + the audit log, which records each change
+      with the event's checksum and, from open-pryv.io 2.0.0-rc.108
+      (merged on master `1d18837d`), is
+      hash-chained for tamper evidence (`audit-chain` primitive: hash-only
+      by default, which does not stop someone who can write the store and
+      recomputes the chain; stronger with the checkpoint key and an anchor
+      copy out of reach that you configure; up to 2.0.0-rc.107 the log's
+      protection rests on your host alone) +
       backup-restore for retention. The curation methodology (what's
       "in" the file vs ambient project history) is the manufacturer's
       editorial decision.

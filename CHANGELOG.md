@@ -10,6 +10,10 @@
 
 ### Changed
 
+- **Pryv snapshot re-synced, 2026-12-23** (`c90cd3b` → `bba7f0c`): Pryv's Swiss FADP scope renumbered against
+  SR 235.1, and its row updates up to open-pryv.io 2.0.0-rc.111. HDS swiss-nlpd rows re-pointed to the Pryv row of
+  the same article; three planned items (SOC 2 PI1.5, HIPAA 164.308(a)(8) and 164.308(a)(5)(ii)(C)) no longer call
+  shipped upstream work "queued". No HDS coverage changed.
 - **GDPR Art.17, 2026-12-23**: the replicated erasure ledger is in place on every core and corroborates the per-core
   erasure log; its planned item is retired and the residual narrows to losing every core at once.
 - **Content refresh 2026-12-22** (compliance-internal change instructions of 2026-10-09 to 2026-12-22): HIPAA

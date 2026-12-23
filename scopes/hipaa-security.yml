@@ -87,6 +87,13 @@ hds_posture:
       internal_doc: hipaa/registers/hosting-provider-attestations
 
 changelog:
+  - date: "2026-12-23"
+    change: >
+      Two planned items no longer call shipped upstream work "queued": the
+      effective-configuration endpoint on 164.308(a)(8) (open-pryv.io
+      2.0.0-rc.90, present in the release HDS runs) and the reference
+      rate-limiting configurations on 164.308(a)(5)(ii)(C) (published
+      2026-10-05); both stay planned until HDS uses or adopts them.
   - date: "2026-12-22"
     change: >
       164.312(d): the MFA mandate also covers the DNS provider account, and its
@@ -845,9 +852,9 @@ requirements:
     planned:
       - kind: platform
         summary: >-
-          Upstream reference reverse-proxy rate-limiting configurations would
-          add an enforcement companion to login monitoring on the
-          authentication endpoints, once shipped and adopted in the HDS
+          Upstream reference reverse-proxy rate-limiting configurations
+          (published 2026-10-05) would add an enforcement companion to login
+          monitoring on the authentication endpoints, once adopted in the HDS
           deployment.
         impact: low
         upstream_proposal: vendor/pryv/proposals/rate-limiting-recipes.md
@@ -1225,9 +1232,10 @@ requirements:
     planned:
       - kind: platform
         summary: >-
-          A read-only effective-configuration endpoint queued upstream would
+          A read-only effective-configuration endpoint, shipped upstream in
+          open-pryv.io 2.0.0-rc.90 and present in the release HDS runs, would
           supply the per-core technical baseline snapshot this evaluation is
-          measured against, once shipped and deployed by HDS.
+          measured against, once HDS uses it in the evaluation.
         impact: low
         upstream_proposal: vendor/pryv/proposals/config-effective-exposure.md
   implementer:

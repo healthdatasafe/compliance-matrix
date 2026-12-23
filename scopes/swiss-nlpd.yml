@@ -70,6 +70,13 @@ hds_posture:
       internal_doc: gdpr/registers/records-of-processing
 
 changelog:
+  - date: "2026-12-23"
+    change: >
+      Pryv platform layer re-synced after Pryv renumbered its own scope
+      against SR 235.1: each HDS row now layers on the Pryv row of the same
+      article (Art.16, Art.17, Art.20, Art.31 and Art.67 re-pointed; Art.15,
+      Art.23, Art.29 and Art.30 linked to Pryv's new rows). Art.10 has no Pryv
+      row. No HDS coverage changed.
   - date: "2026-12-22"
     change: >
       Article numbers corrected against SR 235.1: the disclosure-abroad content
@@ -642,7 +649,7 @@ requirements:
       publication in the periodical media, purposes not related to specific
       persons such as research, planning or statistics, and data on a person
       of public life relating to their public activities.
-    pryv_ref: Art.30
+    pryv_ref: Art.31
     draft: true
     hds:
       coverage: facilitated
@@ -737,7 +744,7 @@ requirements:
       protection clauses approved, issued or recognised beforehand by the
       FDPIC, or binding corporate rules approved beforehand by the FDPIC or by
       a foreign data protection authority (al. 2).
-    pryv_ref: Art.34
+    pryv_ref: Art.16
     draft: true
     hds:
       coverage: configurable
@@ -790,7 +797,7 @@ requirements:
       life or physical integrity of the data subject or a third party, data
       the data subject has made generally accessible, or data from a register
       provided for by law.
-    pryv_ref: Art.35
+    pryv_ref: Art.17
     draft: true
     hds:
       coverage: facilitated
@@ -909,6 +916,7 @@ requirements:
       of Art. 6 and 8, against the data subject's express wishes, or where
       sensitive personal data is disclosed to third parties (al. 2). Art. 31
       sets out what can justify a breach.
+    pryv_ref: Art.30
     draft: true
     hds:
       coverage: facilitated
@@ -981,6 +989,7 @@ requirements:
       the controller must consult the FDPIC beforehand (al. 1). A private
       controller may instead consult its data protection officer under Art. 10
       (al. 4).
+    pryv_ref: Art.23
     draft: true
     hds:
       coverage: facilitated
@@ -1052,7 +1061,7 @@ requirements:
       The Federal Council may conclude international treaties on cooperation
       between data protection authorities and on the mutual recognition of an
       adequate level of protection for the disclosure of personal data abroad.
-    pryv_ref: Art.33
+    pryv_ref: Art.67
     draft: true
     hds:
       coverage: out-of-scope
@@ -1228,7 +1237,7 @@ requirements:
       subject, informing is impossible or would be disproportionate; the
       controller may also restrict, defer or waive the information in the cases
       the Article lists.
-    pryv_ref: Art.17
+    pryv_ref: Art.20
     draft: true
     hds:
       coverage: out-of-scope
@@ -1313,6 +1322,7 @@ requirements:
       that controller's processing activities (al. 1), provides it to the
       FDPIC on request (al. 2), and informs data subjects on request how to
       exercise their rights (al. 3).
+    pryv_ref: Art.15
     draft: true
     hds:
       coverage: out-of-scope
@@ -1341,6 +1351,7 @@ requirements:
       The controller may refuse, restrict or defer the delivery or transmission
       of personal data under Art. 28 for the same reasons that allow it to
       limit the right to information under Art. 26 al. 1 and 2.
+    pryv_ref: Art.29
     draft: true
     hds:
       coverage: out-of-scope

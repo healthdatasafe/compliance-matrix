@@ -50,7 +50,7 @@ requirements:
     derives_from: [gdpr.Art.17]
     config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.enabled]
     docs: [customer-resources/account-auto-deletion.md]
-    tests: [USAD, XIDD2, ACST3, ACST10, ADSW8, ACRM1]
+    tests: [USAD, XIDD2, ACST3, ACST10, ADSW8, ACRM1, ERLG4, ERLA4, AADL1, AADL2, AADL3, AARS1]
     overview: |
       Same primitive as GDPR Art. 17: `system.users.delete` is the
       per-consumer erasure call. Backup-completeness of the deletion
@@ -58,7 +58,11 @@ requirements:
       PG row deletion), same notes as gdpr.Art.17 apply. Since
       open-pryv.io 2.0.0-rc.58 the deletion also releases the
       consumer's external ids (links to third-party record ids) at
-      once, on the home core and in the platform index `[XIDD2]`. The
+      once, on the home core and in the platform index `[XIDD2]`. Since
+      open-pryv.io 2.0.0-rc.89 each deletion leaves a
+      durable record without the consumer's data (the erasure ledger,
+      see gdpr.Art.17), so you can confirm later that a consumer's
+      account was deleted, and when `[ERLG4]`, `[ERLA4]`. The
       §1798.105(d) statutory exceptions (warranty, security, legal
       compliance, etc.) are your programmatic determination; if an
       exception applies you suppress the deletion and document why.
@@ -76,6 +80,20 @@ requirements:
       made before the deadline (for example by turning the feature off
       on the core with `account.autoDeletion.enabled: false`, or by
       your own process outside it).
+
+      Where you keep the audit trail after a deletion
+      (`audit.onUserDelete: keep`, a §1798.105(d) record-keeping
+      exception of yours), from open-pryv.io
+      2.0.0-rc.91 the kept trail ends with an `account.deleted` record
+      written before any of the consumer's data goes: who deleted the
+      account and the ledger's trigger, plus, for a deletion by the
+      consumer, their client address and the personal access that asked;
+      no username or free text `[AADL1]`, `[AADL2]`. With the default
+      `erase` nothing is kept in the trail `[AADL3]`. A restore of the
+      account from a backup leaves `account.restored` in its trail
+      `[AARS1]`: a deleted consumer brought back by a restore is visible
+      in their own record (see gdpr.Art.17 for the ledger check that
+      refuses such a restore by default).
 
   - ref: "1798.106"
     title: Right to correct inaccurate personal information

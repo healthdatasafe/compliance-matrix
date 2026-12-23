@@ -77,7 +77,8 @@ answer for the account level.)
   a grace or suspension state after the deadline, a per-account legal hold set by the operator
   (the only levers are the holder's own `never`, `allowUserOptOut`, or turning the preset off),
   an erasure ledger (backlog `COMPLIANCE-ERASURE-LEDGER`, open-pryv.io issue #154; the
-  `trigger` is passed to `eraseAccount` for it).
+  `trigger` is passed to `eraseAccount` for it). The ledger shipped later, in open-pryv.io
+  `83e14c94` (released in 2.0.0-rc.89): see `proposals/erasure-ledger.md`.
 
 ### Second release: transfer to a beneficiary (implemented on a branch, not released)
 
@@ -212,7 +213,8 @@ and `gdpr.Art.8` (as far as their delegation text names how a controller is set)
    `[ACRM1-5]` (mails), `[ACST1-16]`, `[ACST15A-C]` (API), `[ACAC1-10]` (activity), `[LGLU1-4]`
    (login), `[ACCF1-8]`, `[CVAD1-4]`, `[CKCF7]` (config), `[ADKS1-6]`, `[ADKR1-4]` (state).
 2. Add `config_keys:` `account.autoDeletion.*` (and `accessTracking.isActive` where inactivity
-   is cited), `services.email.enabled.accountDeletion*`.
+   is cited), `services.email.enabled.accountDeletion*` (flat `services.email.sendAccountDeletion*`
+   from open-pryv.io 2.0.0-rc.91; the rows cite the new names).
 3. Cite the operator page `customer-resources/account-auto-deletion.md` in `docs:` once
    dev-site2 publishes it.
 4. Decide whether a new primitive (`account-auto-deletion`) enters `docs/pryv-primitives.md`.
@@ -234,12 +236,18 @@ and `gdpr.Art.8` (as far as their delegation text names how a controller is set)
 2. Walk the access-control and delegation rows listed above (a controller set by a claim): cite
    the claim path (`account.transferClaim`, server-run `requestAttach` on the owner's behalf,
    accepted with the claimant's own `delegations.acceptAttach`).
-3. Add `config_keys:` `account.autoDeletion.transfer.*`, `services.email.enabled.accountTransfer*`,
+3. Add `config_keys:` `account.autoDeletion.transfer.*`, `services.email.sendAccountTransfer*`
+   (`services.email.enabled.accountTransfer*` up to open-pryv.io 2.0.0-rc.90),
    `delegation.active` where the transfer's availability is cited.
 4. `docs:` the operator page's "Transfer to a beneficiary" section, once dev-site2 publishes it.
 5. Note on `gdpr.Art.32`: the operator read path for the name and date of birth is NOT shipped;
    the row must say they are unreadable (encrypted, no method) until it is, and that rotating
    the admin key without `identitySecretsKey` makes them unreadable.
+6. The claim-invite check (open-pryv.io master `98b286d5`: an invite sent for a transfer is
+   accepted only while the transfer is claimed by that account, else `410` and withdrawn) is
+   already in the `gdpr.Art.32` planned bullet with `[ADCLP]`, `[ADTI1]`..`[ADTI4]`,
+   `[DACK1]`..`[DACK5]`; carry it into the delegation rows walked in step 2 (how a controller
+   is set by a claim, and when that claim can no longer be completed).
 
 ## History
 
@@ -261,3 +269,9 @@ and `gdpr.Art.8` (as far as their delegation text names how a controller is set)
   the 5 transfer chips stay `planned`.
 - 2026-11-01: transfer merged to open-pryv.io master (`2bd4778b`); still not released (the release
   waits for the Art.14(5)(b) reading); the 5 transfer chips stay `planned`.
+- 2026-11-23: open-pryv.io master `98b286d5` (2.0.0-rc.90): the support reset
+  `system.autoDeletion.reset` (`POST /system/admin/auto-deletion/clear`; the "admin method to
+  clear a schedule" the context note listed as later work; not a hold), the sweep's re-read before acting,
+  and the transfer claim-invite check (a cancelled or lapsed transfer can no longer be completed
+  through its old invite). No chip involved; rows walked, see `UPDATE-TRIGGERS.md` B.1 ("Walked
+  2026-11-23 for the auto-deletion support reset").

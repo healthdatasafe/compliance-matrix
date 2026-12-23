@@ -274,7 +274,7 @@ requirements:
       `context/custom-event-type-catalogues.md`). The mapping
       transformation (Pryv event ↔ FHIR Bundle) still runs
       app-side, but the schemas being mapped are first-class
-      Pryv types validated by the same z-schema pipeline as the
+      Pryv types validated by the same JSON Schema pipeline as the
       legacy catalogue.
 
   - ref: A1.6.1
@@ -349,16 +349,26 @@ requirements:
     coverage: implemented
     pryv_effort_saved: high
     draft: true
-    pryv_primitives: [audit, audit-event-stream]
+    pryv_primitives: [audit, audit-chain, audit-event-stream]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [iso-27001.A.8.15, hipaa-security.164.312(b)]
-    tests: [AT01, AT02, AT51, AT61, AT65]
+    tests: [AT01, AT02, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1]
     overview: |
-      Per-user audit log records every API method invocation; storage
-      is SQLite directly (decoupled from data-path engine) so log
-      integrity is independent of primary engine state. The
+      Per-user audit log records the API calls on an account; storage
+      has its own engine setting (per-user SQLite files by default, or a
+      PostgreSQL connection pool of its own), so the log is decoupled
+      from the data path. The
       audit-event-stream optional channel additionally emits audit
       records into the subject's own streams when surface-side
-      visibility is required.
+      visibility is required. Protection against tampering: up to
+      open-pryv.io 2.0.0-rc.107 it rests on your host hardening alone;
+      from 2.0.0-rc.108 (merged on master `1d18837d`) every stored record is hash-chained, on by default, and
+      checked offline with `bin/audit-chain.js verify` `[ACH01]`,
+      `[ACV01]`, `[ACCL1]`. Hash-only by default, it does not stop someone
+      who can write the store and recomputes the chain; the checkpoint
+      key `[ACKP1]` and the anchor copy out of their reach that make it
+      do are yours to configure (`iso-27001.A.8.15`, `audit-chain`
+      primitive).
 
   - ref: A1.3.6
     title: Annex 1.3, Use of established healthcare data standards
@@ -412,7 +422,20 @@ requirements:
       (a bounded number run at a time, the rest refused with
       `Retry-After`), and on PostgreSQL a runaway database statement of an
       API request is stopped after a time limit instead of holding its
-      connection for as long as it takes.
+      connection for as long as it takes. From 2.0.0-rc.90, one account, one access or one socket.io connection
+      can hold only a bounded number of calls and connections at once on
+      a worker (the extra ones answer `429 too-many-requests`), and
+      overly nested or oversized call parameters are refused up front.
+      The same release bounds the depth and size of an account's stream
+      tree and the stream ids of one event, closes a connection a client
+      stopped reading after an idle timeout, and caps the mail a caller
+      can make a core send (registration codes per client address,
+      verification mails per account, an hourly breaker per core that
+      keeps password resets apart from registration codes). On a
+      multi-core platform, each process caches which core hosts a name
+      and the embedded DNS limits its lookup answers per client network,
+      so requests or forged DNS queries for random names no longer each
+      cost a cluster-wide database read.
       See `context/rate-limiting-and-dos-protection.md` and iso-27001
       A.8.6. An edge layer in front of the cores remains your part.
 

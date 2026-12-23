@@ -7,7 +7,10 @@
 > operator-owned. See "Account-level auto-deletion" below, the
 > operator page `customer-resources/account-auto-deletion` and
 > `proposals/account-auto-deletion.md`. Transfer to a beneficiary
-> is implemented and merged, not released yet (last section).
+> is implemented and merged, not released yet (last section). An
+> opt-in suspension before the erasure (a grace period) comes with
+> open-pryv.io 2.0.0-rc.106
+> ("Suspension before erasure" below).
 
 GDPR Art.5(1)(e) "storage limitation" requires personal data to be
 **kept in a form which permits identification of data subjects for
@@ -45,7 +48,53 @@ streams.** (Whole accounts: account auto-deletion, since
   `accesses.deletionRecords.retentionDays` ago (default 0: kept
   until the account is deleted). That purge touches access
   records only, never events, streams or audit rows; past it an
-  audit row names such an access by id only.
+  audit row names such an access by id only. From open-pryv.io
+  2.0.0-rc.94, after
+  each pass of the account auto-deletion sweep (whatever
+  `account.autoDeletion.enabled` says), the core discards the shared
+  secrets nobody retrieved before their expiry, dropping their payload;
+  the item event itself stays, payload-free, until the account or the
+  event is deleted.
+- **Audit trails have no retention by default**, with two opt-in
+  settings: from open-pryv.io 2.0.0-rc.99, the
+  **platform trail** (each core's record of its administration acts,
+  under the reserved audit id `platform-trail`) has an opt-in period,
+  `audit.platformTrail.retentionDays`, per core and in the configuration
+  files only. `null` (the default) keeps it; otherwise 30 to 36500 days
+  (the boot refuses `0` and anything outside the range, and warns under
+  365 days). The pass that follows each account auto-deletion sweep
+  removes, once a day per core, the oldest records past the period, at
+  most 50,000 per pass, after writing the record of the removal in the
+  trail itself (`admin.platformTrail.pruned`); a removal whose record
+  cannot be written is not done. `bin/admin.js audit export` archives
+  the trail (or a time range) as JSON Lines with a SHA-256 manifest,
+  recorded in the trail; `audit.platformTrail.pruneOnlyExported` (`false`
+  by default) removes nothing that a recorded export does not hold;
+  `bin/admin.js audit prune` removes by hand under the same rules (30-day
+  floor with no retention), for whoever has shell access as the server's
+  user. **Still yours:** the period (the docs suggest
+  2190 days for a HIPAA-regulated core or when unsure, 1095 otherwise,
+  a written reason under 365; GDPR itself sets no figure, only that
+  the period be necessary and stated), the
+  archive and its own retention (it holds the same personal data), and
+  stating both in your records of processing. Matrix:
+  `proposals/platform-trail-retention.md`.
+  From open-pryv.io 2.0.0-rc.109, the **accounts' own audit trails** too:
+  `audit.accountTrails.retentionDays`, per core and in the configuration
+  files only, `null` by default (kept for the account's life, and after it
+  under `audit.onUserDelete: keep`; nothing removed on an upgrade), else
+  30 to 36500 days (the boot refuses anything else and warns under 365
+  days and when the kept trails of erased accounts would be cut too). A
+  daily pass per core cuts each due trail down to the period (a record
+  leaves 0 to 7 days after it reaches it), after writing the record of the
+  cut, `account.auditPruned`, in the account's own trail (no record, no
+  removal; the holder reads it), with the audit chain a prune anchor at
+  the cut; `bin/admin.js audit prune-users` cuts by hand (30 days ago at
+  the latest with no period set). There is no export command for these
+  trails: the removed records stay only in backups. **Still yours:** the
+  period, written in your retention policy and records of processing,
+  and the backup retention that matches it. Matrix: `UPDATE-TRIGGERS.md`,
+  Section A, "Accounts' audit trails: opt-in retention".
 - Account inactivity is measured for account auto-deletion only
   (since 2.0.0-rc.66): the latest `lastUsed` of the account's
   personal accesses (app accesses too only with
@@ -90,8 +139,12 @@ external retention job:
    retention ("`audit-trace/*` purge older than 18 months").
 
 4. **`auth.delete` (`system.users.delete`)**: full account
-   deletion (with the engine-dependent audit-survival gap noted
-   in Q8 / `proposals/audit-on-user-delete.md`). Use for the
+   deletion. The account's audit trail follows the core setting
+   `audit.onUserDelete`: `erase` (the default) removes it, `keep`
+   (an opt-in for an operator who must retain audit after the
+   deletion) keeps it; both behave the same on the SQLite and
+   PostgreSQL audit engines since 2.0.0-rc.46 (Q8 /
+   `proposals/audit-on-user-delete.md`, shipped). Use for the
    "inactive user, full erasure" path.
 
 5. **Audit log as inactivity oracle**: `events.get` over the
@@ -292,7 +345,9 @@ an inactivity preset with tracking off refuses the boot.
 
 **Safeguards built in:** reminders at 60, 30, 7 and 1 days
 (`reminders.leadDays`), once per deadline, only the most imminent
-one after downtime; no deletion less than `reminders.minNoticeDays`
+one after downtime, to the primary address and (from
+2.0.0-rc.104) copied to the account's other addresses whose
+ownership was proved; no deletion less than `reminders.minNoticeDays`
 (7) after the first notice actually sent (the confirmation counts;
 a reminder that cannot be sent holds the deletion back); a preset's
 clock starts the first time it applies to an account, so turning
@@ -300,8 +355,64 @@ one on gives dormant accounts the full schedule, and lowering it
 restarts the clock; at the deadline the core's sweep re-reads the
 account's use, runs the deletion guards of `auth.delete` (a refusal
 is held and mailed once), then erases exactly as `auth.delete`
-does, relationships torn down included. One sweep per core, no
-cluster coordination (an account lives on one core).
+does, relationships torn down included. Since open-pryv.io
+2.0.0-rc.90 it also reads the holder's setting and the
+schedule (with the account transfer, not released yet, also the
+transfer record) again right before acting, and a
+change made meanwhile stops that account's pass. One sweep per
+core, no cluster coordination (an account lives on one core).
+
+### Suspension before erasure (open-pryv.io 2.0.0-rc.106)
+
+**Opt-in:** `account.autoDeletion.suspension.graceDays`, per core or
+in the platform store, 0 to 365, default `0` (erased at the
+deadline, as above) `[ASUC1]`, `[ASUS1]`. Above 0, a due `delete`
+schedule passes the same checks and **suspends** the account instead
+of erasing it; the erasure follows `graceDays` later, at a date fixed
+at the suspension, through every check of an erasure again
+(`[ASUS2]`, `[ASUS3]`, `[ASUS7]`, `[ASUS8]`, `[ASUS9]`). Transfers
+(not released yet, last section) are never suspended (`[ASUS10]`,
+`[ASUS14]`, on open-pryv.io master only).
+
+- **Locked.** Every call made with one of the account's accesses is
+  refused (`account-suspended`, 403), on every transport, OAuth
+  sessions and attachment tokens included (`[ASUL1]`, `[ASUL5]`,
+  `[ASUL7]`, `[ASUL11]`, `[ASUO1]`, `[ASUO2]`, `[ASUH1]`). The holder can still
+  sign in and out, read the schedule and reactivate
+  (`account.reactivate`, no password; a delegate only for an
+  inactivity schedule; a past date the holder chose is removed)
+  (`[ASUL8]`, `[ASUR1]`, `[ASUR2]`, `[ASUR4]`). Other accounts can
+  still deliver the notices that end their relationship with it,
+  write-only (`[ASUB1]`, `[ASUB2]`, `[ASUB3]`). To download the data, the holder
+  reactivates first.
+- **Your privacy notice states the grace** with the period: the data
+  is kept up to `graceDays` past the deadline the holder was told. For
+  a date the holder chose (their own erasure request, Art.17), the
+  grace delays that erasure; whether a long grace fits Art.12 §3 is a
+  reading for your DPO (unconfirmed).
+- **Mails** (best effort, `services.email.sendAccountSuspended`): at
+  the suspension and, for a grace of 2 days or more, the day before
+  the erasure, copied to the proved addresses; a reactivation is
+  confirmed (`[ASUM1]`, `[ASUM4]`, `[ASUM5]`).
+- **Lifted without the holder:** your reset (`[ASUR7]`), a change of
+  the policy that set it (`[ASUS5]`), or a use of the account past a
+  settle window after its suspension (300 seconds, or
+  `platform.configPollSeconds` when larger), which can only happen
+  while the lock was off (`[ASUS4]`, `[ASUS15]`); that last rule needs
+  `accessTracking.isActive`. A reactivation is itself a use
+  (`[ASUR11]`).
+- **Turning it off and on.** With the grace back to 0 or the feature
+  off, suspended accounts are unlocked; switched on again, one left
+  unused past its stored date is erased at the first pass
+  (`[ASUL14]`, `[ASUL15]`). Run a pass with `dryRun: true` and reset
+  the accounts to keep before switching it on again, all the more with
+  access tracking off.
+- **Trail:** `account.autoDeletion.suspend` and
+  `account.autoDeletion.reactivateByPolicy` in the account's own trail
+  (`[ASUR8]`). A restored backup drops the suspension; the sweep
+  judges the account again (`[ASUT5]`).
+- **Rollback:** a release without the feature erases suspended
+  accounts at its next pass: set `dryRun: true` or reset them first.
 
 ### Your role as operator
 
@@ -348,13 +459,29 @@ cluster coordination (an account lives on one core).
    accounts, accounts under a delegation) stay under your own
    retention procedure if your rule must reach them; their holders
    can still schedule their own deletion.
-5. **Legal hold.** There is no per-account operator hold (an
-   admin method to clear a schedule is later work). To
+5. **Legal hold.** There is no per-account operator hold. To
    stop deletions on a core, set `inactivity.defaultDays: null`
    (stops the preset) or `enabled: false` (hides the feature and
-   stops the sweep entirely, holders' own schedules included).
+   stops the sweep entirely, holders' own schedules included; from
+   2.0.0-rc.106 it also unlocks suspended accounts, see above for
+   switching it on again).
    Build your litigation-hold procedure on those switches, or keep
-   the preset off where holds are frequent.
+   the preset off where holds are frequent. For one account (a
+   holder who cannot sign in in time), open-pryv.io
+   2.0.0-rc.90 adds a support reset, `POST
+   /system/admin/auto-deletion/clear` (admin key, `username`,
+   `reason`): by default the pending schedule restarts from now
+   with its full period and reminders, the policy unchanged; a
+   holder's own date is refused unless `removeSetting: true`
+   removes the holder's own schedule, which you do only on their
+   verified request (it is their erasure request, GDPR Art.17). It
+   postpones, it does not hold: the restarted schedule runs again
+   unless the holder signs in or changes it. Every change is mailed
+   to the holder with your reason and recorded in the account's
+   trail (`account.autoDeletion.resetByAdmin`). A platform whose
+   mail templates were seeded earlier sets
+   `account-deletion-scheduled` again first, or the mail still
+   ends with the advice to change the password.
 6. **What remains after a deletion.** Each erasure is logged at
    WARN before it starts and after it completes (username, user id,
    trigger, whether the holder or your preset set the schedule,
@@ -365,7 +492,46 @@ cluster coordination (an account lives on one core).
    HIPAA §164.316(b)(2)(i) or any regime that keeps the audit under
    its own basis. With the default `erase`, your log retention is
    the record. An erasure interrupted half-way completes at the
-   next pass.
+   next pass. From open-pryv.io 2.0.0-rc.101 (`efb1d47b`) this also
+   holds when the account
+   was renamed meanwhile: the unfinished record under the former name
+   is taken over with its trigger, start time and series names, every
+   step runs again, and the series of the former names are dropped
+   unless another account holds that name now `[ADSW14E]`,
+   `[ADSW14F]`; before, the new run overwrote that record (and the
+   running erasure stopped). Since open-pryv.io 2.0.0-rc.89
+   (`83e14c94`) every erasure, scheduled or not, also leaves one
+   durable record in the platform database, the erasure ledger:
+   keyed hashes of the user id and username, dates, trigger, core,
+   no email or account data `[ERLG3]`, `[ERLG4]`, read with the
+   admin key (`GET /system/admin/erasures`,
+   `POST /system/admin/erasures/lookup`, `bin/erasures.js`) and
+   kept `accountErasure.ledger.retentionDays` (default 1825, `0`
+   keeps them) `[ERLT4]`. Every core purges the shared ledger with
+   its own value, so the shortest one set on any core applies: set
+   the same everywhere, at least as long as your longest backup
+   retention. It is the proof of erasure that no longer depends on
+   your log retention; the ledger itself is retained personal data
+   (pseudonymous), so its retention belongs in this policy too.
+   From open-pryv.io 2.0.0-rc.97, where you turn on the managed
+   store: the managed data
+   your platform keeps in the account is retained at the erasure by
+   default (`managedStorage.onUserDelete: keep`, under a retention
+   record: user id, keyed username hash, core, erasure time), and the
+   ledger row says so (`managedData: retained`) `[MGD7]`. It is the
+   one built-in retention of a whole account's records that has no
+   period by default: you purge it, or set
+   `managedStorage.retentionDays` and a pass after each sweep purges
+   it `[MGW1]`, `[MGW3]`. Managed data left without a record (an
+   account erased while the store was off, a write landing just after
+   the erasure step) is adopted into the same retention by that pass
+   (`origin: 'orphan'`), never purged for looking orphaned `[MGO8]`,
+   `[MGO9]`. You are its controller. Keep it only under an Art.17
+   §3 ground you document for each purpose (a legal obligation such
+   as bookkeeping, or legal claims such as billing disputes); without
+   one, erase it at the erasure (`onUserDelete: erase`) or within a
+   documented period (operator reading 2026-12-02, see gdpr.Art.17).
+   State the ground and period here and in your notice.
 7. **Backups** are unchanged: the engine-dependent backup tail
    above (and in GDPR Art.17) applies to a scheduled deletion as to
    any other.
@@ -404,7 +570,9 @@ access to that email address. Those two fields are stored
 AES-256-GCM encrypted in their own field (key
 `account.autoDeletion.transfer.identitySecretsKey`, or derived from
 the admin key: rotating the admin key without a dedicated key makes
-stored values unreadable), unreadable before the transfer starts,
+stored values unreadable; from open-pryv.io 2.0.0-rc.108,
+derived from `auth.keyRoot` when it is
+set, which keeps them readable across admin-key rotations), unreadable before the transfer starts,
 and erased with every version on claim, cancellation, decline or
 account deletion. The method by which you would read them (admin
 key, stated reason, audited, reported to the holder) is deferred: in
@@ -466,15 +634,16 @@ counsel reviews them for the jurisdictions you serve):
 
 ## Caveats for the operator
 
-- **Audit-survival gap on PG (Q8 / GH
-  [`#75`](https://github.com/pryv/open-pryv.io/issues/75))**,
-  `auth.delete` does not currently call
-  `auditStorage.deleteUser(userId)` on PostgreSQL deployments,
-  so account-level deletions leave the audit history of the
-  deleted subject in `audit_events`. For most retention regimes
-  this is fine (audit is a separate retention concern under
-  HIPAA §164.316(b)(2)(i) minimum-6-year + similar regs, see
-  Q16) but the operator should know.
+- **Audit after an account deletion is a setting (Q8 / GH
+  [`#75`](https://github.com/pryv/open-pryv.io/issues/75),
+  closed)**: with `audit.onUserDelete: erase` (the default) an
+  account deletion removes the deleted subject's audit trail on
+  both audit engines; with `keep` it stays (on SQLite, the audit
+  file stays in the account's directory; same behaviour on
+  PostgreSQL and SQLite since 2.0.0-rc.46). Choose `keep` only
+  where audit is a separate retention obligation (HIPAA
+  §164.316(b)(2)(i) minimum-6-year and similar regs, see Q16),
+  and bound it with `audit.accountTrails.retentionDays`.
 
 - **Stream-level retention does not delete attached metadata
   on parent streams**, if metadata about the deleted events
@@ -533,8 +702,9 @@ the `:_audit:action-events.delete` action under the retention job's
 - `context/client-data-conventions.md`,
   `clientData.retention` advisory-metadata convention (the
   policy-claim side of the same primitive set).
-- `proposals/audit-on-user-delete.md`: Q8 / Art.17 audit-
-  survival gap on PG; relevant when retention triggers
+- `proposals/audit-on-user-delete.md`: Q8 / Art.17 audit
+  after an account deletion (shipped: `audit.onUserDelete`,
+  `erase` by default); relevant when retention triggers
   account-level deletion.
 - `proposals/aliases-as-pseudonymization-primitive.md`, the
   access alias (`randomAlias`) and why it is not an account-level

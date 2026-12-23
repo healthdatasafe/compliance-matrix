@@ -135,7 +135,7 @@ code change. The remaining 20% is covered in the other two notes.
 - `gdpr.Art.30` register-field-mapping table cites the
   `transfer_basis` key in the "Transfers to third countries"
   cell.
-- `swiss-nlpd.Art.34` cross-references via `derives_from`.
+- `swiss-nlpd.Art.16` cross-references via `derives_from`.
 - No `planned:` chips, pure convention + existing primitive;
   filed by existing primitive.
 

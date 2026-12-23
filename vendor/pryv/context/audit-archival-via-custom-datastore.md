@@ -6,6 +6,23 @@ primitive; the answer is "use the `@pryv/datastore` extension
 hook + write a custom audit storage tier". Recorded from the
 gap-probing session (Q16, 2026-05-20).
 
+**Update 2026-12-16: retentions now ship, opt-in.** The "no pruning
+primitive" below held when this note was written. Since open-pryv.io
+2.0.0-rc.99 the platform trail has an opt-in retention
+(`audit.platformTrail.retentionDays`), and from open-pryv.io 2.0.0-rc.109 the accounts' own
+trails have one too (`audit.accountTrails.retentionDays`, per core,
+configuration files only, `null` by default, 30 to 36500 days), with the
+hand command `bin/admin.js audit prune-users`. Neither is silent, the
+first reason below: each cut of an account's trail is first recorded in
+that trail (`account.auditPruned`, readable by the holder: when, how many,
+under which period) and, with the audit chain, anchored so that
+`bin/audit-chain.js verify` reads the trail from the cut. Both remove an
+oldest prefix only, never a selected record. The tiering pattern below
+remains the answer for keeping the records online longer than the
+operator wants them in the hot store; the built-in retentions are for
+removing them. See `data-retention-operator-owned.md` and the
+`audit` / `audit-chain` primitives.
+
 ## TL;DR
 
 Pryv ships **no `bin/audit-prune.js` primitive**. Audit growth is
@@ -167,10 +184,18 @@ In their DPIA / ISMS:
 - `proposals/audit-on-user-delete.md` (Q8, the
   `audit.onUserDelete: keep` mode + this tiering pattern are
   the two halves of "operator-controlled audit retention").
-- `proposals/audit-log-chaining.md` (Q2, when chained audit
-  ships, tiering must preserve `prev_hash` continuity across
-  the hot/cold boundary; a checkpoint at the boundary is the
-  natural way to do this).
+- `proposals/audit-log-chaining.md` (Q2) and the `audit-chain`
+  primitive: the audit chain ships in open-pryv.io 2.0.0-rc.108
+  (merged on master `1d18837d`)
+  for the built-in SQLite and PostgreSQL audit engines, its rows in
+  tables beside the records. A tiered custom engine would have to
+  carry those tables and keep the links across the hot/cold
+  boundary. The chain's methods are an optional part of the audit
+  storage interface (the verifier detects them,
+  `AUDIT_CHAIN_READ_METHODS` in
+  `open-pryv.io/storages/interfaces/auditStorage/AuditStorage.ts`),
+  so treat a custom audit engine as unchained until its author shows
+  it implements them.
 - `docs/pryv-primitives.md` `audit` entry (already documents
   the no-content guarantee + `serverTime` client helper;
   cross-references this note).

@@ -112,7 +112,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, CMC]
     derives_from: [gdpr.Art.7]
-    tests: [AA02, ACCP, CN58, CN59, CN60]
+    tests: [AA02, ACCP, CN58, CN59, CN60, CSER1, CSER2, CSER6]
     overview: |
       Withdrawal = `accesses.delete`; modification = `accesses.update`
       with new permissions / clientData. Both are versioned and
@@ -122,8 +122,12 @@ requirements:
       open-pryv.io 2.0.0-rc.36 the principal's own
       accept event records each withdrawal, whichever party and path
       ended it (`content.withdrawal`, server-owned, never overwritten)
-      `[CN58]`, `[CN59]`, `[CN60]`. See
-      `context/cmc-consent-primitives.md`.
+      `[CN58]`, `[CN59]`, `[CN60]`. From open-pryv.io 2.0.0-rc.100 a consent that was updated is withdrawn by
+      the id the API gives it (merged on master `08401ce4`; the revoke
+      failed since 2.0.0-rc.10, `accesses.delete` did not) `[CSER1]`,
+      `[CSER2]`, and a cross-account scope change is a version of the
+      access like any other modification (merge `aecfef5a`) `[CSER6]`.
+      See `context/cmc-consent-primitives.md` and `gdpr.Art.7`.
 
   - ref: A.7.4.1
     title: A.7.4.1 Limit collection
@@ -254,9 +258,9 @@ requirements:
     draft: true
     pryv_primitives: [event, stream, backup-restore, randomAlias, account-auto-deletion]
     derives_from: [gdpr.Art.17, gdpr.Art.4, hipaa-security.164.310, hipaa-privacy.164.514, ccpa.1798.105]
-    config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays]
+    config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays]
     docs: [customer-resources/account-auto-deletion.md]
-    tests: [USAD, ACXP2, ACXP3, ACXP8, ACST10, ACST14, ADSW8]
+    tests: [USAD, ACXP2, ACXP3, ACXP8, ACST10, ACST14, ADSW8, AADL1, AADL2, AADL3, ADSW17, AARS5, AARSC, ASUS2, ASUL1, ASUR1]
     overview: |
       Per-user deletion via `system.users.delete` (engine-dependent
       backup behaviour, same notes as GDPR Art. 17). Per-event /
@@ -296,7 +300,27 @@ requirements:
       schedule their own account's deletion at a date or after a
       period, where self-deletion is allowed (`[ACST10]`). The deletion
       is `system.users.delete`'s, guards included (`[ADSW8]`).
+      From open-pryv.io 2.0.0-rc.106, an
+      opt-in grace (`account.autoDeletion.suspension.graceDays`, default
+      0) suspends the account at the deadline (locked, no access reads
+      it) and erases it that many days later unless the PII principal
+      reactivates it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the documented
+      period is then the deadline plus the grace.
       Per-record retention and de-identification stay as above.
+
+      What the audit trail keeps after the deletion, from open-pryv.io
+      2.0.0-rc.91. With `audit.onUserDelete: erase`
+      (the default) the trail goes with the account and nothing is
+      written about the deletion in it `[AADL3]`. With `keep`, the kept
+      trail ends with `account.deleted` (who, the erasure ledger's
+      trigger; for a deletion by the principal, their client address and
+      the asking personal access; ids and fixed words only) `[AADL1]`,
+      `[AADL2]`, and the auto-deletion sweep's own record of the erasure
+      no longer holds the username `[ADSW17]`, so the records the server
+      itself writes in a kept trail name no account by its username (the
+      call rows keep what they always held). A restore of the account from a backup
+      under `keep` keeps that trail rather than replacing it, and adds
+      `account.restored` `[AARSC]`, `[AARS5]`.
 
   - ref: A.7.4.6
     title: A.7.4.6 Temporary files
@@ -346,7 +370,7 @@ requirements:
     derives_from: [gdpr.Art.44, gdpr.Art.46, gdpr.Art.49]
     overview: |
       Per GDPR Art. 44 /
-      Swiss nLPD Art. 34 mapping, the data-residency primitive
+      Swiss nLPD Art. 16 mapping, the data-residency primitive
       constrains where data lives; cross-jurisdictional transfers
       record the legal basis on the transferring access's
       `clientData.transfer_basis`. The jurisdiction-mapping

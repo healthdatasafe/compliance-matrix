@@ -192,7 +192,23 @@ anything.
    chat or alert written through a membership is refused
    (`cmc-member-channel-not-supported`) `[MB21]`. A delegate
    administrator cannot approve a membership requested from their own
-   account `[MB34]`.
+   account `[MB34]`. From open-pryv.io 2.0.0-rc.97 one chat write is admitted: a membership with
+   `contribute` or `manage` on the chat stream of a patient of its
+   teams may reply there; the group's core relays it to the patient as
+   the group with `sentBy`, the member, stamped from the membership
+   (the patient's core drops a `sentBy` naming itself or one of its own
+   members `[MBCHA]`), rate limited per membership (`cmc.memberAccess.chatBurst` 120, then
+   `chatRatePerMinute` 60 a minute, `429`
+   `cmc-member-chat-rate-limited`), and a membership can no longer
+   update, delete or trash a chat message (it could delete one
+   before). Chats and alerts with the group itself stay refused. The
+   same release lets the member leave from their app: an app access
+   holding `contribute` or `manage` on the membership's scope stream on
+   the member's account may revoke the membership (before, only the
+   member's personal token could, the membership's back-channel being
+   created by the system). From 2.0.0-rc.96 a revoke
+   a writer may not carry out is refused at write (`403`,
+   `cmc-revoke-forbidden`) `[RVGT1]`, `[RVGT2]`.
 3. **The group's core mints a per-member access on the patient's
    core.** The member writes `consent/member-access-cmc` (`{
    counterparty, scopeStreamId?, permissions?, expireAfter? }`) on a
@@ -201,8 +217,7 @@ anything.
    delegate tokens are refused too: `cmc-member-access-not-member`),
    that a patient relationship with a completed handshake sits under
    the member's team streams, that the requested stream permissions
-   name data streams within what the patient's offer granted (never
-   `*`, never a `:_cmc:` stream), the lifetime bounds
+   name data streams (never `*`, never a `:_cmc:` stream), the lifetime bounds
    (`cmc.memberAccess.minTtl` / `maxTtl`, default 60 s and 7 d; the
    default lifetime `defaultTtl` is 24 h), two budgets per membership
    counted for the whole core (new member accesses: `mintBurst` 5000
@@ -214,7 +229,17 @@ anything.
    one mint in flight per membership
    and patient (`maxInFlightPerMembership`, per worker process)
    `[GA12]`, `[GA15]`, `[GA16]`, `[GA17]`, `[CMCMA]`. The budgets pace
-   a membership; what ends its reach is its expiry and its revocation. Then, through the patient's grant,
+   a membership; what ends its reach is its expiry and its revocation.
+   From open-pryv.io 2.0.0-rc.110 the bound of the asked permissions is
+   the patient's consent grant as it stands, read on the patient's core
+   through the grant before anything else is done: the offer as accepted
+   plus the patient's later scope changes; a stream the grant masks with
+   `none` cannot be asked, an ask beyond the bound fails the trigger
+   (`cmc-member-access-permissions-not-subset`), and a grant the patient
+   deleted fails it before anything is minted `[GAB1]`..`[GAB3]`,
+   `[GAB6]`, `[MABA]`. Up to 2.0.0-rc.109 the bound was the patient's
+   offer as first accepted, checked at write, so a stream the patient
+   added by a later scope update was refused. Then, through the patient's grant,
    it creates on the patient's core a `shared` child access with a
    server-derived name (`cmc-member--<member>--<hash>`) that never
    outlives the membership's own expiry `[GA14]`. The patient's core
@@ -228,9 +253,25 @@ anything.
    logged, or retried `[GA10]`, `[MA50]`. Asking again for the same
    patient with the same permissions returns the same child while it
    has more than five minutes left; other permissions replace it
-   `[GA11]`. The group's core keeps a hidden ledger of the children
+   `[GA11]`. Since open-pryv.io 2.0.0-rc.90 (merged
+   on master `42c6bd03`), a member asking again after
+   the patient accepted the group's invite a second time on the same
+   scope gets a child through the current grant (named
+   `cmc-member--<member>--<hash>-<8 hex characters>` when a child of the
+   earlier grant still holds the first name), and an ask without
+   `scopeStreamId` takes the relationship on the trigger's own stream
+   first `[CSA02]`, `[CSA36]`. From open-pryv.io 2.0.0-rc.96 an ask without `permissions` takes
+   each offered stream at `read`, or at `create-only` where the offer
+   grants only that, and skips the offer's `none` entries; the
+   patient's core of that release accepts a `create-only` child from a
+   grant holding `create-only` (earlier releases refused any child on
+   such a stream) `[HMA19]`..`[HMA21]`, `[GA1C]`. The group's core keeps a hidden ledger of the children
    it minted (`:_cmc:_internal:members`), so the sweep below never
-   depends on names.
+   depends on names. From open-pryv.io 2.0.0-rc.97 it also keeps, on each invite's stream, a
+   server-written `consent/relationship-cmc` record per patient (who
+   accepted which invite, `live` or `ended`, when and from which side),
+   which the memberships covering the stream read: the team's list of
+   patients, open links included, with no credential in it.
 4. **The member reads the patient's data directly** from the
    patient's core with that child access. A `shared` child cannot
    call `accesses.*`, cannot exceed the grant (the patient's core
@@ -259,7 +300,25 @@ anything.
    expiry bounds what a core that stays down keeps. Retries and the
    periodic pass need `cmc.retryLoop.enabled`, `true` by default since
    2.0.0-rc.53; with `false` a warning is logged at boot and a
-   residual stays until the child expires `[MR42]`. When the group
+   residual stays until the child expires `[MR42]`. Since the release
+   open-pryv.io 2.0.0-rc.90, a child is recorded `absent` only
+   when the patient's core confirmed it gone; otherwise it stays
+   `residual` with a reason, among them `peer-rejected` (a refusal is no
+   longer overturned by the child missing from the grant's list),
+   `grant-gone` (the grant no longer authenticates), `grant-replaced`
+   (a child of an earlier grant the patient replaced) and
+   `grant-unknown` (a child recorded by an earlier release, whose
+   relationship the patient ended), each bounded by the child's expiry
+   `[CSA20]`, `[CSA22]`, `[CSA23]`, `[CSA35]`. On earlier releases such
+   children could be reported `absent`. From open-pryv.io 2.0.0-rc.102
+   (`099ee44e`) a record whose only
+   residuals are `grant-replaced` or `grant-unknown` (no call can delete
+   them) ends `completed` with them listed in `residuals`, instead of being
+   retried six times and ending `failed`: a `completed` record can list
+   residuals `[CSA10]`, `[CSA11]`, `[CSA16]`, `[MRVU1]`. A member who joined the same
+   team twice is handled like a second accept: the earlier membership
+   access is deleted and its children swept when the newer one is
+   completed `[CSA14]`. When the group
    account itself is deleted, its children are deleted through the
    grants before the erasure, and no record is kept (the account is
    erased) `[GA40]`, `[MR28]`. A patient relationship the group ends
@@ -271,7 +330,14 @@ anything.
    2.0.0-rc.52 or later `[GA24]`. Every such deletion is the
    `accesses.delete` deletion since 2.0.0-rc.53, so it leaves a
    deletion record readable with `includeDeletions` `[GA22]`,
-   `[GA30]`.
+   `[GA30]`. A patient who accepts the group's invite again on the same
+   scope replaces the earlier grant (since open-pryv.io
+   2.0.0-rc.90): the patient's core deletes it with its
+   member children once the group's core has taken the new one, the
+   group's core deletes through it the children it holds and marks the
+   earlier invite `revoked` with `replacedBy`, so no grant is left on
+   the patient's account that the group cannot name `[CSA03]`,
+   `[CSA05]`, `[CSA06]`.
 
 **Audit and attribution.** Patient side: every call by a member
 carries the child access id; the child's `createdBy` is the group's

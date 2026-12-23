@@ -63,8 +63,17 @@ immutable by API contract.)
 | `clientData` |  |
 | `expireAfter`, `expires` |  |
 
-Every mutation bumps `serial` + writes a history snapshot, **no
-"lightweight" updates that skip versioning** (uniform rule).
+Every `accesses.update` bumps `serial` + writes a history snapshot, **no
+"lightweight" updates that skip versioning** (uniform rule). From open-pryv.io
+2.0.0-rc.100 (merge `aecfef5a`):
+
+- a cross-account scope update (`consent/scope-update-cmc`) that changes the
+  permissions is versioned the same way; up to 2.0.0-rc.99 it wrote in place
+  (no new serial, no snapshot) `[CSER6]`, `[MAAV1]`, `[MAAV2]`;
+- the snapshot and the new version are written together, checked against the
+  serial: of two updates of one version, the second is refused (`409
+  stale-resource`) and nothing of it is written, no history row included; before,
+  both could be written under one serial `[ACVR1]`, `[CSER10]`, `[CSER11]`.
 
 Telemetry-only fields (`lastUsed`, `calls.<method>`) mutate the head row in
 place WITHOUT bumping `serial` or writing history. This is intentional: counts
@@ -115,7 +124,7 @@ This is the foundation for several matrix coverage upgrades:
 - **GDPR Art.5(1)(b) (Purpose limitation)**: `implemented`: permissions per
   stream enforce the purpose granted at consent; can't read outside the
   granted stream scope.
-- **GDPR Art.5(2) (Accountability)**: `implemented`: every API call audited
+- **GDPR Art.5(2) (Accountability)**: `implemented`: API calls audited
   with the access ref (incl. serial) → access row carries the consent
   state at that serial.
 - **GDPR Art.30 (Records of processing)**: `implemented`: accesses (with

@@ -25,7 +25,14 @@ keyed across the cluster:
 
 - **`user-core/<username> → <core URL>`**: the lookup table the
   registration / `/reg/:uid/server` flow uses to tell a client
-  "user X lives on core Y, send your subsequent calls there".
+  "user X lives on core Y, send your subsequent calls there". The
+  wrong-core check of every `/{username}/*` request (`421
+  wrong-core`) and the embedded DNS read it too; from the release
+  open-pryv.io 2.0.0-rc.90 each process caches that answer (30 s
+  for a found mapping, 5 s for an unknown name,
+  `cluster.userCoreCache.*`), so an account moved to another core can
+  be routed to its former core for up to 30 s. Uniqueness checks never
+  use the cache.
 - **`emailIndex/<email-hash> → <username>`**: uniqueness check
   enforced at registration so two users can't share an email.
 - **DNS records** for `<coreId>.<domain>` + subject CNAMEs.
@@ -64,11 +71,17 @@ keyed across the cluster:
   since 2.0.0-rc.59, a forced-mode sign-in accepted on one core asks
   the account's home core whether that account holds the id
   (`POST /system/ext-id/holds`, admin key, the answer a boolean, not
-  audited; https only unless `cluster.allowInsecurePeerUrl`). The
+  audited; https only unless `cluster.allowInsecurePeerUrl`). From
+  open-pryv.io 2.0.0-rc.93 (opt-in on existing platforms), this call and the other
+  core-to-core calls (delegation invite, controlled-account creation)
+  carry a signature made with `cluster.peerKey` instead of the admin key
+  when `cluster.peerAuth` is `signed` or `signed-only`. The
   answer is a yes or no, never an account or a value. From 2.0.0-rc.60, the admin release
   (`POST /system/admin/ext-id/release`) acts only on the core that
   holds the id: another core answers `307` with the holding core, and
-  the holder's audit row and notice are written there. A core rename
+  the holder's audit row and notice are written there (from
+  open-pryv.io 2.0.0-rc.101, `503 api-unavailable` when the platform has no usable address for
+  that core: none, or one that leads back to the core that answers). A core rename
   (`/reg/admin/servers/<old>/rename/<new>`) moves the core's
   `ext-id/` rows along with its accounts (only the rows that name the
   renamed core, `[ADRN2]`); run it with that core stopped, since a claim
@@ -125,7 +138,7 @@ them data-plane forwarding):
 | Access expiry (Art.7, Art.13) | Single-core. An access valid on its home core cannot be replayed on a peer. |
 | Right-to-erasure (Art.17) | Single-core run of `auth.delete`. The Q8 PG-audit gap is the same shape, engine-dependent, not cross-core-dependent. The account's external ids are released by its home core in the same deletion (local rows and the platform `ext-id/` rows that point at the core). |
 | Right-of-access (Art.15) | Subject's `pryv-account-backup` run hits one `apiEndpoint`. CMC-shared data on a peer's core needs a separate run with the counterparty's credentials (the subject's name on the peer account is the counterparty's username, not theirs). |
-| Data residency (Art.44 / Swiss nLPD Art.34) | Per-user `core.url` determines the jurisdiction. Choice happens at registration; "migrate user to another core" is not a Pryv-native primitive (would require a `backup → restore` to peer core). |
+| Data residency (Art.44 / Swiss nLPD Art.16) | Per-user `core.url` determines the jurisdiction. Choice happens at registration; "migrate user to another core" is not a Pryv-native primitive (would require a `backup → restore` to peer core). |
 | TLS / cert (Art.32 §1(d) / iso A.8.24) | Each core terminates TLS on its own machine. Peers materialize the same cert from rqlite but the active handshake is core-local. |
 | Clock sync (iso A.8.17) | No cross-core agreement needed; intra-core misalignment is the failure mode (cert validity window, audit ordering within a core). Operator NTP. |
 | Multi-core data residency for compliance review | An auditor reviewing user X needs to identify X's home core via PlatformDB (`user-core/X`), then run their review against that one core. Same for a forensic investigation. |
@@ -138,7 +151,11 @@ It is **not** the right mental model for:
 - **Cluster-wide secret rotation**: `auth.adminAccessKey`,
   `letsEncrypt.atRestKey` etc. are operator-supplied + must be
   identical across cores. Mismatched at-rest-encryption keys
-  produce per-core decryption failures.
+  produce per-core decryption failures. From open-pryv.io
+  2.0.0-rc.108 the key root
+  `auth.keyRoot` (else the admin key) is checked against a value the
+  platform store records: a core holding another root refuses to start
+  instead of failing per request.
 - **Cluster-wide config drift**: `override-config.yml` is per-
   host; operator hygiene applies. Pryv doesn't enforce config
   alignment between cores beyond the bootstrap-bundle inheritance.
@@ -152,8 +169,10 @@ It is **not** the right mental model for:
   cites the user-to-core binding mechanism.
 - `proposals/clock-skew-cluster-checks.md`: Q11-outcome proposal
   (shipped) that depends on this architecture.
-- `proposals/audit-log-chaining.md`: the chain is per-core because
-  the data plane is per-core.
+- `proposals/audit-log-chaining.md` (shipped as the `audit-chain`
+  primitive, open-pryv.io 2.0.0-rc.108): the chain is per trail, on the core that holds the trail,
+  because the data plane is per-core; it orders records by its links,
+  not by their times, so it needs no clock agreement between cores.
 - `proposals/account-backup-dsar-completeness.md`: CMC-shared data
   on peer cores is the one "cross-core" concern for DSAR; resolved
   by the subject running the backup against the counterparty's

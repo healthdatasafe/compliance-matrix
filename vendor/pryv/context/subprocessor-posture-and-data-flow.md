@@ -119,19 +119,31 @@ discloses them per Art.13(1)(f) where recipients exist.
   AES-256-GCM encrypted at rest in PlatformDB, never echoed by the
   CLI). Default: disabled, and enabled-without-an-endpoint emits
   nothing. Local `observability.enabled: false` always overrides
-  PlatformDB, which is the operator's emergency kill switch.
+  PlatformDB, which is the operator's emergency kill switch. The
+  headers stored in PlatformDB are readable by every core of the
+  platform: up to open-pryv.io 2.0.0-rc.102, `bin/observability.js
+  set-header` also copied into them the headers a core's own
+  configuration files set; from 2.0.0-rc.103 it writes the stored headers only, and `show` flags a
+  stored header equal to the core's local one, so an operator can
+  clear a credential that was not meant to be shared and rotate it at
+  the backend.
 - **What flows out, the complete list.** Metrics: per-API-method
   call counts, duration histograms and error counts. Their only
   labels are `method.id` (an identifier from the platform's own API
   method registry, re-checked against that registry at emit time),
   `status.class` (`2xx`/`3xx`/`4xx`/`5xx`) and `error.code` (a value
   from the API's published error id list, or `unknown`). Resource
-  identity: service name, service version, the core's own FQDN and a
+  identity: service name, service version, the machine hostname and a
   worker index. Error reports, for server-side faults only: the
   error code, the error class name, and a stack trace whose frames
   are rewritten repository-relative, with frames from outside the
   repository discarded. One operational counter, `telemetry.dropped`,
-  reports how many datapoints the emitter refused, by reason.
+  reports how many datapoints the emitter refused, by reason. From
+  open-pryv.io 2.0.0-rc.90 one more,
+  `audit.records.lost`, counts the audit records that could not be
+  written, labelled only with `audit.record.kind` (`valid`, `error`,
+  `event`) and `audit.loss.reason` (four fixed causes) `[ALRS1]` to
+  `[ALRS3]`.
 - **What cannot flow out, by construction**: request URLs, query
   and route parameters, request and response bodies, HTTP headers of
   any kind, usernames, stream/event/attachment identifiers, log
@@ -195,9 +207,9 @@ discloses them per Art.13(1)(f) where recipients exist.
 
 ### Upstream catalogue fetch (`service.eventTypes`)
 
-- **Config gate**: `service.eventTypes` URL (default points at
-  `https://raw.github.com/pryv/data-types/master/dist/event-
-  types.json`).
+- **Config gate**: `service.eventTypes` URL. There is no built-in
+  default: the key is required at boot, and the install wizard
+  proposes `https://pryv.github.io/event-types/flat.json`.
 - **What flows OUT**: nothing; this is a **read-only fetch of
   schemas INTO the core**. The catalogue payload is JSON Schema
   fragments, not personal data.
@@ -211,9 +223,9 @@ discloses them per Art.13(1)(f) where recipients exist.
   personal data crosses the boundary. Still worth disclosing in
   the operator's DPIA / Art.30 if upstream-pinning matters to
   the audit narrative.
-- **Code anchor**: `components/business/src/types.ts:143-186`
-  `TypeRepository.tryUpdate`; `default-config.yml` `service:`
-  block.
+- **Code anchor**: `components/business/src/types.ts`
+  `TypeRepository.tryUpdate`; the required `service` fields in
+  `config/plugins/config-validation.js`.
 
 ## Data-flow guarantees that limit subprocessor exposure
 
@@ -281,12 +293,14 @@ agent observes the process, credentials, request bodies, URLs,
 headers and SQL have no code path to the backend at all: they are
 absent from the schema rather than removed from a payload. What
 crosses to the observability backend is aggregated per-method
-metrics plus sanitized error stack traces.
+metrics, operational counters and sanitized error stack traces.
 
 ## How to assemble the subprocessor inventory for your DPA
 
-Today (pre-admin-panel): read `override-config.yml` + per-host
-overlays + identify which optional integrations are non-default:
+Identify which optional integrations are non-default, from
+`override-config.yml` + per-host overlays or, from open-pryv.io
+2.0.0-rc.90, from the effective-configuration document
+of each core (below):
 - `letsEncrypt.enabled: true` → LE (or whichever
   `letsEncrypt.directoryUrl` you pointed at).
 - `services.email.smtp.host: ...` → your SMTP relay.
@@ -298,11 +312,21 @@ overlays + identify which optional integrations are non-default:
 - `service.eventTypes: https://...` → upstream catalogue host (if
   not self-hosted).
 
-Once the planned `GET /system/admin/config/effective` admin
-endpoint ships (effective-config exposure), it surfaces all of
-this in one machine-readable JSON blob per core. The operator's
-DPIA / DPA register / Art.30 records-of-processing pipeline can
-consume it directly.
+From open-pryv.io 2.0.0-rc.90 (`21fd8085`)
+the admin route `GET /system/admin/config/effective` answers the
+configuration each core runs with as one machine-readable JSON
+document, each key with the layer that set it, secrets redacted,
+plus digests to compare cores and snapshots (developer site, system
+reference, "Get the effective configuration"). The operator's DPIA /
+DPA register / Art.30 records-of-processing pipeline can read it
+per core instead of the files. Two limits for this inventory: the
+subtrees that can carry credentials (SMS provider endpoints,
+telemetry headers, data-store settings, OAuth extension options) are
+shown only as set, with a keyed fingerprint, never their content, and
+some service URLs show their origin only, so the provider behind them
+is named from your own records; and the document covers Pryv's
+configuration, not the hosting, proxy or log routing listed below.
+The admin-panel view over the same data is a later item.
 
 ## Where Pryv-the-software is NOT the right Art.28 answer-source
 
@@ -315,7 +339,7 @@ consume it directly.
   agreement, even when the backups are encrypted with a key the
   provider never holds. Pryv ships the encryption
   (`backup-payload-encryption`); you name the destination in your
-  register.
+  register. See `context/encrypted-offhost-backups.md`.
 - **CDN / reverse-proxy** sitting in front of the core
   (nginx / HAProxy / Cloudflare). Pryv doesn't ship one; the
   operator's deployment topology choice (see the
@@ -332,7 +356,8 @@ consume it directly.
 - `gdpr.Art.28` detail extended with the zero-mandatory-
   subprocessor framing + per-integration enumeration + the
   LE-as-dev-facilitator distinction + the three data-flow
-  guarantees + the future inventory pipeline.
+  guarantees + the inventory pipeline (the effective-configuration
+  route, shipped in open-pryv.io 2.0.0-rc.90).
 - `gdpr.Art.30` row stays as-is, the existing register-field
   mapping table is already strong; the subprocessor question
   is sub-Art.30(1)(f) "categories of recipients" and the
@@ -340,12 +365,12 @@ consume it directly.
 - `pryv-primitives.md` `observability-provider` entry covers
   the PII filter detail; this note cross-references rather
   than duplicates.
-- No backlog filed (the future improvement, machine-readable
-  subprocessor inventory, is absorbed by the planned
-  bootstrap-admin-panel work).
-- No `planned:` chips, Q20's chips against
-  `CONFIG-EFFECTIVE-EXPOSURE` already capture the future
-  matrix updates.
+- No backlog filed (the machine-readable configuration inventory
+  was absorbed by the bootstrap-admin-panel work and shipped as the
+  effective-configuration route; the panel view is still later).
+- No `planned:` chips here; Q20's chips against
+  `CONFIG-EFFECTIVE-EXPOSURE` carried the matrix updates and were
+  discharged when the route shipped (2026-11-23 walk).
 
 ## See also
 
@@ -356,5 +381,5 @@ consume it directly.
   audit-by-construction (Q9 finding cross-referenced from
   layer 1 above).
 - `compliance-matrix/UPDATE-TRIGGERS.md`: `CONFIG-EFFECTIVE-
-  EXPOSURE` Section A entry (future subprocessor inventory
-  pipeline).
+  EXPOSURE` Section A entry (the shipped effective-configuration
+  route and the rows walked).

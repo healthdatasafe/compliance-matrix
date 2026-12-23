@@ -50,7 +50,7 @@ Processes ──direct access──► Personal Data
 Processes ─►Access Control ─►Personal Data
               │
               ▼
-   Audit / Logs per-Data-Subject (invariant, automatic)
+   Audit / Logs per-Data-Subject (automatic, on by default)
 ```
 
 - Access control is a **separate layer** that every process
@@ -153,11 +153,14 @@ at `components/business/src/accesses/AccessLogic.ts:280-292`
 (`canDeleteAccess`) + access creation pipeline. No "default
 read all" anti-pattern available.
 
-### 2. Audit-on by default (no opt-out)
+### 2. Audit-on by default
 
-The audit primitive is **invariant**, no config flag turns it
-off; every API call (`AUDITED_METHODS` set at
-`components/audit/src/ApiMethods.ts`) is captured at write-time.
+The audit is on with the default configuration, for every account
+and nothing to set up: API calls on an account (`WITH_USER_METHODS`
+at `components/audit/src/ApiMethods.ts`) are recorded in its trail.
+It is the operator's setting (`audit.active`), and it has bounds:
+calls without a user, high-frequency series and previews (see the
+`audit` entry of `docs/pryv-primitives.md`).
 Audit-by-construction (Q9) means the audit captures method +
 access ref + URL query + integrity hash; **never the request
 body**; `auth=` query params stripped. Both privacy-protective
@@ -210,9 +213,10 @@ content-confidentiality risk.
 ### 7. Schema validation at ingest (Q21)
 
 ajv-draft-04 via `components/utils/src/jsonValidator.ts`
-rejects out-of-shape payloads by default (HTTP 400). Operators
-can't accidentally store unstructured data that bypasses the
-catalogue's accuracy enforcement.
+rejects out-of-shape payloads of the types in the catalogue by
+default (HTTP 400). A type outside the catalogue is accepted with
+any content `[ETD1]`: storing only declared types is a check for
+the app, not a platform default.
 
 ### 8. Zero mandatory subprocessors (Q23)
 
@@ -291,13 +295,20 @@ narrative recipe:
 > reference + the open-source codebase audit-trail), data is
 > segregated by data-subject and by context (streams + events);
 > access control is independent of processes (separate enforcement
-> layer); audit logs are per-subject and invariant; the
+> layer); audit logs are per-subject and on by default; the
 > process registry is self-documented via `GET /accesses` +
 > audit log. The 12 platform defaults [list per the catalogue
 > above] satisfy Art.25(2) by-default settings; our deployment's
-> specific configuration [pointing at the planned effective-config
-> endpoint per Q20] proves which defaults are
+> specific configuration [a dated snapshot of each core's
+> effective-configuration document, per Q20] shows which defaults are
 > in force."*
+
+The snapshot is `GET /system/admin/config/effective` (admin key; the
+release open-pryv.io 2.0.0-rc.90): each key with the layer that
+set it, so a value no other layer overrides reads
+`source: default-file`, secrets redacted, stamped with `coreId`,
+`snapshotAt` and SHA-256 digests. It shows configured values, not that
+a default achieves its purpose.
 
 ## Matrix encoding
 

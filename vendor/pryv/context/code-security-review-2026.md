@@ -71,10 +71,13 @@ describe them:
 - **Authorisation and isolation**: delegated and shared tokens kept within
   their grant (rc.41, rc.43); webhook targets restricted to public addresses by
   default and a `webhooks` feature permission (rc.44, rc.45); internal plugin streams never
-  returned by `events.get` (rc.46); permission loading made atomic, excluded
+  returned by `events.get` (rc.46), and from rc.100 never named by a webhook
+  or socket.io notification scope, whose match told about them until then;
+  permission loading made atomic, excluded
   streams stay excluded when trashed (rc.47); deletion records only for an
-  access reading the whole store, the account root stream not grantable for
-  writing, notifications follow their access (rc.50).
+  access reading the whole store (in the listings; `events.getOne` answered a
+  deletion record to any token of the account until rc.100), the account root
+  stream not grantable for writing, notifications follow their access (rc.50).
 - **Input handling**: event ids anchored, attachment paths contained (rc.40);
   upload parameters accepted only on the REST routes (rc.46); query strings,
   urlencoded overrides and stream queries parsed strictly, built-in object
@@ -86,7 +89,12 @@ describe them:
   rejected value (rc.49), errors and debug output masked, log files created
   `0640` (rc.50); the admin key fingerprint in the boot log keyed (rc.50).
 - **Admin, cluster and platform**: rqlite HTTP bound to loopback, core URLs and
-  ids validated, mail templates validated, bootstrap bundles staged (rc.43);
+  ids validated, mail templates validated, bootstrap bundles staged (rc.43;
+  from rc.100, the check also covers
+  where a template places a one-time secret and which hosts its links and
+  images name, and the templates that carry one are owner-only: until then an
+  `operator` could place the password reset or verification secret in a link
+  to a host of its choice, and raw HTML escaped the tag rule);
   multi-core nodes without Raft TLS refuse to start (rc.45); embedded DNS
   request validation and bounded TCP (rc.46); `integrity.algorithm` limited to
   `sha256` / `sha512` (rc.50).
@@ -141,6 +149,77 @@ security-testing records, and your SOC 2 evaluation evidence.
   asks for an independent test (for example the DiGA penetration test, or an
   ISO 27001 independent review), commission it for your deployment; this
   review can narrow its scope, not replace it.
+
+## Residual risks narrowed since the review
+
+The report's residual-risk and planned-work sections are revised with each
+security release; the entries below record where later releases narrowed
+one. Check the current report revision before citing them: a residual is
+described there as closed only once the release that narrows it is
+deployed on the platforms Pryv operates.
+
+- **The access-request poll key is the only bearer of the delivered token**
+  (planned work in the report at revision 41, 2026-12-10: "a second
+  secret held by the requester"). **Narrowed, opt-in, in open-pryv.io 2.0.0-rc.106
+  (released 2026-12-11).** An app that sends `pollChallenge` with
+  `POST /reg/access` receives the token, the token-bearing `apiEndpoint` or
+  the hand-off key only on a poll that shows the matching verifier in the
+  `Pryv-Poll-Verifier` header; the key alone gets the outcome only, and the
+  deciding post and its replay no longer return the credential.
+  `access.requirePollChallenge` makes the challenge mandatory per core;
+  `features.accessRequestPollChallenge` advertises it. Still open: a token
+  the app chooses and an `externalId.blindedValue` stay readable with the
+  key in the pending request (the auth page needs them); a delivered
+  hand-off key is redeemed without the verifier (it is not bound to it);
+  requests created without a challenge are unchanged until the setting is
+  on. Rows: `iso-27001.A.8.5` (full statement), `A.5.17`,
+  `gdpr.Art.32`, `hipaa-security.164.312(e)(1)`, `164.312(d)`,
+  `soc2.CC6.1`.
+- **Deciding an access request with the key alone** (accepting it with a
+  token of the key holder's own account, signing the app into it, or
+  refusing it), the companion of the item above. **Narrowed, opt-in, in
+  the same release.** An auth page that sends `Pryv-Decide-Challenge` on
+  its first read claims the request; it is then decided, and a decision
+  replayed, only with the verifier in `Pryv-Decide-Verifier`.
+  `access.requireDecideProof` refuses decisions on unclaimed requests per
+  core; `features.accessRequestDecideProof` advertises it. The same release
+  compares the `apiEndpoint` posted with an accepted decision with the
+  platform's endpoint for the username (`access.checkApiEndpoint`, `log`
+  by default, `enforce`). Still open: a key holder who acts before the
+  user's auth page loads (a key read live from a proxy log, an intercepted
+  cross-device link) can claim and decide; a request can be refused, or
+  claimed and left, before the user's page claims it; a link scanner that
+  runs the page's script spends the link; auth pages that do not claim
+  (app-web-auth3, third-party pages) keep the former behaviour unless the
+  setting is on, and then cannot decide. Same rows.
+- **Delegation teardown across cores checked a delegate by its name only**
+  (the deletion of a delegate account ends its relationships since rc.47,
+  but that end was sent once, and a delegate on another core was checked
+  by name: a name registered again after the deletion passed; listed in the
+  report's planned work as "a peer check of the delegate's identity").
+  **Narrowed in open-pryv.io 2.0.0-rc.107
+  (released 2026-12-13).** A relationship is bound to the delegate account: the
+  controlled account's core asks the delegate's core, with the
+  relationship's own notify credential, whether that account still holds
+  it, at every token issue, after the holder lists its delegates and with
+  `bin/admin.js delegation audit-delegates`; a delegate found gone has its
+  token, control access and non-consent grants retired on the controlled
+  account; the end a deleted account sends to another core is retried for
+  30 hours from the core's deletion outbox. Still open: a delegate token a
+  client saved and keeps using stays valid until the next check (no check
+  at each use); an undecided answer (a core unreachable or not upgraded)
+  keeps the name check; consent grants given by a vanished delegate wait
+  for the holder's review at detach; the cancel of a pending invite sent by
+  a deleted controlled account is not retried; a core that refuses every
+  relationship credential (its token protection key lost, or restored from
+  an older backup) has the other cores retire the relationships whose
+  delegate lives there; a relationship made before rc.47 whose delegate
+  later renamed itself answers 503 to the delegate's token request until a
+  passing check records the delegate's account id. Operator step: once
+  every core is upgraded, run the tool's report on each core, then
+  `--apply`. Rows: `hipaa-security.164.312(a)(1)` (full statement),
+  `164.308(a)(3)(ii)(C)`, `gdpr.Art.17`, `gdpr.Art.32`, `soc2.CC6.2`,
+  `iso-27001.A.5.15`, `A.5.16`; see `context/delegation-model.md`.
 
 ## Matrix rows that cite this note
 

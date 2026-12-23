@@ -66,6 +66,12 @@ hds_posture:
       refs: ["PI1.5"]
 
 changelog:
+  - date: "2026-12-23"
+    change: >
+      PI1.5: audit-log hash chaining is described as shipped upstream
+      (open-pryv.io 2.0.0-rc.108, on by default in the release HDS runs) and
+      not yet in HDS's documented evidence, instead of "queued upstream"; the
+      row's coverage is unchanged.
   - date: "2026-12-22"
     change: >
       Swiss hosting region now evidenced by third-party attestations (CC6.5,
@@ -2320,13 +2326,16 @@ requirements:
       Stored data is protected against silent loss by versioning and by the
       audit trail of every mutation, and against destruction by the backup
       path HDS operates. Tamper-evidence on the audit log itself (hash
-      chaining) is a future platform primitive. The per-region production
+      chaining) has shipped in the platform and is on by default in the
+      release HDS runs, but is not yet part of HDS's documented evidence, so
+      it is not claimed here. The per-region production
       restore drill has not been run, so the recoverable-copy half is
       provisioned rather than proven. HDS documents the integrity posture; the
       implementer owns the surrounding storage-control procedure.
     technical: |
       Event version history; per-user audit log; per-user backup/restore. Audit
-      tamper-evidence (chaining) and verified backups are not yet shipped.
+      tamper-evidence (chaining, shipped upstream in open-pryv.io 2.0.0-rc.108)
+      and verified backups are not yet claimed by HDS.
     regions: [us, ch]
     evidence:
       internal_docs:
@@ -2335,9 +2344,10 @@ requirements:
     planned:
       - kind: platform
         summary: >-
-          A hash-chained (tamper-evident) audit log is queued upstream; the
-          tamper-evidence half of this row becomes claimable after it ships
-          and HDS deploys it.
+          A hash-chained (tamper-evident) audit log shipped upstream in
+          open-pryv.io 2.0.0-rc.108 and is on by default in the release HDS
+          runs; the tamper-evidence half of this row becomes claimable once
+          HDS documents and verifies it.
         impact: medium
         upstream_proposal: vendor/pryv/proposals/audit-log-chaining.md
   implementer:

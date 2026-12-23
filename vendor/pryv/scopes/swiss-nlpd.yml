@@ -12,6 +12,27 @@ curated: false
 changelog:
   - date: "2026-05-19"
     change: initial draft, article-level mapping. Many articles parallel GDPR; derives_from gdpr.Art.X used where the Swiss provision tracks the EU regime, with overrides where Swiss specifics diverge (Art. 24 breach timeline, Art. 5 broader sensitive-data definition, Art. 22 DPIA numbering).
+  - date: "2026-12-23"
+    change: >-
+      Article numbering checked row by row against the official text of SR 235.1,
+      status 2023-09-01; the consolidation in force (status 2025-07-07) differs,
+      for the cited articles, only by Art. 24 para. 5bis (in force 2025-04-01),
+      now in the Art.24 text. Several rows carried numbers of the former FADP or of
+      GDPR. Renumbered: disclosure abroad Art.34 to Art.16 (merged with the former
+      Art.16 cross-link row), its exceptions Art.35 to Art.17, the exceptions to
+      the duty to inform Art.17 to Art.20, international treaties Art.33 to Art.67.
+      Merged: the former Art.18 row (extra information when collecting) into Art.19
+      paragraphs 3-5, the former Art.23 row (privacy by default) into Art.7
+      paragraph 3, the former Art.15 row (processor informs the controller of a
+      breach) into Art.24 paragraph 3, the former Art.30 row (justification) into
+      Art.31. Reworked to the article's actual subject: Art.15 (duties of the
+      representative), Art.23 (consultation of the FDPIC), Art.29 (restrictions on
+      the right to data portability), Art.30 (breaches of personality rights),
+      Art.31 (all grounds for justification, not only sensitive data), Art.32
+      (legal rights). Titles aligned with the official English titles; texts of
+      Art.2, Art.4, Art.8, Art.9 and Art.14 corrected. Former refs Art.18, Art.33,
+      Art.34 and Art.35 no longer carry a row (Art.18, Art.33, Art.34 and Art.35
+      of the Act deal with publication in electronic form and with federal bodies).
 
 requirements:
 
@@ -46,12 +67,14 @@ requirements:
       Pryv carries the classification but doesn't assign it.
 
   - ref: Art.6
-    title: Principles of processing
+    title: Principles
     text: |
       Processing must be lawful, in good faith and proportionate.
       Personal data may only be collected for a specific purpose
       recognisable to the data subject; data accuracy must be ensured;
-      data destroyed or anonymized when no longer needed.
+      data destroyed or anonymised when no longer needed. Where consent
+      is required it must be voluntary and informed, and explicit for
+      sensitive personal data and high-risk profiling.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -69,18 +92,22 @@ requirements:
       `access.clientData.purpose` should be the same purpose presented
       to the subject.
     detail: |
-      Storage limitation: see Art.17-equivalent (GDPR Art.17 erasure;
-      revFADP Art. 32 §2 lit c on data destruction when no longer
-      needed). The configurable erasure mechanics from
-      `gdpr.Art.17` apply equivalently.
+      Storage limitation: revFADP Art. 6 para. 4 requires data to be
+      destroyed or anonymised as soon as they are no longer needed for
+      the purpose (the GDPR Art. 5(1)(e) equivalent). The configurable
+      erasure mechanics from `gdpr.Art.17` apply equivalently; the
+      subject's own deletion claim is under Art. 32 para. 2 lit. c.
 
   - ref: Art.7
-    title: Data protection by design and by default
+    title: Data protection by design and data protection by default
     text: |
-      Controller must, from planning through implementation, ensure
-      processing operations comply with the Act through suitable
-      technical and organisational measures; default settings must be
-      privacy-protective.
+      Controller must arrange the processing, technically and
+      organisationally, so that the data protection rules (in particular
+      the Art. 6 principles) are respected, from the planning stage;
+      measures must be appropriate to the state of the art, the nature
+      and extent of the processing and the risk. Para. 3: suitable
+      default settings must limit processing to the minimum required for
+      the purpose, unless the data subject specifies otherwise.
     coverage: facilitated
     pryv_effort_saved: high
     facilitation_mode: infrastructure
@@ -101,13 +128,21 @@ requirements:
       architectural commitments and the catalogue of Pryv defaults are
       in `context/privacy-by-design-and-default.md`.
 
+      **By default (para. 3).** Pryv defaults lean privacy-protective
+      by construction: smallest-permission default is "none"; system
+      streams isolate privileged data; per-user storage isolates
+      subjects. The operator's deployment-time choices (token-scope
+      defaults, retention policy, MFA-on) determine whether the
+      by-default posture is fully exercised.
+
   - ref: Art.8
     title: Data security
     text: |
-      Controller and processor must ensure data security through
-      appropriate technical and organisational measures. Federal Council
-      may issue minimum requirements (Ordinance on Data Protection /
-      OPDP).
+      Controller and processor must guarantee a level of data security
+      appropriate to the risk through suitable technical and
+      organisational measures, so that breaches of data security can be
+      avoided. The Federal Council issues the minimum requirements (Data
+      Protection Ordinance, DPO, SR 235.11).
     coverage: facilitated
     pryv_effort_saved: high
     facilitation_mode: infrastructure
@@ -120,16 +155,21 @@ requirements:
       in transit (letsEncrypt-integration); operator-side at-rest
       encryption; AES-256-GCM for at-rest operator secrets; stream-
       scoped permissions; MFA; multi-core HA via rqlite;
-      `bin/backup.js` restoration. The OPDP minimum-requirements
+      `bin/backup.js` restoration. The DPO minimum-requirements
       detailing remains the operator's compliance verification work.
 
   - ref: Art.19
-    title: Information duty when collecting personal data
+    title: Duty to provide information when collecting personal data
     text: |
-      Controller must inform the data subject of any acquisition of
-      personal data (whether from the subject or from a third party);
-      information must include controller identity, processing purpose,
-      recipients, transfer abroad.
+      Controller must inform the data subject appropriately of any
+      collection of personal data (whether from the subject or from a
+      third party); the information must include at least the
+      controller's identity and contact details, the processing purpose
+      and the recipients. Para. 3: when the data is not collected from
+      the subject, also the categories of data processed. Para. 4: when
+      data is disclosed abroad, the State or international body and the
+      Art. 16 para. 2 guarantees or the Art. 17 exception relied on.
+      Para. 5: for indirect collection, within one month at the latest.
     coverage: facilitated
     pryv_effort_saved: medium
     facilitation_mode: storage
@@ -153,13 +193,21 @@ requirements:
       provenance metadata on event.clientData when data didn't come
       from the subject directly.
 
+      The additional disclosures (paras. 3-5) are stored alongside the
+      baseline notice in `access.clientData.privacy_notice` (or as
+      additional `consent/notice` events for clarity). The
+      disclosure-abroad element ties to Art. 16 / Art. 17; the duty to
+      inform of an automated individual decision is Art. 21.
+
   - ref: Art.21
-    title: Automated individual decisions
+    title: Duty to provide information in the case of an automated individual decision
     text: |
       Controller must inform the data subject of any decision based
-      exclusively on automated processing that has legal effect or
-      significantly affects the subject; subject has the right to
-      express their view.
+      exclusively on automated processing that has a legal consequence
+      for or a considerable adverse effect on the subject; on request the
+      subject may express their point of view and ask for a review by a
+      natural person. Exceptions: decision directly connected with a
+      contract and the request granted, or explicit consent.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: evidence
@@ -197,26 +245,31 @@ requirements:
       writing of the assessment remain yours.
 
   - ref: Art.24
-    title: Notification of data security breaches
+    title: Notifications of data security breaches
     text: |
       Controller must notify the Federal Data Protection and Information
       Commissioner (FDPIC) of a data security breach that is likely to
       result in a high risk to the personality or fundamental rights of
-      the data subject as soon as possible. Notification to the affected
-      subject only when necessary for their protection or upon FDPIC
-      request.
+      the data subject as quickly as possible. Para. 3: the processor
+      must notify the controller of any breach of data security as
+      quickly as possible. Para. 4: notification to the affected subject
+      only when necessary for their protection or upon FDPIC request;
+      para. 5 allows it to be limited, delayed or dispensed with in
+      defined cases. Para. 5bis (in force since 2025-04-01): with the
+      controller's consent, the FDPIC may forward the notification to the
+      Federal Office for Cybersecurity for analysis of the incident.
     coverage: facilitated
     pryv_effort_saved: high
     facilitation_mode: evidence
     draft: true
-    pryv_primitives: [audit, encryption-at-rest-secrets, access]
-    derives_from: [gdpr.Art.33]
+    pryv_primitives: [audit, encryption-at-rest-secrets, access, CMC, observability-provider]
+    derives_from: [gdpr.Art.33, gdpr.Art.28]
     overview: |
       Same Pryv contribution as
       GDPR Art. 33: the shipped `bin/breach-scope.js` toolchain +
       audit data + access-version chain let you scope the breach
       (which subject, which streams in scope, by which access).
-      The Swiss-specific point: revFADP Art. 24 says "as soon as
+      The Swiss-specific point: revFADP Art. 24 says "as quickly as
       possible" rather than GDPR's 72-hour hard cap, but the FDPIC
       2025-02-06 guideline still expects "immediately" for high-risk
       breaches. Plan your incident-response cadence to match either
@@ -230,14 +283,26 @@ requirements:
       assessment (audit scope of access) and the safe-harbor
       determination (was the leaked artefact encrypted at rest?).
 
+      **Processor to controller (para. 3).** When the Pryv operator
+      acts as processor, the breach-notification channel to the
+      controller is the operator's contractual commitment. Pryv's
+      audit + observability + access primitives give the operator the
+      scoping data needed for the notification; CMC's cross-platform
+      messaging is a structured channel when both sides run Pryv.
+
   - ref: Art.25
-    title: Right to information (data subject access)
+    title: Right to information
     text: |
       Any person may request information from the controller as to
       whether personal data concerning them are being processed.
       Controller must provide the information necessary to enable the
-      subject to assert their rights, including processing purpose,
-      categories, recipients, retention, source, automated decisions.
+      subject to assert their rights, in every case: the controller's
+      identity and contact details, the personal data processed as such,
+      the purpose, the retention period (or its criteria), the available
+      information on the source, any automated individual decision and
+      its logic, and the recipients with the disclosure-abroad
+      information of Art. 19 para. 4. Free of charge as a rule, in
+      general within 30 days.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -249,20 +314,23 @@ requirements:
       Same implementation as GDPR Art. 15: subject holding a personal
       token reads everything via the standard Pryv API (events, streams,
       accesses with history, audit, attachments) in the canonical
-      data-types JSON shape. revFADP Art. 25 §2 lists an extended
-      minimum-information set (purpose, categories, recipients,
-      retention, source, automated decisions), same artefacts as
-      GDPR + a Swiss-specific "source" duty that maps to
-      `event.clientData.source` when data wasn't from the subject
-      directly.
+      data-types JSON shape. revFADP Art. 25 para. 2 lists the minimum
+      information (controller identity, the data as such, purpose,
+      retention, source, automated decisions, recipients and
+      disclosure abroad), the same artefacts as GDPR Art. 15: the
+      "source" item maps to `event.clientData.source` when data wasn't
+      from the subject directly, the disclosure-abroad item to the
+      basis recorded under `Art.16` / `Art.17`.
 
   - ref: Art.28
     title: Right to data portability
     text: |
       Data subject has the right to receive personal data concerning
-      them, which the subject has communicated to the controller, in a
-      commonly used electronic format. Right to transmit to another
-      controller where feasible.
+      them, which the subject has disclosed to the controller, in a
+      conventional electronic format, where the controller processes the
+      data automatically and the processing rests on consent or a
+      contract. Right to have it transferred to another controller where
+      no disproportionate effort is required; free of charge.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -273,38 +341,56 @@ requirements:
     overview: |
       Same implementation as GDPR Art. 20: `events.get` + `streams.get`
       return canonical JSON validated against `data-types` schemas.
-      For controller-to-controller transmission (§2), the CMC capability-
+      For controller-to-controller transmission (para. 2), the CMC capability-
       access flow mints a URL the receiving controller can read; no
       operational lift on the subject's side.
 
   - ref: Art.31
-    title: Justification for processing sensitive personal data
+    title: Grounds for justification
     text: |
-      Processing of sensitive personal data without consent requires an
-      overriding private or public interest. Specific grounds are
-      enumerated (medical care, social-assistance, statistics under
-      conditions, etc.).
+      A breach of personality rights (Art. 30) is unlawful unless
+      justified by the consent of the data subject, by an overriding
+      private or public interest, or by law. Para. 2 lists cases where
+      the controller may have an overriding interest: processing in
+      direct connection with a contract with the subject, commercial
+      competition (no disclosure to third parties), creditworthiness
+      checks under conditions, editorial media use, processing not
+      related to specific persons (research, planning, statistics) under
+      anonymisation conditions, and data on a public figure's public
+      activities.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: storage
     draft: true
     pryv_primitives: [access, clientData, audit]
-    derives_from: [gdpr.Art.9]
+    derives_from: [gdpr.Art.6, gdpr.Art.9]
     overview: |
-      Same approach as GDPR Art. 9:
+      Same approach as GDPR Art. 6 / Art. 9:
       legal-ground determination is your programmatic decision; Pryv
       preserves the cited ground per access in
       `access.clientData.legal_ground` so the justification travels
       with the technical authorization and lives in the audit trail.
-      The Swiss-specific enumeration (Art. 31 §2 list) drives the
-      vocabulary your implementer uses for the `legal_ground` values.
+      The Swiss-specific grounds (consent, law, overriding interest and
+      the Art. 31 para. 2 list) drive the vocabulary your implementer
+      uses for the `legal_ground` values.
+    detail: |
+      For sensitive personal data, consent must be explicit
+      (Art. 6 para. 7), and disclosing sensitive data to third parties
+      is in itself a breach of personality rights (Art. 30 para. 2
+      lit. c) that needs one of these grounds. Determination of which
+      ground applies is your editorial / legal judgement.
 
   - ref: Art.32
-    title: Communicating personal data, general rules
+    title: Legal rights
     text: |
-      Controller must take appropriate measures to ensure personal data
-      remain accurate; subject may request rectification, erasure, or
-      destruction of inaccurate personal data.
+      The data subject may request the correction of incorrect personal
+      data (unless a statutory provision prohibits it or the data is
+      archived in the public interest). Under the Civil Code actions to
+      protect the personality, the applicant may in particular ask that a
+      processing or a disclosure to third parties be prohibited, or that
+      the data be deleted or destroyed; data whose accuracy cannot be
+      established may be marked as disputed; the correction, deletion or
+      judgment may be communicated to third parties or published.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -327,34 +413,55 @@ requirements:
       with reminder mails before it (`[ACRM1]`); the erasure is the
       same as `system.users.delete`, guards included (`[ADSW8]`).
 
-  - ref: Art.34
-    title: Disclosure of personal data abroad
+  - ref: Art.16
+    title: Principles (cross-border disclosure of personal data)
     text: |
-      Personal data may be disclosed abroad only if the receiving
-      country guarantees adequate data protection or, in defined cases,
-      with appropriate safeguards (BCRs, standard contractual clauses,
-      Federal Council approval).
+      Personal data may be disclosed abroad if the Federal Council has
+      decided that the receiving State or international body guarantees
+      an adequate level of protection. Failing such a decision, only if
+      adequate protection is guaranteed by a treaty, data protection
+      clauses notified to the FDPIC, specific guarantees of a federal
+      body, standard data protection clauses approved, issued or
+      recognised by the FDPIC, or binding corporate rules approved by
+      the FDPIC or an authority of an adequate State.
     coverage: configurable
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [data-residency, CMC]
     derives_from: [gdpr.Art.44, gdpr.Art.46]
     config_keys: [auth.hostings]
-    tests: [BUNDLEENC, ACMEINT]
+    tests: [BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F, DLRF1]
     overview: |
       The `data-residency` primitive is the technical control here:
       bind each subject's data to a hosting whose jurisdiction matches
       your transfer regime. For CH data, route subjects to a CH
-      hosting and Art. 34 is moot (no disclosure abroad). For
-      legitimate transfers (e.g., CH → EU with adequacy + appropriate
-      safeguards), the per-user `hosting` field exposes which
+      hosting and Art. 16 is moot (no disclosure abroad). For
+      legitimate transfers (e.g., CH → EU under the Federal Council's
+      adequacy decision, or elsewhere with Art. 16 para. 2 guarantees),
+      the per-user `hosting` field exposes which
       jurisdiction the data sits in, recoverable for audit.
     detail: |
       Cross-account / CMC disclosures across hostings inherit the
       same control: the counterparty access's `apiEndpoint` reveals
       which hosting (= jurisdiction) the receiving deployment lives
       in; document the legal basis (adequacy decision, BCRs, etc.) on
-      the originating access's `clientData.cross_border_basis`.
+      the originating access's `clientData.cross_border_basis`. The
+      parallel EU regime is GDPR Chapter V (Art. 44-50).
+
+      **Registration placement (open-pryv.io 2.0.0-rc.90).** A registration naming a CH `hosting` is created on
+      an available core of that hosting or refused (`400
+      invalid-parameters-format`, `data.reason` `hosting-unknown` or
+      `hosting-unavailable`), never created on a core of another hosting
+      `[MCHR1]`, `[MC05E]`; earlier releases created it on the core that
+      received the request. A registration without a hosting goes to any
+      available core `[MC05F]`: send the hosting whenever the subject's
+      data must stay in Switzerland. From open-pryv.io 2.0.0-rc.108,
+      on a platform without `dns.domain`, a
+      registration for the hosting of a core that joined moments ago,
+      whose address the receiving core does not know yet, answers `503
+      cross-core-registration-failed` and is retried by the client;
+      before, for up to 30 s after the join, it could be created on the
+      receiving core, under its hosting `[DLRF1]` (see `gdpr.Art.3`).
 
       **Residency guarantee level**: core-level, enforced by
       architecture (see `context/core-affinity-architecture.md`).
@@ -365,14 +472,19 @@ requirements:
       pattern is the one runtime case where a cross-jurisdiction
       read can happen (a foreign counterparty's client connects to
       the CH `apiEndpoint`), and that's the moment the implementer
-      records the Art.34 legal basis on the access.
+      records the Art.16 legal basis on the access.
 
-  - ref: Art.35
-    title: Disclosure of personal data abroad, particular cases
+  - ref: Art.17
+    title: Exceptions (cross-border disclosure of personal data)
     text: |
-      Disclosure abroad without adequate protection requires one of
-      defined exceptions (subject consent, contract performance,
-      overriding interests, etc.).
+      In derogation from Art. 16, disclosure abroad is allowed in
+      defined cases: explicit consent of the subject, direct connection
+      with the conclusion or performance of a contract, an overriding
+      public interest or legal claims before a court or competent
+      foreign authority, protection of life or physical integrity,
+      data made generally accessible by the subject, or data from a
+      public statutory register. The FDPIC must be informed on request
+      of some of these disclosures.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: storage
@@ -383,18 +495,22 @@ requirements:
       Exception-based transfers
       require recording the legal basis. Pryv pattern: the access
       authorising the disclosure carries the exception type in
-      `clientData.transfer_exception` (e.g., `"art_35_consent"`,
-      `"art_35_contract"`); the audit row at disclosure time anchors
+      `clientData.transfer_exception` (e.g., `"art_17_consent"`,
+      `"art_17_contract"`); the audit row at disclosure time anchors
       the exception to the specific event(s) transferred.
 
   - ref: Art.2
-    title: Material scope
+    title: Personal and material scope of application
     text: |
-      revFADP applies to the processing of personal data concerning
-      natural persons by private persons and federal bodies. Does not
-      apply to natural persons processing personal data for purely
-      personal use, parliamentary proceedings, pending judicial /
-      administrative procedures.
+      revFADP applies to the processing of personal data of natural
+      persons by private persons and federal bodies. It does not apply
+      to processing by a natural person exclusively for personal use, by
+      the Federal Assembly and parliamentary committees in their
+      deliberations, or by institutional beneficiaries enjoying immunity
+      under the Host State Act. Court proceedings are governed by the
+      applicable procedural law (the Act does apply to first-instance
+      administrative proceedings); public registers for private legal
+      transactions follow their own federal law.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: awareness
@@ -404,12 +520,12 @@ requirements:
     overview: |
       Your Pryv deployment is
       fully in scope as automated processing of personal data. The
-      "purely personal use" exception (§2 §1 lit a) doesn't reach a
-      hosted Pryv deployment where you act as operator / controller
-      for others.
+      "exclusively for personal use" exception (Art. 2 para. 2 lit. a)
+      doesn't reach a hosted Pryv deployment where you act as operator
+      / controller for others.
 
   - ref: Art.3
-    title: Territorial scope
+    title: Territorial scope of application
     text: |
       revFADP applies to facts that have an effect in Switzerland,
       even if initiated abroad.
@@ -424,52 +540,44 @@ requirements:
       depends on whether processing affects CH data subjects, not on
       where infrastructure lives. Pryv's data-residency primitive lets
       you bind subjects to CH hostings explicitly when CH jurisdiction
-      is the chosen regime, see Art. 34 for the cross-border transfer
+      is the chosen regime, see Art. 16 for the cross-border transfer
       side.
 
-  - ref: Art.16
-    title: Disclosure of personal data abroad, principles (cross-link)
-    text: |
-      Personal data may be disclosed abroad only where the Federal
-      Council has determined adequate protection or appropriate
-      safeguards are in place; see Art. 34 for the operative framework.
-    coverage: facilitated
-    pryv_effort_saved: low
-    facilitation_mode: awareness
-    draft: true
-    pryv_primitives: [data-residency]
-    derives_from: [swiss-nlpd.Art.34, gdpr.Art.44]
-    overview: |
-      Framing row pointing at
-      Art. 34 for the operative Pryv mapping and at GDPR Chapter V
-      (Art. 44-50) for the parallel EU regime.
-
   - ref: Art.30
-    title: Justification of breaches of privacy
+    title: Breaches of personality rights
     text: |
-      Personal-data processing that breaches privacy is unlawful unless
-      justified by consent, overriding private or public interest, or
-      law.
+      Anyone processing personal data must not unlawfully breach the
+      data subjects' personality rights. A breach arises in particular
+      when data is processed contrary to the principles of Art. 6 and
+      Art. 8, contrary to the subject's express wishes, or when sensitive
+      personal data is disclosed to third parties. In general no breach
+      arises when the subject made the data generally accessible without
+      prohibiting processing.
     coverage: facilitated
     pryv_effort_saved: low
-    facilitation_mode: storage
+    facilitation_mode: primitive
     draft: true
-    pryv_primitives: [access, clientData]
-    derives_from: [gdpr.Art.6]
+    pryv_primitives: [access, permissions, stream, clientData]
+    derives_from: [swiss-nlpd.Art.6, swiss-nlpd.Art.8]
     overview: |
-      Same pattern as GDPR Art. 6,
-      justification basis is recorded on the access's
-      `clientData.legal_basis` (Swiss-specific vocabulary drawn from
-      Art. 30 §2 list). Determination of which basis applies is your
-      editorial / legal judgement.
+      This is the private-law core of the Swiss regime: a breach is
+      unlawful unless justified under Art. 31. Pryv helps you keep
+      out of the listed breach cases: stream-scoped `permissions`
+      decide which third party can read which data (so sensitive
+      streams are disclosed only through an access you minted), and
+      revoking or narrowing an access is how you honour a subject's
+      express wish to stop a disclosure. Whether a given processing
+      breaches personality rights is your legal judgement.
 
   - ref: Art.4
-    title: Federal Data Protection and Information Commissioner (FDPIC)
+    title: Federal Data Protection and Information Commissioner
     text: |
-      The FDPIC supervises the application of data-protection
-      legislation by federal bodies and private persons; advises
-      authorities and private persons; investigates breaches +
-      makes recommendations + orders.
+      The Federal Data Protection and Information Commissioner (FDPIC)
+      supervises the application of the federal data protection
+      regulations; the Federal Assembly, the Federal Council, the
+      federal courts and some criminal-justice activities are exempt.
+      Its investigation powers and binding administrative measures are
+      set out in Art. 49-51.
     coverage: out-of-scope
     draft: true
     overview: |
@@ -480,32 +588,33 @@ requirements:
       legal / regulatory process.
 
   - ref: Art.23
-    title: Privacy by default
+    title: Consultation of the FDPIC
     text: |
-      Controller shall, by default, ensure that personal-data processing
-      is limited to the minimum required to fulfil the purpose, in
-      particular through appropriate technical settings.
-    coverage: facilitated
-    pryv_effort_saved: medium
-    facilitation_mode: primitive
+      If the data protection impact assessment shows that the planned
+      processing would still pose a high risk despite the planned
+      measures, the controller must seek the FDPIC's opinion beforehand.
+      The FDPIC states any objection within two months (extendable by
+      one) and proposes suitable measures. A private controller may
+      dispense with the consultation if it consulted its data protection
+      officer (Art. 10, under the conditions of its para. 3).
+    coverage: out-of-scope
     draft: true
-    pryv_primitives: [access, permissions, stream, system-streams]
-    derives_from: [gdpr.Art.25, swiss-nlpd.Art.7]
+    derives_from: [swiss-nlpd.Art.22, gdpr.Art.36]
     overview: |
-      Pryv defaults lean privacy-
-      protective by construction: smallest-permission default is
-      "none"; system streams isolate privileged data; per-user storage
-      isolates subjects. The operator's deployment-time choices
-      (token-scope defaults, retention policy, MFA-on) determine
-      whether the by-default posture is fully exercised.
+      The consultation is your procedural step as controller, taken on
+      the back of your Art. 22 assessment; no software role. The
+      technical evidence the FDPIC or your data protection officer
+      will ask for is what `Art.22` already describes (as for GDPR
+      Art. 36).
 
   - ref: Art.26
-    title: Restriction of the right to information
+    title: Limitations on the right to information
     text: |
       Right to information under Art. 25 may be restricted, refused or
-      deferred where a law so provides, where overriding interests of
-      a third party require it, or where the request is manifestly
-      unfounded.
+      deferred where a formal law so provides, where overriding interests
+      of a third party require it, or where the request is obviously
+      unjustified; also for the controller's own overriding interests
+      under conditions. The controller must state why.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: storage
@@ -516,16 +625,18 @@ requirements:
       When a controller invokes
       Art. 26 to restrict / refuse / defer a DSAR, the rationale is
       recorded as a `dsar/restricted` event on a designated stream
-      with `clientData.art26_basis` capturing the §1 letter (a / b /
-      c). Audit log anchors the decision in time. Whether a given
+      with `clientData.art26_basis` capturing the paragraph and letter
+      relied on (para. 1 lit. a-c, or para. 2 lit. a). Audit log anchors
+      the decision in time. Whether a given
       restriction is justified is the controller's legal judgement.
 
-  - ref: Art.33
-    title: Cross-border international cooperation
+  - ref: Art.67
+    title: Conclusion of international treaties
     text: |
-      Federal Council may conclude international treaties on the
-      cross-border exchange of personal data, including treaties on
-      mutual data-protection cooperation.
+      The Federal Council may conclude international treaties on
+      international cooperation between data protection authorities and
+      on the mutual acknowledgement of an adequate level of protection
+      for the disclosure of personal data abroad.
     coverage: out-of-scope
     draft: true
     overview: |
@@ -533,12 +644,16 @@ requirements:
       obligation arises from this Article alone.
 
   - ref: Art.9
-    title: Processing by a processor
+    title: Processing by processors
     text: |
-      Controller may entrust processing to a processor only if the
-      processor undertakes to process personal data only as instructed,
-      ensures equivalent data security, and obtains controller approval
-      for any sub-processor engagement.
+      Processing may be assigned to a processor by contract or by law
+      only if the processor processes the data only as the controller
+      itself would be permitted to, and no statutory or contractual
+      confidentiality duty prohibits the assignment. The controller must
+      satisfy itself that the processor can guarantee data security; the
+      processor may assign processing to a third party only with the
+      controller's prior approval, and may claim the same grounds for
+      justification as the controller.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: storage
@@ -548,18 +663,19 @@ requirements:
     overview: |
       Same pattern as GDPR Art. 28:
       when the Pryv operator is a processor distinct from the
-      controller, the DPA + sub-processor list are the operator's
-      contractual artefacts. Pryv's audit log enforces "only as
-      instructed" demonstrability; the observability-provider
+      controller, the processing agreement + sub-processor list are the
+      operator's contractual artefacts. Pryv's audit log supports
+      demonstrating that processing stays within what the controller
+      may do; the observability-provider
       primitive is the sole built-in subprocessor candidate (default
       disabled).
 
   - ref: Art.12
-    title: Register of processing activities
+    title: Record of processing activities
     text: |
-      Each controller + processor shall maintain a register of
+      Each controller + processor shall maintain a record of
       processing activities (exceptions for SMEs whose processing
-      poses low risk). Register content parallels GDPR Art. 30.
+      poses a negligible risk). Register content parallels GDPR Art. 30.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -570,54 +686,43 @@ requirements:
     overview: |
       Same primitive-set mapping as GDPR Art. 30: access + clientData
       + audit + CMC + data-residency form the technical register
-      substrate. Swiss-specific note: the SME exception (Ordinance on
-      Data Protection) drops register obligation for companies < 250
-      personnel processing low-risk data. The register substrate is
-      available regardless; whether it's required is operator-side
-      legal judgement.
+      substrate. Swiss-specific note: under Art. 24 of the Data
+      Protection Ordinance (DPO, SR 235.11), undertakings and other
+      private organisations with fewer than 250 employees on 1 January,
+      and natural persons, are exempt from the record unless they
+      process sensitive personal data on a large scale or carry out
+      high-risk profiling. A deployment processing health data at scale
+      therefore stays under the record duty whatever its headcount. The
+      register substrate is available regardless; whether it's required
+      is operator-side legal judgement.
 
-  - ref: Art.17
-    title: Exceptions to the duty to inform
+  - ref: Art.20
+    title: Exceptions from the duty to provide information and restrictions
     text: |
-      Information duty under Art. 19 may be waived where the data
-      subject already has the information, the processing is
-      provided for by law, the controller is bound by professional
-      secrecy, or providing information would be disproportionate.
+      The information duty under Art. 19 ceases where the data subject
+      already has the information, the processing is required by law,
+      the controller is a private person bound by a statutory duty of
+      confidentiality, or the media exception of Art. 27 applies; for
+      indirect collection also where informing is impossible or
+      disproportionate. The controller may restrict, delay or dispense
+      with the information for overriding third-party interests, when it
+      would defeat the purpose, or for its own overriding interests
+      under conditions.
     coverage: out-of-scope
     draft: true
     derives_from: [swiss-nlpd.Art.19]
     overview: |
       Exception-applicability is the controller's legal judgement; no
       software role. Where the exception applies, the controller's
-      reasoning is documentable in `account.clientData.art17_basis`
+      reasoning is documentable in `account.clientData.art20_basis`
       for auditor questions.
 
-  - ref: Art.18
-    title: Information when collecting personal data, specific cases
-    text: |
-      In addition to Art. 19 baseline, controller shall provide
-      additional information when transferring abroad, when processing
-      involves automated decision-making, and in cases involving
-      sensitive personal data.
-    coverage: facilitated
-    pryv_effort_saved: low
-    facilitation_mode: storage
-    draft: true
-    pryv_primitives: [access, clientData]
-    derives_from: [swiss-nlpd.Art.19, swiss-nlpd.Art.21, swiss-nlpd.Art.34]
-    overview: |
-      Additional disclosures are
-      stored alongside the baseline notice in
-      `access.clientData.privacy_notice` (or as additional
-      `consent/notice` events for clarity). The cross-border transfer
-      element ties to Art. 34; automated-decision element ties to
-      Art. 21.
-
   - ref: Art.11
-    title: Codes of conduct
+    title: Code of conduct
     text: |
-      Professional, sector or trade associations may submit codes of
-      conduct to the FDPIC; the FDPIC takes a position on the code.
+      Professional, industry and trade associations, and federal bodies,
+      may submit codes of conduct to the FDPIC; the FDPIC states and
+      publishes its opinion on the code.
     coverage: out-of-scope
     draft: true
     derives_from: [gdpr.Art.40]
@@ -627,11 +732,15 @@ requirements:
       measures" indicators on the deployment.
 
   - ref: Art.14
-    title: Representative in Switzerland
+    title: Representative
     text: |
-      A controller established abroad whose processing concerns
-      persons in Switzerland on a large scale + regularly + with high
-      risk shall designate a representative in Switzerland.
+      A private controller with registered office or domicile abroad
+      that processes personal data of persons in Switzerland shall
+      appoint a representative in Switzerland when the processing is
+      connected with offering goods or services to, or monitoring the
+      behaviour of, persons in Switzerland, and is large-scale, regular
+      and high-risk. The representative is the contact point for data
+      subjects and the FDPIC; its name and address are published.
     coverage: out-of-scope
     draft: true
     overview: |
@@ -639,31 +748,42 @@ requirements:
       registration step for non-Swiss controllers; no software role.
 
   - ref: Art.15
-    title: Duty of the processor to inform the controller
+    title: Duties of the representative
     text: |
-      Processor shall inform the controller of all data security
-      breaches without delay; cooperate with the controller in
-      fulfilling obligations toward data subjects.
+      The representative keeps a record of the controller's processing
+      activities with the content of Art. 12 para. 2, provides it to the
+      FDPIC on request, and informs data subjects on request how to
+      exercise their rights.
     coverage: facilitated
     pryv_effort_saved: low
     facilitation_mode: evidence
     draft: true
-    pryv_primitives: [audit, CMC, observability-provider]
-    derives_from: [gdpr.Art.28, gdpr.Art.33]
+    pryv_primitives: [access, clientData, audit, data-residency]
+    derives_from: [swiss-nlpd.Art.12]
     overview: |
-      When Pryv operator acts as
-      processor, the breach-notification channel to the controller is
-      the operator's contractual commitment. Pryv's audit +
-      observability + access primitives give the operator the scoping
-      data needed for the notification; CMC's cross-platform messaging
-      is a structured channel when both sides run Pryv.
+      Applies only when you are a foreign controller that had to
+      appoint a representative (Art. 14). The record the representative
+      keeps has the content of Art. 12 para. 2, so the same register
+      substrate (access + clientData + audit + data-residency) feeds
+      it. Appointing the representative and handing the record over
+      stay with you.
 
   - ref: Art.29
-    title: Information from official registers
+    title: Restrictions on the right to data portability
     text: |
-      Anyone may obtain information from official registers on the
-      conditions provided for in special legislation.
-    coverage: out-of-scope
+      The controller may refuse, restrict or delay the delivery or
+      transfer of personal data for the reasons of Art. 26 paras. 1 and
+      2, and must give its reasons.
+    coverage: facilitated
+    pryv_effort_saved: low
+    facilitation_mode: storage
     draft: true
+    pryv_primitives: [access, clientData, audit]
+    derives_from: [swiss-nlpd.Art.26, swiss-nlpd.Art.28]
     overview: |
-      Public-register access is regulatory framing; no software role.
+      Same pattern as Art. 26: when you refuse, restrict or delay a
+      portability request, record the reason as an event on a
+      designated stream (e.g. `dsar/restricted` with the Art. 26
+      letter relied on in `clientData`); the audit log anchors the
+      decision in time. Whether the restriction is justified is your
+      legal judgement.
