@@ -976,7 +976,7 @@ policy to complete erasure.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b configurable">configurable</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl medium" title="The audit.onUserDelete setting ships and is deployed, with erase and keep both usable; its third mode, pseudonymise (audit-row PII null-out), is enumerated but refused at boot because the audit-row null-out itself is not implemented. This row's erasure-vs-audit-retention position stays partial until that lands upstream and HDS deploys it. — upstream: proposals/audit-on-user-delete.md">⏳ platform</span><span class="pl medium" title="A replicated erasure ledger, so that deletions made after a lost host's last nightly copy of the per-core erasure log are not lost; the per-core log and the restore replay are in place. — 🔒 hipaa/procedures/disaster-recovery-plan">⏳ procedure</span></div>
+      <div class="lh">HDS <span class="b configurable">configurable</span> <span class="rg">CH</span><span class="rg">US</span> <span class="pl medium" title="The audit.onUserDelete setting ships and is deployed, with erase and keep both usable; its third mode, pseudonymise (audit-row PII null-out), is enumerated but refused at boot because the audit-row null-out itself is not implemented. This row's erasure-vs-audit-retention position stays partial until that lands upstream and HDS deploys it. — upstream: proposals/audit-on-user-delete.md">⏳ platform</span></div>
       <p>Per-user erasure is a single API call that deletes the subject's live
 data, attachments and audit rows. How far erasure extends into backups
 depends on the storage engine and backup-rotation policy; HDS operates a
@@ -998,15 +998,18 @@ the audit-row null-out lands — so erasure-vs-audit-retention on HDS
 resolves through `erase` (default) or `keep`, not pseudonymisation.
 Because the per-user audit log goes with the account, the evidence of
 an account deletion is a per-core erasure log kept outside the account
-(in place on every core since 2026-10-09), and a restore deletes again
-every account in that log before serving anyone (disaster-recovery
-plan, step 5); residual: deletions made after a lost host's last
-nightly copy of the log. The operator-facing healthdatasafe.org `/users/data-deletion` page surfaces
+(in place on every core since 2026-10-09), corroborated by a
+replicated erasure ledger the platform keeps on every core (since
+2026-11-26). A restore checks that ledger and deletes again every
+account in the log and the ledger before serving anyone
+(disaster-recovery plan, step 5); residual: only the loss of every
+core at once brings back deletions made after the newest archive (at
+most one RPO). The operator-facing healthdatasafe.org `/users/data-deletion` page surfaces
 the portability tool as the first step (&quot;Before You Delete — Download a
 Copy&quot;) so the subject's right to a copy under Art.20 is exercised
 ahead of an irreversible erasure.
 </p></details>
-      <ul class="ev"><li>doc: https://www.healthdatasafe.org/users/data-deletion</li><li>doc: https://demo-portability.datasafe.dev</li><li>doc: https://portability.hds.ngo</li><li><span class="lock">🔒 gdpr/procedures/data-subject-rights</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 gdpr/policies/data-retention</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/data-backup-plan</span> <span class="onreq">available on request</span></li></ul>
+      <ul class="ev"><li>doc: https://www.healthdatasafe.org/users/data-deletion</li><li>doc: https://demo-portability.datasafe.dev</li><li>doc: https://portability.hds.ngo</li><li><span class="lock">🔒 gdpr/procedures/data-subject-rights</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 gdpr/policies/data-retention</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/data-backup-plan</span> <span class="onreq">available on request</span></li><li><span class="lock">🔒 hipaa/procedures/disaster-recovery-plan</span> <span class="onreq">available on request</span></li></ul>
       
     </div>
     <div class="layer impl">

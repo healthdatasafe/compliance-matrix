@@ -32,7 +32,7 @@ being built cannot be described publicly, write instead to
 HDS's own position on Swiss nLPD:
   - vault: HDS is controller. The individual's vault. HDS determines the purposes and means of operating it, so HDS is the controller under the Act. Data enters only with the individual's explicit consent, and the individual decides who may access it afterwards.
   External assurance: self-assessed. No FDPIC review, no certification under Art.13 nLPD and no independent audit has been performed. This is HDS's own assessment.
-  Evidence: 5 of 29 requirements answered from approved HDS documentation (21 cite internal evidence), as of 2026-12-22.
+  Evidence: 5 of 29 requirements answered from approved HDS documentation (21 cite internal evidence), as of 2026-12-23.
   Swiss residency is the strongest part of this position: the ch region runs on Swiss
   infrastructure and the data does not leave it, which is what most of this Act's
   residency and transfer concern is about. Five of the twenty-nine requirements rest on

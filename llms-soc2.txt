@@ -33,7 +33,7 @@ HDS's own position on SOC 2:
   - vault: HDS is service-organization. HDS is the service organisation operating the vault; an organisation building on it is a user entity. The hosting providers are subservice organisations, carved in or out depending on the criterion.
   External assurance: none. HDS holds NO SOC 2 report. There is no Type I and no Type II, no audit period has been defined and no CPA firm has been engaged. Nothing on this site should be read as a SOC 2 opinion.
   Certificates HDS relies on but does NOT hold: AWS SOC 2 (us region hosting layer only, as a subservice organisation); Exoscale SOC 2 Type II and ISO/IEC 27001, with the data-centre operator's SOC 2 Type II and ISO/IEC 27001 (ch region hosting layer only, as subservice organisations; obtained 2026-12-22)
-  Evidence: 18 of 61 requirements answered from approved HDS documentation (61 cite internal evidence), as of 2026-12-22.
+  Evidence: 18 of 61 requirements answered from approved HDS documentation (61 cite internal evidence), as of 2026-12-23.
   Eighteen of the sixty-one Trust Services Criteria are answered from approved HDS
   documentation, and the remaining forty-three are evidenced by documents still moving
   through review. This is a readiness map: it shows which criteria the existing control

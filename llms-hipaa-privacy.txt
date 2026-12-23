@@ -32,7 +32,7 @@ being built cannot be described publicly, write instead to
 HDS's own position on HIPAA-Privacy:
   - vault: HDS is not-applicable. Every vault. The individual holds the account and decides who may see the data, so HDS holds it for them and never on a covered entity's behalf, whoever put it there and wherever it physically sits. A business associate is defined by acting on a covered entity's behalf, so HDS is not one here and HIPAA does not reach it.
   External assurance: self-assessed. No independent Privacy Rule assessment covers HDS.
-  Evidence: 29 of 35 requirements answered from approved HDS documentation (33 cite internal evidence), as of 2026-12-22.
+  Evidence: 29 of 35 requirements answered from approved HDS documentation (33 cite internal evidence), as of 2026-12-23.
   HIPAA does not reach HDS in the vault. Thirty-three of the thirty-five requirements are
   answered from HDS documentation, twenty-nine of them from documents that have completed
   approval, which is what an implementer holding a covered-entity or business-associate
