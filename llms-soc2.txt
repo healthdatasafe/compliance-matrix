@@ -621,48 +621,127 @@ HDS's own position on SOC 2:
     `POST /oauth2/token`. PKCE is mandatory (S256 only); presented redirect URIs are
     validated by exact string match with a single loopback-port carve-out (RFC 8252 / 9700)
     and fragment-bearing redirect URIs are rejected
-    (`open-pryv.io/components/oauth2/src/clientRegistry.ts`). Client registration is
-    curated-only, the operator promotes an account to an OAuth client via
-    `bin/oauth-client.js`; open self-service registration (`POST /oauth2/register`) is
-    deliberately disabled. **The OAuth2 surface since open-pryv.io 2.0.0-rc.64.** Added and
-    tested: token revocation (`POST /oauth2/revoke`, RFC 7009) and introspection for clients
-    registered `--can-introspect` (`POST /oauth2/introspect`, RFC 7662), OpenID Connect
-    discovery, key set and id tokens when `oauth.signingKeys` lists a key (rc.69) `[ORVK1]`,
-    `[OXI01]`, `[OXD01]`; resource indicators (RFC 8707), refused as `invalid_target`
-    (rc.70) `[ORI03]`; token exchange for resource servers registered `--can-exchange` (RFC
-    8693, rc.73) `[OTX05]`; clients identified by a client metadata document URL when
-    `oauth.clientMetadataDocuments.mode` is not `off` (rc.74, see CC6.2) `[OCMDE06]`. Since
-    rc.74 the OAuth2 and discovery endpoints answer CORS with their own policy (any origin,
-    never credentials) instead of the API's `[OACO1]`. Per-user addresses (rc.75) bind an
-    authorization to the account its address names `[OPUE2]`; with `oauth.perUserIssuer`
-    (rc.77, opt-in) each account host is its own issuer `[OPIS4]`. The access-control effect
-    of these is recorded on CC6.3 and `hipaa-security.164.312(a)(1)`. **Federated sign-in
-    (SSO).** An account holder may also authenticate through an external OpenID Connect
-    provider (`sso.*`, beta, off by default). It mints a normal Pryv session but is gated so
-    an external identity cannot claim an account whose email was never inbox-proved, MFA
-    (when active) is still enforced, and the session token reaches the auth app via a
-    one-time shared secret, never a URL. Sign-ins and refusals are recorded in the audit
-    trail (`sso.login`, `sso.refused`). **Credential transmission to third parties.** When a
-    credential must be handed to a counterparty, the shared-secrets endpoints
+    (`open-pryv.io/components/oauth2/src/clientRegistry.ts`). Client registration is the
+    operator's by default (`oauth.clientRegistration.mode: curated`: the operator registers
+    each client via `bin/oauth-client.js`); from open-pryv.io 2.0.0-rc.91 the operator may
+    choose `delegated`, where authenticated Pryv accounts register their own clients under
+    its policy (see CC6.2). Anonymous self-service registration (`POST /oauth2/register`)
+    stays disabled in every mode `[OCVL4]`. **Administrators** (open-pryv.io 2.0.0-rc.91 to
+    2.0.0-rc.96). Platform administration no longer rests on the shared admin key alone:
+    administrators are Pryv accounts holding scoped roles, authenticated by an administrator
+    session opened from their own sign-in (second factor when MFA is on, step-up for
+    sensitive acts, a hash stored, checked on every request) `[ADMS8]`, `[ADMS9]`,
+    `[ADMS10]`; a delegate token opens none (2.0.0-rc.95) `[ADDG1]`; browser calls come only
+    from the platform's portal origin `[ADMS17]`. The admin key can be restricted to
+    break-glass use (`auth.adminAccessKeyScope: break-glass`; default `full`, unchanged on
+    upgrade). Detail on `iso-27001.A.8.2`. Fix in 2.0.0-rc.104 (open-pryv.io master
+    `5c2a076b`): a password-only sign-in that got back the token of an earlier sign-in with
+    the second factor no longer counts as having passed it (from 2.0.0-rc.91 to 2.0.0-rc.103
+    an administrator session opened from it met `admin.session.requireMfa`) `[SYPF16]`;
+    removing an account's second factor ends its administrator sessions on every core
+    `[SYPF17]`. From the same release the sign-in policy (password rules, failed-attempt
+    limits, session lifetimes, trusted applications, the administrators' and users' second
+    factor) can be held once in the platform store by an owner with a recent second factor;
+    a store value never lowers a core's own stricter value, never makes a limiter laxer than
+    its default and never turns the second factor off `[SYPF7]`, `[SYPF9]`, `[SYPF12]`.
+    Detail on `iso-27001.A.8.5` and `A.8.9`. **The OAuth2 surface since open-pryv.io
+    2.0.0-rc.64.** Added and tested: token revocation (`POST /oauth2/revoke`, RFC 7009) and
+    introspection for clients registered `--can-introspect` (`POST /oauth2/introspect`, RFC
+    7662), OpenID Connect discovery, key set and id tokens when `oauth.signingKeys` lists a
+    key (rc.69) `[ORVK1]`, `[OXI01]`, `[OXD01]`; resource indicators (RFC 8707), refused as
+    `invalid_target` (rc.70) `[ORI03]`; token exchange for resource servers registered
+    `--can-exchange` (RFC 8693, rc.73) `[OTX05]`; clients identified by a client metadata
+    document URL when `oauth.clientMetadataDocuments.mode` is not `off` (rc.74, see CC6.2)
+    `[OCMDE06]`. Since rc.74 the OAuth2 and discovery endpoints answer CORS with their own
+    policy (any origin, never credentials) instead of the API's `[OACO1]`. Per-user
+    addresses (rc.75) bind an authorization to the account its address names `[OPUE2]`; with
+    `oauth.perUserIssuer` (rc.77, opt-in) each account host is its own issuer `[OPIS4]`. The
+    access-control effect of these is recorded on CC6.3 and `hipaa-security.164.312(a)(1)`.
+    **Federated sign-in (SSO).** An account holder may also authenticate through an external
+    OpenID Connect provider (`sso.*`, beta, off by default). It mints a normal Pryv session
+    but is gated so an external identity cannot claim an account whose email was never
+    inbox-proved, MFA (when active) is still enforced, and the session token reaches the
+    auth app via a one-time shared secret, never a URL. Sign-ins and refusals are recorded
+    in the audit trail (`sso.login`, `sso.refused`, and from open-pryv.io 2.0.0-rc.90
+    `sso.failed`). **Credential transmission to third parties.** When a credential must be
+    handed to a counterparty, the shared-secrets endpoints
     (`open-pryv.io/components/shared-secrets/`) replace URL-embedded tokens with a one-time
     random key: redeemable exactly once (with atomic single-winner semantics under
     concurrent redemption), mandatory TTL, only the SHA-256 of the key's random half stored
     server-side, payload scrubbed when the item leaves the pending state (on redemption, on
-    a signature mismatch, and on the first retrieval attempt after the TTL; expiry is
-    enforced on access, not by a background sweeper, so an untouched expired secret keeps
-    its payload until something reaches it or you delete it), optional passphrase / HMAC
-    signature on redemption. Browser history, referrer headers, and access logs therefore
-    stop carrying live credentials. A `secretSharing: forbidden` feature permission,
-    inherited by child accesses and not strippable via `accesses.update`, lets you exclude
-    designated access classes from minting shared secrets at all. **Delegate-account access
-    path.** Account delegation (`open-pryv.io/components/delegation/`) lets one account hold
-    an owner-equivalent delegate token over another. It rides the same per-stream permission
-    enforcement as any token, and its logical- access guarantee is the non-forgeable
-    teardown: a delegate can never remove a delegation, and dissolving one requires a
-    genuine login on the controlled account (a personal token with no forge-protected
-    delegation marker). The `:_delegation:*` namespace is plugin-owned and guarded (no user
-    create/write/ delete; internal subtree read-guarded and excluded from wildcard reads);
-    each delegate's actions are audited on the controlled account. See
+    a signature mismatch, and on the first retrieval attempt after the TTL; up to
+    open-pryv.io 2.0.0-rc.93 expiry is enforced on access only, so an untouched expired
+    secret keeps its payload until something reaches it or you delete it; from open-pryv.io
+    2.0.0-rc.94 the core also discards expired pending items after each pass of the account
+    auto-deletion sweep, 6 h by default), optional passphrase / HMAC signature on
+    redemption. From that same release an events read never returns a pending secret's
+    payload, signature value or key hash, for any reader. Browser history, referrer headers,
+    and access logs therefore stop carrying live credentials. A `secretSharing: forbidden`
+    feature permission, inherited by child accesses and not strippable via
+    `accesses.update`, lets you exclude designated access classes from minting shared
+    secrets at all. **The sign-in request key** (open-pryv.io 2.0.0-rc.106; opt-in). On the
+    original sign-in path (`/reg/access`) the request key travels in the auth page URL and
+    the app's return URL. Up to 2.0.0-rc.105 whoever held it could collect the granted token
+    and decide the request. Two proofs in the S256 shape of PKCE now narrow that
+    logical-access path: the poll proof (`pollChallenge` at creation, the verifier in
+    `Pryv-Poll-Verifier`) delivers the token only to the app that asked `[RAPV3]`,
+    `[RAPV6]`; the decide proof (`Pryv-Decide-Challenge` on the auth page's first read, the
+    verifier in `Pryv-Decide-Verifier`) lets only that page accept or refuse it `[RADP4]`.
+    `access.requirePollChallenge` and `access.requireDecideProof` (per core, default
+    `false`) make them mandatory once your apps and auth pages send them `[RAPV10]`,
+    `[RADP9]`; service information advertises both (`features.accessRequestPollChallenge`,
+    `features.accessRequestDecideProof`) `[SN15]`, `[SN16]`. `access.checkApiEndpoint`
+    (`log` by default, or `enforce`) compares the `apiEndpoint` an accepted decision posts
+    with the account's endpoint on your platform `[RAEP2]`. Residuals (a key used before the
+    auth page loads, a request refused or claimed before the user's page, a token the app
+    chooses, a delivered hand-off key redeemed without the verifier) are listed on
+    `iso-27001.A.8.5`. **Credentials at rest** (from open-pryv.io 2.0.0-rc.92). Access
+    tokens and personal session ids are stored as a keyed hash plus an encrypted copy, no
+    longer in clear, so a copy of the database does not hand out working generated tokens.
+    In the same release the stored `integrity` hash of an access, against which a
+    low-entropy chosen token could otherwise be tested offline, is sealed too, audit records
+    of access creations no longer copy it, and deleted accesses keep no token. What stays in
+    clear (backups written by `bin/backup.js`, cross-account credential URLs in an access's
+    `clientData`) and the operator steps are on `iso-27001.A.8.5`. From open-pryv.io
+    2.0.0-rc.94 the cross-account credential URLs leave `clientData` for a sealed
+    server-only property of the access, bound to that access, never returned, and webhook
+    signing secrets, the credentials of the CMC retry queue and those of the
+    account-delegation records are sealed too; what remains in clear is listed on the same
+    row. From open-pryv.io 2.0.0-rc.109 (merged on master `b8cf7ee0`) the third-party
+    credentials an operator moves into the platform store (a core's SMTP credential and mail
+    service key, the SMS provider's endpoints) are sealed there, written only by an owner
+    with a recent second factor, never answered, and applied only towards the destination
+    they were entered for `[PSRW1]`, `[PSEC3]`, `[PSEC7]`; a core's own credentials under
+    its `core.secretsKey`, which the other cores do not hold. From open-pryv.io 2.0.0-rc.110
+    (merged on master `784cb817`) the same holds for a core's sign-in provider client
+    secrets (a new issuer needs its client secret) and the telemetry headers (sent only to
+    the endpoint they were entered for) `[PSSO2]`, `[PSOH1]`. From open-pryv.io 2.0.0-rc.111
+    the OpenID Connect signing keys can be one sealed platform row: generated on a core, no
+    route takes or returns a private key, rotated by acts owner only with a recent second
+    factor whose waits the core enforces `[PSSK3]`, `[PSSK4]`, `[PSSK6]`. Details on
+    `iso-27001.A.8.24` and A.5.17. **Delegate-account access path.** Account delegation
+    (`open-pryv.io/components/delegation/`) lets one account hold an owner-equivalent
+    delegate token over another. It rides the same per-stream permission enforcement as any
+    token, and its logical- access guarantee is the non-forgeable teardown: a delegate can
+    never remove a delegation, and dissolving one requires a genuine login on the controlled
+    account (a personal token with no forge-protected delegation marker). The
+    `:_delegation:*` namespace is plugin-owned and guarded (no user create/write/ delete;
+    internal subtree read-guarded and excluded from wildcard reads; from open-pryv.io
+    2.0.0-rc.110, hidden from every read and write of every access, the personal one
+    included, whether the plugin is active or not, and never grantable `[HDN5]`, `[HDN9]`,
+    `[HDNE]`, `[HDNP]`; see `iso-27001.A.8.3`); each delegate's actions are audited on the
+    controlled account. From open-pryv.io 2.0.0-rc.94 the credentials the plugin's records
+    keep (the control endpoint with which delegate tokens are minted, the notify endpoint,
+    the invite capability URL) are stored sealed, bound to the account, the record and the
+    field. From open-pryv.io 2.0.0-rc.98 a delegate token no longer acts as a delegate of a
+    further account (`403 delegation-chain-not-allowed`) `[DCN1]`, `[DCN5]`, `[DCN6]`, those
+    credentials are no longer returned by `accesses.get` / `accesses.getOne` to any caller
+    but the access itself `[DNT1]`, `[DNT2]`, and an app id starting with `delegation:` is
+    refused at sign-in `[DRAP1]`. From open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`,
+    `07e62c93`) the namespace guard also judges the event an `events.update` produces (up to
+    2.0.0-rc.101 any token able to update an event of the account could move it into the
+    namespace) `[DEU04]`, `[DUPG1]`, and a pending invite cancelled while its delegate
+    obtained a token no longer leaves that token alive `[DCRC3]`, `[DCRC4]`. See
     `context/delegation-model.md`. **Privileged streams, by every spelling of an id**
     (open-pryv.io 2.0.0-rc.56). The guards that isolate the account fields (the primary
     email, written only through `account.update`; the non-editable and hidden fields; the
@@ -709,55 +788,159 @@ HDS's own position on SOC 2:
     prior version to history); accesses.delete revokes; system.users.delete removes the
     account entirely. Each stage lands in the audit log. The authorization decision (who may
     register, what scope is appropriate) is your policy; the mechanism is shipped.
-    Detail: **OAuth2 client credential issuance is curated.** For delegated-app credentials,
-    Pryv issues OAuth2 client identities only through the operator CLI
-    (`bin/oauth-client.js`, register / rotate-secret / list), not through open dynamic
-    registration: the discovery document advertises no registration endpoint and `POST
-    /oauth2/register` (RFC 7591 open mode) is intentionally deferred,
-    `oauth.clientRegistration.mode: curated` is the only supported value and `open` is
-    rejected. Each client carries an exact-match set of registered redirect URIs and, for
-    confidential clients, a rotatable `client_secret`. The authorization decision (who
-    becomes a client, which redirect URIs + scopes are appropriate) stays your policy; the
-    issuance + rotation mechanism is shipped (`open-pryv.io/components/oauth2/`,
-    open-pryv.io 2.0.0-rc.8). **Operator-registered clients and their vetting (open-pryv.io
-    2.0.0-rc.68 and 2.0.0-rc.71).** `bin/oauth-client.js create-registry` registers a client
-    for an installed OAuth extension, with a mandatory subject type (`public` or `pairwise`,
-    no default), audiences, lifetimes, an optional region and a secret, `private_key_jwt`
-    keys or none (public, PKCE). Since rc.71 a change to what an active client may do
-    (redirect URIs, scope, keys, auth method, audiences, allowed features, lifetimes) moves
-    it to `review` until the operator approves it, and a client under review or suspended is
-    refused everywhere, the data API included `[OCLI19]`, `[ORF1]`. A rotated secret can
-    keep the previous one valid for at most 30 days `[OCAK14]`; logos are shown only from
-    hosts listed in `oauth.logoHosts` `[ORF4]`. **Correction and opt-in: client metadata
-    documents (open-pryv.io 2.0.0-rc.74).** "Curated only" holds while
-    `oauth.clientMetadataDocuments.mode` is `off`, the default. With `allowList` (hosts you
-    list) or `any`, a client may identify itself by an https URL whose JSON document Pryv
-    fetches: identity and display come from the document, reach comes only from your
-    `client` template (scope, audiences, subject type, lifetimes), never from the document.
-    Such a client can never hold a secret, introspection, token exchange, allowed features
-    or "any audience", and authenticates with `none` or `private_key_jwt` only `[OCMD01]`,
+    Detail: **OAuth2 client credential issuance: curated by default, or delegated under your
+    policy.** For delegated-app credentials, Pryv never offers open dynamic registration:
+    the discovery document advertises no registration endpoint, `POST /oauth2/register` (RFC
+    7591 open mode) is not shipped and `oauth.clientRegistration.mode: open` is refused at
+    boot `[OCVL4]`. Under `curated` (the default, and the only mode up to open-pryv.io
+    2.0.0-rc.90) client identities are issued only through the operator CLI
+    (`bin/oauth-client.js`, register / rotate-secret / list). Each client carries an
+    exact-match set of registered redirect URIs and, for confidential clients, a rotatable
+    `client_secret`. The authorization decision (who becomes a client, which redirect URIs +
+    scopes are appropriate) stays your policy; the issuance + rotation mechanism is shipped
+    (`open-pryv.io/components/oauth2/`, open-pryv.io 2.0.0-rc.8). **Delegated registration**
+    (mode `delegated`, open-pryv.io 2.0.0-rc.91; developer API from 2.0.0-rc.94). You may
+    let Pryv accounts register registry clients themselves, through the developer API, with
+    their personal token or a delegate's only `[OAPP2]`: validated publishers only by
+    default (`whoMayRegister: validatedPublishers`, `anyAccount` logs a warning) `[OCVL3]`,
+    `[OAPP6]`; the secret is answered once and only its hash is stored `[OAPP3]`; redirect
+    URIs and audiences are checked against your list (`oauth.clientRegistration.audiences`,
+    empty by default: nothing can be registered until you fill it) `[OAPP8]`; per-account
+    limits answer 429 `[OAPP5]`. Each client gets a validation level, decided by the server,
+    shown on the consent screen (App Validated, Publisher Validated, Non-Validated)
+    `[OCVL5]`, and your per-level policy decides what it may do: refuse consent, admit only
+    the app's testers, cap the reach (`scopeTemplate`) and the number of accounts
+    (`maxGrants`) `[OCVL12]`..`[OCVL15]`. `refuse` also stops the refresh of grants already
+    given `[OCVL20]`. Review is done by administrators holding `oauthClients:review` (role
+    `app-reviewer`), scoped by region and recorded in the platform trail `[ADMO2]`,
+    `[ADMO3]`; a change submitted for an app whose review stands waits for a reviewer (the
+    approved version keeps serving), while a change to an app without a standing review is
+    applied at submit, at that app's level. A client's credentials end with its owner's
+    account `[OAPP7]`. Back in `curated`, a developer's client is not served (rows and
+    grants kept) `[OCVL19]`. Guides: "OAuth control levels and app review", "Review apps and
+    publishers" and "Publish an app" on the developer site. **Operator-registered clients
+    and their vetting (open-pryv.io 2.0.0-rc.68 and 2.0.0-rc.71).** `bin/oauth-client.js
+    create-registry` registers a client for an installed OAuth extension, with a mandatory
+    subject type (`public` or `pairwise`, no default), audiences, lifetimes, an optional
+    region and a secret, `private_key_jwt` keys or none (public, PKCE). Since rc.71 a change
+    to what an active client may do (redirect URIs, scope, keys, auth method, audiences,
+    allowed features, lifetimes) moves it to `review` until the operator approves it, and a
+    client under review or suspended is refused everywhere, the data API included
+    `[OCLI19]`, `[ORF1]`. A rotated secret can keep the previous one valid for at most 30
+    days `[OCAK14]`; logos are shown only from hosts listed in `oauth.logoHosts` `[ORF4]`.
+    **Three new registration flags, each a vetted field** (open-pryv.io 2.0.0-rc.111).
+    `--can-exchange-access` (with `--access-exchange-ttl`, at most 90 days) lets a
+    confidential client with an audience list exchange shared accesses for sessions of its
+    resource servers `[OAXC1]`, `[OAXU7]`; `--account-binding` registers a client that
+    serves one account and obtains `client_credentials` sessions for it: only with
+    `private_key_jwt`, one fixed audience and the consent grant type; the operator names the
+    account with `bind`, releases it with `unbind` (refused while the account holds a live
+    grant, unless `--force`), and `show` prints it `[CCB1]`, `[CCB8]`, `[CCB13]`;
+    `--allow-feature relationshipReach` lets a client's offers hold the relationship-reach
+    feature permission `[RFO4]`. A change of any of them puts an active client under review
+    as other vetted fields do. Without `bind`, the first account that consents is bound (the
+    client id is public): bind first, or check `show` before you point a backend at the
+    client. **Correction and opt-in: client metadata documents (open-pryv.io 2.0.0-rc.74).**
+    "Curated only" holds while `oauth.clientMetadataDocuments.mode` is `off`, the default.
+    With `allowList` (hosts you list) or `any`, a client may identify itself by an https URL
+    whose JSON document Pryv fetches: identity and display come from the document, reach
+    comes only from your `client` template (scope, audiences, subject type, lifetimes),
+    never from the document; its validation level is Publisher Validated for a listed host
+    under `allowList`, Non-Validated under `any` (open-pryv.io 2.0.0-rc.91) `[OCVL21]`. Such
+    a client can never hold a secret, introspection, token exchange, allowed features or
+    "any audience", and authenticates with `none` or `private_key_jwt` only `[OCMD01]`,
     `[OCMD05]`, `[OCMDE03]`, `[OCMDE06]`. The fetch is a guarded outbound call (see
     `CC6.6`), every fetch and refusal is in the audit trail without the document body
     (`oauth.client. metadata_fetched` / `metadata_refused`) `[OCMDE13]`, and the consent
     screen must show the client's host next to its name. `mode: any` lets any party present
-    a client to your users' consent screen: prefer `allowList`, keep `deniedHosts` current.
-    Open registration (`POST /oauth2/register`) stays disabled in every mode.
-    **Delegate-credential issuance + de-provisioning.** Account delegation
-    (`open-pryv.io/components/delegation/`) issues a delegate an owner-equivalent personal
-    token over another account through a controlled-account-initiated invite / accept
-    handshake (the only no-credential step is the operator-admin-key-gated invite);
-    create-from-delegate can provision a fresh controlled account at the same time.
-    De-provisioning is authoritative and reserved to the controlled account: a delegate can
-    never remove a delegation, and detach is gated on a genuine login of the controlled
-    account. Issuance and teardown are audited per delegate on the controlled account
-    (same-core + cross-core). See `context/delegation-model.md`. Credentials a delegate
-    issues to apps for the controlled account follow the same lifecycle: each is an ordinary
-    app access on the controlled account, marked by the server as granted through the
-    delegation `[DCH01]`, and they are removed together with the delegation: detach deletes
-    every access granted through it, and nothing the account holder granted `[DCH12]`. So
-    credentials issued under a delegate's authority do not survive the end of that
-    authority. In open-pryv.io 2.0.0-rc.23. **Group accounts over CMC** (open-pryv.io
-    2.0.0-rc.53, release commit `61fb28dd`,
+    a client to your users' consent screen: prefer `allowList`, keep `deniedHosts` current,
+    and set `nonValidated.consent` to `testers` or `refuse` if such clients must not reach
+    your users. Open registration (`POST /oauth2/register`) stays disabled in every mode.
+    **Administrators' credentials** (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96). An
+    administrator is registered as an ordinary Pryv account and authorized by a role grant
+    from a platform owner or a one-time claim code `[ADMS13]`, `[ADMR2]`; the session
+    credential is issued per sign-in and stored as a hash `[ADMS8]`; a revocation removes
+    the access at the next request on every core `[ADMS15]`, and deleting the account
+    deletes its role `[ADMS24]`. See `iso-27001.A.8.2`. From 2.0.0-rc.104 (open-pryv.io
+    master `5c2a076b`) removing an account's second factor (`mfa.deactivate`, `mfa.recover`,
+    the operator's reset) also ends its administrator sessions on every core: a new one
+    needs a second factor again where administrators need one `[SYPF17]`. **Access requests
+    outside OAuth2 name themselves, unverified (since open-pryv.io 2.0.0-rc.94).** The
+    original access request (`POST /reg/access`) registers no client: its app id and the new
+    optional `requesterDisplay` (name, logo, purpose) are claims of an unauthenticated
+    sender. Pryv checks their shape and characters, serves a declared logo only from hosts
+    listed in `access.logoHosts` (empty by default, separate from `oauth.logoHosts`, whose
+    hosts serve registered clients) and in a canonical https form `[RQDE]`, `[RQDF]`,
+    `[RQDG]`, `[RQDN]`, warns at boot on a malformed host entry `[RQDO]`, and ignores the
+    field under `access.requesterDisplay: off` `[RQDH]`. The reference account app shows a
+    declared name only for an app id your catalog does not know, with the note "Name and
+    logo provided by the app, not verified" and the identifier. The credential the person
+    grants is issued the same way as before; nothing declared is copied onto it. Use OAuth2
+    (above) where the requester's identity must be curated by you. **Delegate-credential
+    issuance + de-provisioning.** Account delegation (`open-pryv.io/components/delegation/`)
+    issues a delegate an owner-equivalent personal token over another account through a
+    controlled-account-initiated invite / accept handshake (the only no-credential step is
+    the operator-admin-key-gated invite); create-from-delegate can provision a fresh
+    controlled account at the same time. De-provisioning is authoritative and reserved to
+    the controlled account: a delegate can never remove a delegation, and detach is gated on
+    a genuine login of the controlled account. Issuance and teardown are audited per
+    delegate on the controlled account (same-core + cross-core). From open-pryv.io
+    2.0.0-rc.99 create-from-delegate is registration under the platform's own rules: where
+    registration needs an invitation token, so does the creation (`400
+    invitationToken-invalid` without a valid one, a stored token consumed), it is closed
+    while the platform setup is pending (`403`, also checked by the core that creates the
+    account, whoever asks it), and one account creates at most
+    `delegation.accountCreation.maxPerDay` accounts a day (default 20, `429`; a wrong token
+    or a taken email counts); the operator may let any account create them whatever the
+    registration policy (`delegation.accountCreation.followRegistrationPolicy: false`).
+    Before, any account could provision accounts without a token and without bound. From
+    open-pryv.io 2.0.0-rc.103, an account created on another core whose record the delegate
+    could not write is erased there too while nobody has used it (up to 2.0.0-rc.102 it
+    stayed with its relationship); its invitation token is given back only once that erasure
+    has started, and an account that could not be removed keeps its count against the daily
+    limit `[DUCX1]` to `[DUCX4]`, `[DUCR1]`, `[DCMW6]`. See `context/delegation-model.md`.
+    From open-pryv.io 2.0.0-rc.103 (master `8195b08c`) both settings and the pending-invite
+    limits can be held once for every core in the platform store: `followRegistrationPolicy`
+    only by an owner (`config:security`) with a recent second factor, the daily limit with a
+    recent second factor, each value checked as the workers check it at start `[PSV9]`,
+    `[PCSX3]`; `delegation.active` stays in each core's files `[PCSX4]`. Credentials a
+    delegate issues to apps for the controlled account follow the same lifecycle: each is an
+    ordinary app access on the controlled account, marked by the server as granted through
+    the delegation `[DCH01]`, and they are removed together with the delegation: detach
+    deletes every access granted through it, and nothing the account holder granted
+    `[DCH12]`. So credentials issued under a delegate's authority do not survive the end of
+    that authority. In open-pryv.io 2.0.0-rc.23. **De-provisioning when the delegate's own
+    account goes** (open-pryv.io 2.0.0-rc.107). A delegation is bound to the delegate
+    account, not its username: Pryv asks the delegate's core, with the relationship's own
+    credential, whether that account still holds the relationship (at every token issue,
+    after the account holder lists its delegates, and with `bin/admin.js delegation
+    audit-delegates`), and a delegate found gone (its account deleted, its name possibly
+    registered again by another person) has its token, the control access and the app
+    credentials it issued removed on the controlled account `[DVF01]`, `[DV2C1]`, `[DRET1]`;
+    the end a deleted account sends to another core is retried for 30 hours `[DRO01]`.
+    Before, the credentials stayed until the holder's detach when that end was lost, and a
+    name registered again on another core passed the check. Your part: after upgrading every
+    core, run the tool's report on each core, review it, then `--apply` `[DAUD1]`,
+    `[DAUD3]`; an undecided answer (a core unreachable or not upgraded) changes nothing. See
+    `context/delegation-model.md`. **The address of an account a delegate creates**
+    (open-pryv.io 2.0.0-rc.99). Where registration requires a proved address
+    (`account.emailVerification.requireAtRegistration: true`), `delegations.createAccount`
+    follows the same rule, whatever `delegation.accountCreation.followRegistrationPolicy`
+    `[DCEP12]`: with `emailProof`, the proof a registration sends, the address is the
+    account's email, proved `[DCEP6]`, and a proof not valid for it is refused (`403`) with
+    nothing created `[DCEP7]`; without it the account is created with no email and the
+    address is recorded as pending. A pending address reserves nothing, so its owner can
+    still register with it `[DCEP4]`, and receives no password reset until the link (or the
+    short code) of the verification mail is used `[DCEP3]`, `[DCEP5]`. Before, the address
+    was stored and reserved as the account's email with no proof. The rule is the one of the
+    core that creates the account `[DCEP11]`: during an upgrade a core of an earlier release
+    still stores the address as before. The proof is spent and the mail sent only once the
+    creation is complete `[DCEP15]`, and creations giving the same address mail it once per
+    `account.emailVerification.resendCooldownMs` `[DCEP16]`. The first address proved on an
+    account with no primary email becomes it `[DCEV1]`, `[DCEV2]`. A proof shows that
+    someone reads that inbox, not who they are. Platforms that do not require a proved
+    address are unchanged: the answer says so (`emailStatus: "asserted"`) `[DCEP1]`. **Group
+    accounts over CMC** (open-pryv.io 2.0.0-rc.53, release commit `61fb28dd`,
     https://github.com/pryv/open-pryv.io/issues/158). For a team sharing one account, a
     member is registered and authorized before any credential reaches them: the member's
     membership request is accepted by an administrator of the group `[GA01]`, and only then
@@ -803,13 +986,65 @@ HDS's own position on SOC 2:
     data. Segregation of duties is expressed by issuing distinct narrow accesses per role,
     with system streams isolating privileged functions. accesses.update / .delete cover
     modify + remove; access version history is the review-evidence layer. Role definitions
-    live in your IdP / policy; Pryv records and enforces the resulting access state.
-    Detail: For workforce / role-scale deployments, Pryv composes with an external IdP / IGA
-    system rather than implementing roles + groups itself, two integration patterns (group
-    access + callerId audit suffix; seed access + sub-access derivation) are documented in
-    context/workforce-access-patterns.md. The IdP stays the source of truth for identity;
-    Pryv records the access state + per-individual audit trail. A third pattern ships in
-    open-pryv.io 2.0.0-rc.53 (release commit `61fb28dd`,
+    for data access live in your IdP / policy; Pryv records and enforces the resulting
+    access state. Platform administration is the exception: since open-pryv.io 2.0.0-rc.91
+    (six roles from 2.0.0-rc.92) Pryv holds administrator roles itself, as fixed permission
+    bundles at a scope (below).
+    Detail: **Administrator roles, least privilege and segregation of duties** (open-pryv.io
+    2.0.0-rc.92 to 2.0.0-rc.96). Six fixed roles: `owner` (everything, the only one granting
+    roles and minting claim codes), `operator` (day-2 operations, no role management),
+    `support` (account administration), `auditor` (read-only plus the audit trail),
+    `app-reviewer` (OAuth review), `viewer` (read-only operational state) `[ADRO1]`,
+    `[ADRO2]`. A grant's scope narrows it to a region, zone, hosting or core `[ADRO4]`,
+    `[ADRO5]`; platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`; from
+    2.0.0-rc.98 the platform's own DNS zone (the bare domain's records, a static entry moved
+    to the platform store) is the owner's permission `dns:zone`, which an `operator` writing
+    other DNS records does not hold; from 2.0.0-rc.106 closing a core to new accounts is a
+    permission of its own (`cores:availability`, owner and operator, platform scope, a
+    recent second factor) that a core's lockdown can refuse while leaving the other `cores`
+    acts open, and the hostings hierarchy the scopes are matched against is written by an
+    owner only, a change that would orphan an active grant being refused; from 2.0.0-rc.107
+    the values of one core held in the platform store split the same way: `coreConfig:write`
+    (`owner`, `operator`) for that core's limits and tuning, `coreConfig:security` (`owner`
+    only) for its owner-only values (trusted proxies, mail sender, the audience binding, the
+    retention of access deletion records, which a row may only lengthen), both given only by
+    a grant covering that core, and the core's place in the hierarchy (`core.hosting`) to a
+    platform owner only, never to an owner scoped to the core `[ADRO22]`, `[PCR3]`,
+    `[PCR4]`, `[PCR11]`, `[PCK13]`; a core's local policy can withhold named permissions
+    from replicated grants (e.g. `audit:read` from a platform owner) `[ADRO10]`, `[ADRO11]`.
+    Separation of duties: an administrator does not decide about OAuth applications of its
+    own account or of an account it is an active delegate of (2.0.0-rc.96, `403
+    review-conflict-of-interest`, refusals recorded; `suspend` stays open) `[ASEP1]`,
+    `[ASEP2]`, `[ASEP5]`, nor, from 2.0.0-rc.98, about those of an account it holds an
+    active membership of as a team member of a group account, whatever the team and level
+    (`data.reason` `member-of-owner`; a membership recorded without its member's account id
+    that the owner's core cannot tell apart from the administrator is refused as
+    `membership-unverified`; a failed lookup refuses the act) `[ASEP7]`, `[ASEP8]`,
+    `[ASEP9]`, `[RCON10]`..`[RCON14]`, `[2C85]`, nor, from the same release, about those of
+    an account one of whose members (a member whose account is on the owner's home core) it
+    is an active delegate of (`data.reason` `delegate-of-member`; a member's delegate
+    recorded without its account id that the owner's core cannot tell apart from the
+    administrator, or a member with 1000 active delegation records or more, is refused as
+    `member-delegation-unverified`; a failed lookup refuses the act; only active delegation
+    records are read) `[ASEP10]`..`[ASEP12]`, `[RCON15]`..`[RCON20]`; from 2.0.0-rc.99 a
+    membership's member account id is recorded only for a member of this platform verified
+    on its own endpoint, the offer behind a membership is checked, and a membership whose
+    recorded id is not the reviewer's while its verified name resolves to the reviewer
+    counts as the reviewer's `[CSPFA]`, `[RCON21]`; an account with a delegate holds no
+    administrator grant (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`; account erasure from a session
+    is an owner permission (`users:erase`) `[ADER4]`. Not covered: the rule compares
+    accounts, direct delegations and (from 2.0.0-rc.98) active memberships and the active
+    delegates of members on the owner's home core only (one person holding two accounts, a
+    former team member who drafted the app, a delegate of a member whose account is on
+    another core, or a former delegate of a member that kept the membership's endpoint, is
+    not seen: detaching a delegate does not revoke the relationship credentials it already
+    read), the admin key holds no account, and who receives which role is yours. See
+    `iso-27001.A.8.2`. For workforce / role-scale deployments, Pryv composes with an
+    external IdP / IGA system rather than implementing roles + groups itself, two
+    integration patterns (group access + callerId audit suffix; seed access + sub-access
+    derivation) are documented in context/workforce-access-patterns.md. The IdP stays the
+    source of truth for identity; Pryv records the access state + per-individual audit
+    trail. A third pattern ships in open-pryv.io 2.0.0-rc.53 (release commit `61fb28dd`,
     https://github.com/pryv/open-pryv.io/issues/158): members of a team sharing one account
     each get, per patient, a short-lived access minted by the group's core, limited to their
     team streams and to named data streams of the patient's offer, never beyond the
@@ -817,7 +1052,17 @@ HDS's own position on SOC 2:
     `[GA12]`, `[GA14]`, `[GA15]`, `[GA20]`, `[CMCMA]`. The membership itself is least
     privilege too: team streams only, `read` or `contribute`, no feature permission, never
     delegable `[GA02]`, no chat or alert channel to the group `[MB21]`, and a delegate
-    administrator cannot approve their own membership `[MB34]`. Teams are streams and
+    administrator cannot approve their own membership `[MB34]`. From open-pryv.io
+    2.0.0-rc.97 a membership may reply on the chat stream of a patient of its teams, only
+    with `contribute` or `manage` there (a `create-only` membership, or a member of another
+    team, is refused), delivered as the group with the member named, rate limited per
+    membership, and without the right to edit, delete or trash a chat message `[MBCH1]`,
+    `[MBCH2]`, `[MBCH7]`. The same release lets an app access end a relationship of a scope
+    it holds at `contribute` or `manage` (`*` at those levels covers every scope), which
+    only removes access; shared accesses, memberships included, are excluded from that rule,
+    and a `create-only` app is refused `[HRAP2]`, `[HRAP3]`, `[HRAP6]`. From open-pryv.io
+    2.0.0-rc.96 an access holding `create-only` on a stream may hand out `create-only` or
+    `none` there and nothing that reads `[ATCX]`, `[ATCZ]`, `[ATCN]`. Teams are streams and
     memberships are consent relationships; there is still no role, role-to-permission
     mapping or hierarchy inside Pryv (Pattern 3 of the same note). **Least privilege when
     streams move** (open-pryv.io 2.0.0-rc.56). A permission on a stream reaches its
@@ -827,9 +1072,19 @@ HDS's own position on SOC 2:
     descendant `[SMV10]`. Before this release a child granted to the moving access at a
     lower level (`read`, `create-only`, `none`) moved along into the target parent's
     inherited permissions, so the "cannot touch out-of-scope data" property above did not
-    hold for stream moves. **OAuth2 revoke + refresh-chain teardown.** For delegated apps,
-    the durable consent behind an OAuth2 grant is a cross-account CMC data-grant; revoking
-    it (deleting the counterparty access) kills the refresh chain, the next `refresh_token`
+    hold for stream moves. **Least privilege on events in several streams** (from
+    open-pryv.io 2.0.0-rc.92). `events.update`, `events.delete` and
+    `events.deleteAttachment` now refuse an event that `events.getOne` hides from the access
+    (one of its streams held at `none` or `create-only`, own grant or inherited, or the
+    event outside the forced streams of an access migrated from v1), with the same `403
+    forbidden`, and leave it as it was. Up to 2.0.0-rc.91 `contribute` on any one of the
+    event's streams was enough, so the "cannot touch out-of-scope data" property above did
+    not hold for writes on such events: a `none` or `create-only` grant kept the event out
+    of reads, not out of updates and deletions. Personal accesses are unchanged; what is
+    kept by design (series appends, `streams.delete` within its `manage` scope) is on
+    `iso-27001.A.8.3`. **OAuth2 revoke + refresh-chain teardown.** For delegated apps, the
+    durable consent behind an OAuth2 grant is a cross-account CMC data-grant; revoking it
+    (deleting the counterparty access) kills the refresh chain, the next `refresh_token`
     exchange sees the data-grant gone and fails `invalid_grant`, so no fresh access is
     minted (`open-pryv.io/components/oauth2/src/grants/refresh_token.ts`, open-pryv.io
     2.0.0-rc.8). Access modification propagates the same way: narrowing the granted
@@ -838,11 +1093,54 @@ HDS's own position on SOC 2:
     tokens.** Revoking a delegated app (`bin/oauth-client.js revoke <clientId>`) no longer
     merely blocks new grants while issued tokens live out their TTL: it writes a
     platform-wide tombstone and every core rejects that client's existing access tokens at
-    validation time within `oauth.clientRevokeCheckSeconds` (default 30 s), open socket.io
-    connections are swept and dropped too. So "remove access for app X, everywhere, now" is
-    one operator command with a bounded propagation window (open-pryv.io `7b6321aa`). For
-    DPoP-bound apps the same is available per client key (`revoke-key <jkt>`, open-pryv.io
-    `4c0a5ade`). **Removal and modification reach live tokens (open-pryv.io 2.0.0-rc.64 to
+    validation time within `oauth.clientRevokeCheckSeconds` (default 30 s; from the release
+    open-pryv.io 2.0.0-rc.90 a value above 300 s is used as 300 s, like
+    `caching.accessMaxAgeSeconds`), open socket.io connections are swept and dropped too. So
+    "remove access for app X, everywhere, now" is one operator command with a bounded
+    propagation window (open-pryv.io `7b6321aa`). For DPoP-bound apps the same is available
+    per client key (`revoke-key <jkt>`, open-pryv.io `4c0a5ade`). From open-pryv.io
+    2.0.0-rc.103 (`6a674404`) `revoke` refuses a client id the platform does not know: it
+    wrote a tombstone and printed OK, so a mistyped id read as a revocation while the app
+    kept its access `[BQOC1]`. **What a resource server sees through introspection**
+    (open-pryv.io 2.0.0-rc.99). On a core whose platform database node is not the leader,
+    `POST /oauth2/introspect` reads the client records, the client revocations and the token
+    index from that core's own copy of the platform database `[OXI09]`, so an operator's
+    `revoke` or `suspend` of a client (the token's, or the resource server's own) made on
+    another core shows after the replication delay, milliseconds in normal operation, where
+    every introspection asked the leader before `[OXI10]`, `[RQLI3]`. A token revoked at
+    `/oauth2/revoke`, a deleted or expired session and a withdrawn consent still read
+    `active: false` at once: the token's own core checks its own data `[OXI10]`. The copy is
+    used only after it was seen to have applied what the leader had committed `[RQLR9]`, and
+    while it heard from the leader within `storages.engines.rqlite.localReadFreshnessMs`
+    (default 1000 ms) `[RQLI2]`; a process that got no answer, or had no answered exchange
+    for 5 s, checks again first `[RQLR7]`, `[RQLR8]`. Not covered: an outage of the platform
+    node of a few seconds that the process did not notice, during which the older copy can
+    answer until it has caught up. `localReadFreshnessMs: 0` asks the leader every time, as
+    before `[RQLR6]`. The data API check above is unchanged. **Token exchange and
+    client-secret checks** (open-pryv.io 2.0.0-rc.104, `11327eef`, `d30ea5e6`). The token
+    exchange reads the client records and the subject token's index from the same local
+    copy, but still reads both clients' revocations at the leader before it issues anything,
+    and a resource server that was ever revoked is decided on its record as the leader holds
+    it (role, audiences, lifetimes): a revoke of either client stops the exchange without
+    waiting for replication `[OTX30]`, `[OTX31]`, `[OTX33]`, `[OTX34]`. A secret a rotation
+    has not yet replicated to the answering core is checked against the leader's record
+    before the exchange is refused `[OTX35]`. Not covered: within the replication delay (at
+    most `localReadFreshnessMs`), a change of a never-revoked resource server's
+    `canExchange` or allowed audiences, or of the subject client's role, does not end a
+    session already derived; that session lasts until its expiry (at most the resource
+    server's access-token lifetime), while a suspension ends it at its next request. To cut
+    a resource server off at once, revoke or suspend it. A successful `client_secret_basic`
+    / `client_secret_post` check is remembered per worker for
+    `oauth.clientSecretCacheSeconds` (per core, default 300 s, `0` = off, above 3600 refused
+    at boot `[CVSC1]`), keyed by an HMAC under a per-process random key of the client id,
+    the stored secret hash and the presented secret: a rotation, revoke or suspension
+    applies as soon as the answering core reads the changed record `[OSK2]`, `[OSK3]`,
+    `[OXI11]`, `[OTX32]`, and on a lagging copy the cache adds no delay of its own
+    `[OXI12]`. A wrong secret always runs bcrypt and is never remembered `[OSK4]`; no secret
+    is kept, the cache shows counts only `[OSK11]`; `private_key_jwt` assertions are never
+    remembered `[OCAK26]`. Residual: a heap dump of a worker allows guessing at HMAC speed,
+    not bcrypt speed, against the remembered entries (client secrets are 256-bit values the
+    server mints). **Removal and modification reach live tokens (open-pryv.io 2.0.0-rc.64 to
     2.0.0-rc.76).** Deleting a consent grant deletes the app's live sessions and the
     accesses they created at once (rc.64; before, a live access token ran out its lifetime,
     up to `oauth.accessTokenTTL`) `[OE31]`. Narrowing a grant re-cuts every live session at
@@ -859,27 +1157,76 @@ HDS's own position on SOC 2:
     sessions, created accesses and refresh chains on a core (rc.71) `[ORGP1]`. Since rc.74
     everything a revoked client was issued up to 5 s after the revoke stays refused even if
     the id is registered again `[OCR02]`, `[OCMD18]`. Deleting an address alias withdraws
-    the grant that adopted it (rc.76) `[OPAL4]`. Expiry removes derived access too: a
-    `shared` access managed by an app access can no longer outlive it (it inherits the app
-    access's expiry at creation, clearing that expiry is refused, and authentication refuses
-    a never-expiring shared access once its app access has expired, `5d609bfa`), and a
-    webhook stops firing and becomes `inactive` once its access has expired (`3394b95f`),
-    both in open-pryv.io 2.0.0-rc.23. **Delegate-account access removal.** Account
-    delegation (`open-pryv.io/components/delegation/`) is a deliberately BROAD,
-    owner-equivalent grant, so where least privilege matters choose a scoped `app` /
-    `shared` access instead; delegation is for the "act as the account holder" case. What
-    CC6.3 relies on where full delegation IS used is the removal + review half: each
-    delegate's actions are audited per delegate on the controlled account (same-core +
-    cross-core), and removal is authoritative and reserved to the account holder, a delegate
-    can never remove a delegation, and detach is gated on a genuine login of the controlled
-    account (a personal token with no forge-protected delegation marker). See
-    `context/delegation-model.md`. Least privilege also holds for apps a delegate authorizes
-    on the controlled account: they receive a scoped `app` access with the permissions they
-    requested, never the owner-equivalent token. Such an access can be modified or revoked
-    by the account holder or the delegate, and revoked by the app itself, like any app
-    access (revocation cascades to what the app created) `[DCH06]`, `[DCH08]`, `[DCH09]`,
-    and is removed automatically when the delegation is removed `[DCH12]`. In open-pryv.io
-    2.0.0-rc.23.
+    the grant that adopted it (rc.76) `[OPAL4]`. **Removal reaches the new access paths**
+    (open-pryv.io 2.0.0-rc.111). A session obtained by exchanging a shared access is deleted
+    with the access and when the owner changes the access's permissions or expiry (not
+    re-cut: the service exchanges again for a session cut to the access as it now stands),
+    is inactive once the access expires or the service loses `--can-exchange-access`, and
+    `purge-grants` of the service deletes its sessions and leaves the shared accesses alone
+    `[OAXE11]`, `[OAXE12]`, `[OAXE17]`, `[OAXE21]`, `[OAXE24]`. The sessions of a client
+    bound to one account hang on that account's grant: the grant deleted ends them and the
+    sessions derived from them at once, a narrowing re-cuts them at once, and a revoke,
+    suspension or purge of the client or a suspension of the account applies as to any
+    session; the binding itself outlives the grant (nobody else takes the client meanwhile)
+    and only the operator's `unbind` releases it `[CCG6]`, `[CCG7]`, `[CCG8]`, `[CCB8]`. A
+    relationship-reach access on a counterparty's account ends with the consent, is narrowed
+    with the grant, is deleted when the counterparty turns reach off and when the access or
+    grant that reached it is deleted, expires or loses the feature permission or the anchor
+    that covered the relationship; a delete the counterparty's core did not take is retried,
+    and every path only shortens a lifetime of two hours at most `[RSW1A]`, `[RSW3A]`,
+    `[RAS6A]`, `[RSW4A]`, `[RSW4B]`, `[RSW4C]`, `[RSW4D]`, `[RSW6]`, `[RSW8]`. **Revocation,
+    refresh and client tombstones (open-pryv.io 2.0.0-rc.102, `246f648c`, `a04cba2d`).**
+    Access tokens of the `client_credentials` grant issued from that release on can be
+    revoked at `/oauth2/revoke` and read `active` at `/oauth2/introspect`; before, a
+    revocation answered `200` while the token kept working until it expired
+    (`oauth.accessTokenTTL`, 1 h by default), and introspection answered `active: false`.
+    Tokens issued before the release stay so until they expire `[CCIX1]`, `[CCRV1]`,
+    `[CCRV2]`. A revocation of a token that lives on another core answers `421 wrong_core`,
+    never `200` with nothing revoked `[RVWC1]`. A refresh of a DPoP-bound chain without the
+    chain's key (no proof, or a proof by another key) is refused (`400 invalid_dpop_proof`)
+    without spending the refresh token: it used to consume it, so a holder of a leaked
+    refresh token without the key could make the legitimate client's next refresh read as a
+    reuse and end the user's grant `[RTDP1]`, `[RTDP2]`, `[DPT06]`. A refresh whose new
+    token cannot be written gives the consumed token back and removes the access it minted
+    (`500 server_error`, the client retries), and a code exchange that fails after the code
+    was consumed removes the access minted at consent `[RTSF1]`, `[ACTH1]`. A client revoke
+    tombstone that cannot be read (not JSON, or no positive `revokedAt`) now refuses every
+    token of the client until an operator rewrites or removes it, and is kept by the
+    pruning; before, it refused nothing and was pruned `[CRTB1]`. **Modification and removal
+    of cross-account access (open-pryv.io 2.0.0-rc.100).** Removing a relationship or a
+    membership whose access was updated works by the id the API gives it, and narrowing a
+    membership removes the accesses outside it (merged on master `08401ce4`; both failed on
+    earlier releases, see `gdpr.Art.7` and `hipaa-security.164.308(a)(3)(ii)(C)`) `[CSER1]`,
+    `[CSERG2]`. A scope update narrows what the counterparty made through the grant, deletes
+    what is left with nothing and re-scopes the webhooks made with it `[CSERG6]`, `[CSER9]`;
+    it is a version of the access, with its writer `[CSER6]`, and two updates of one access
+    at the same time can no longer both be written under one version: the second is refused
+    whole (`409 stale-resource`) `[ACVR1]`, `[CSER11]` (merge `aecfef5a`). From open-pryv.io
+    2.0.0-rc.102 (`099ee44e`, `0c49c480`) a scope update or an accept re-run by the retry
+    loop is judged against the access that wrote it, as that access is then, and a scope
+    update keeps the grant's forced streams `[HARP1]` to `[HARP3]`, `[ZKRW1]`, `[ZKRW2]`,
+    `[ZKFS1]` to `[ZKFS3]`; a removal received from the counterparty whose delete failed is
+    retried until the accesses are gone, where the counterparty's token stayed valid before
+    `[ZKIR1]` to `[ZKIR3]` (see `gdpr.Art.7`). Expiry removes derived access too: a `shared`
+    access managed by an app access can no longer outlive it (it inherits the app access's
+    expiry at creation, clearing that expiry is refused, and authentication refuses a
+    never-expiring shared access once its app access has expired, `5d609bfa`), and a webhook
+    stops firing and becomes `inactive` once its access has expired (`3394b95f`), both in
+    open-pryv.io 2.0.0-rc.23. **Delegate-account access removal.** Account delegation
+    (`open-pryv.io/components/delegation/`) is a deliberately BROAD, owner-equivalent grant,
+    so where least privilege matters choose a scoped `app` / `shared` access instead;
+    delegation is for the "act as the account holder" case. What CC6.3 relies on where full
+    delegation IS used is the removal + review half: each delegate's actions are audited per
+    delegate on the controlled account (same-core + cross-core), and removal is
+    authoritative and reserved to the account holder, a delegate can never remove a
+    delegation, and detach is gated on a genuine login of the controlled account (a personal
+    token with no forge-protected delegation marker). See `context/delegation-model.md`.
+    Least privilege also holds for apps a delegate authorizes on the controlled account:
+    they receive a scoped `app` access with the permissions they requested, never the
+    owner-equivalent token. Such an access can be modified or revoked by the account holder
+    or the delegate, and revoked by the app itself, like any app access (revocation cascades
+    to what the app created) `[DCH06]`, `[DCH08]`, `[DCH09]`, and is removed automatically
+    when the delegation is removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
   HDS: implemented (effort saved: high)
     Least privilege is native to the HDS-operated platform: an access carries only the
     per-stream, per-level permissions it needs, so a credential cannot touch out-of-scope
@@ -955,6 +1302,17 @@ HDS's own position on SOC 2:
     before and after, and kept as an audit row where `audit.onUserDelete: keep`
     (`[ADSW17]`); an erasure interrupted halfway is completed at a later pass (`[ADSW19]`),
     and `maxDeletionsPerPass` caps a pass (`[ADSW12]`). The backup reach above is unchanged.
+    From open-pryv.io 2.0.0-rc.91, under `keep`, every destruction of an account (not only a
+    scheduled one) also writes `account.deleted` in the kept trail before any data goes
+    (who, the trigger; ids and fixed words only) `[AADL1]`, `[AADL4]`, `[AADL6]`; the
+    scheduled erasure's own row no longer holds the username `[ADSW17]`. Platform records
+    outlive the account by default (open-pryv.io 2.0.0-rc.97; where you turn on the managed
+    store). Managed data your platform keeps in an account is retained at its deletion under
+    a retention record (`managedStorage.onUserDelete: keep`, the default), still protected
+    (read only through administration routes with `managedStorage:read`) until you purge it
+    or `managedStorage.retentionDays` expires it; each purge is recorded in the core's
+    platform trail `[MGD1]`, `[MGN5]`, `[MGN6]`, `[MGW1]`, `[MGW3]`. `erase` destroys it
+    with the account `[MGD9]`. Set the period your objectives require. See gdpr.Art.17.
   HDS: configurable (effort saved: medium)
     Logical destruction is per-user on the HDS-operated platform: account deletion removes a
     user's data from the live store, and event- and stream-level deletion cover per-record
@@ -991,8 +1349,13 @@ HDS's own position on SOC 2:
     127.0.0.1) and your reverse proxy terminates TLS. Inter-core Raft traffic runs over mTLS
     on a private CA once `bin/bootstrap.js` has written `storages.engines.rqlite.tls`
     (default `tls: null`, plain TCP), separating the control plane from the user-facing
-    plane. Edge controls (WAF, firewall, rate limiting) sit in your reverse proxy by design,
-    see context/rate-limiting-and-dos-protection.md.
+    plane. From open-pryv.io 2.0.0-rc.93 (opt-in on existing platforms, turned on for new
+    installs made by `bin/init.js`), the platform database HTTP API requires credentials
+    once `storages.engines.rqlite.auth.password` is set, and `cluster.peerKey` with
+    `cluster.peerAuth: signed` or `signed-only` replaces the admin key on the calls between
+    cores by a signature bound to the destination, the route, the body and the time (see
+    `iso-27001.A.8.20`). Edge controls (WAF, firewall, rate limiting) sit in your reverse
+    proxy by design, see context/rate-limiting-and-dos-protection.md.
     Detail: The boundary also holds outbound (open-pryv.io 2.0.0-rc.56): a URL supplied by a
     counterparty cannot make Pryv call inside your network. Cross-account deliveries, chat,
     revocations, scope updates, delegation and OAuth revocation notices are refused, before
@@ -1003,14 +1366,30 @@ HDS's own position on SOC 2:
     same guard covers the key sets (`jwks_uri`, rc.70) and client metadata documents (rc.74)
     Pryv fetches for OAuth2 clients, https only, size, time and per-host bounded
     `[OCMD03B]`, `[OCMD03G]`, `[OCMD03H]`; a host you list in `cmc.allowedPrivateHosts` is
-    allowed for them too. Inbound, adapter routes (open-pryv.io 2.0.0-rc.73, off unless
-    `adapterRoutes` is set) open `/adapter/<name>/…` on every host the core serves and
-    forward it to a sidecar you run, without authentication, CORS, audit or rate limiting by
-    the core: the sidecar is part of your boundary and must authenticate every request, and
-    its port must stay closed to the outside. The core refuses traversal paths, caps bodies
-    and idle time, sets the forwarding headers itself, and since rc.75 names the addressed
-    account in `X-Adapter-Name` / `X-Adapter-Base` (client copies removed) or answers `421`
-    for an account of another core `[ADRI03]`, `[ADRI06]`, `[ADRI09]`, `[ADRU3]`, `[ADRU4]`.
+    allowed for them too. From open-pryv.io 2.0.0-rc.100 so does the read of a consent offer
+    by the OAuth2 authorization endpoint (merge `aecfef5a`) `[OFRR1]`, and you can close the
+    boundary to named platforms with `cmc.allowedPeerHosts` (off by default, merge
+    `75f08e4d`): nothing is read from, taken from or delivered to another one, revocations
+    excepted `[CAPHD]`, `[CAPHE]`, `[CAPHF]`. Webhook calls leaving the boundary are signed
+    from the release open-pryv.io 2.0.0-rc.90: a per-webhook secret, returned once by
+    `webhooks.create` and replaced by `webhooks.rotateSecret`, keys a `Pryv-Signature`
+    HMAC-SHA256 of a timestamp and the body, so the receiving systems can refuse calls from
+    anyone else `[WHSG2]`, `[WHSR1]`. Rotation follows the rules of `webhooks.update`
+    (another app's access and a delegate barred from the webhook's full URL are refused)
+    `[WHSR2]`, `[WHSR3]`; webhooks created earlier stay unsigned until rotated `[WHSG6]`.
+    From open-pryv.io 2.0.0-rc.100 (master `5908be7f`) a delegate's personal access may
+    update, delete or test only the webhooks it created (those of the accesses it created),
+    so it cannot point the owner's webhooks at another receiver: `403 forbidden` on the
+    owner's `[ADCR12]`, `[DPRN3]`. From open-pryv.io 2.0.0-rc.94 the secret is stored
+    sealed, bound to the account; a webhook whose secret does not open makes no call until
+    rotated. Inbound, adapter routes (open-pryv.io 2.0.0-rc.73, off unless `adapterRoutes`
+    is set) open `/adapter/<name>/…` on every host the core serves and forward it to a
+    sidecar you run, without authentication, CORS, audit or rate limiting by the core: the
+    sidecar is part of your boundary and must authenticate every request, and its port must
+    stay closed to the outside. The core refuses traversal paths, caps bodies and idle time,
+    sets the forwarding headers itself, and since rc.75 names the addressed account in
+    `X-Adapter-Name` / `X-Adapter-Base` (client copies removed) or answers `421` for an
+    account of another core `[ADRI03]`, `[ADRI06]`, `[ADRI09]`, `[ADRU3]`, `[ADRU4]`.
   HDS: implemented (effort saved: high)
     The external boundary is the TLS-terminating HTTPS API HDS operates: TLS in transit with
     automated certificate renewal, token-gated access on every request, and no plaintext
@@ -1240,12 +1619,16 @@ HDS's own position on SOC 2:
   PRYV PLATFORM: facilitated (mode: evidence)
     Pryv contributes the technical halves of incident response: detection + scoping (audit +
     observability) and containment (accesses.delete revokes a compromised credential
-    immediately). The external intake channel for substrate-vulnerability reports is
-    published in `SECURITY.md` (coordinated disclosure policy: private GHSA flow +
-    `security-dev@` mailbox + SLA + scope + safe harbor; private vulnerability reporting
+    immediately). From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`) the audit
+    records the analysis relies on are hash-chained and checked offline with
+    `bin/audit-chain.js verify` before you rely on them `[ACV01]`, `[ACVU1]`, `[ACCL1]`;
+    hash-only by default (not proof against someone who can write the store and recomputes
+    the chain), stronger with the checkpoint key `[ACKP1]` and anchor copy you configure
+    (see `iso-27001.A.5.24`). The external intake channel for substrate-vulnerability
+    reports is published in `SECURITY.md` (coordinated disclosure policy: private GHSA flow
+    + `security-dev@` mailbox + SLA + scope + safe harbor; private vulnerability reporting
     enabled on the published repositories). The incident-response program itself, roles,
     escalation, communications, lessons-learned, is yours to define and rehearse.
-    PLANNED (feature, impact low): Chained / signed audit log strengthens forensic evidence during incident analysis (F:Evidence Med → High)
   HDS: facilitated (effort saved: medium) (mode: evidence)
     The platform contributes the technical halves of incident response: detection and
     scoping (audit log plus monitoring) and containment (immediate revocation of a
@@ -1487,7 +1870,12 @@ HDS's own position on SOC 2:
     rollback plan to an earlier release starts a new backup chain in a new directory. The
     same release checks every file of a run against the run's manifest before restoring it,
     optionally verifies an Ed25519 signature per run, and no longer leaves an account
-    half-restored after a failed restore; see `iso-27001.A.8.13`.
+    half-restored after a failed restore; see `iso-27001.A.8.13`. One open-pryv.io
+    2.0.0-rc.103 change to plan for: `bin/backup.js` stops with exit 1 on an unknown option
+    or a `--user` without its value, where it exited 0 or ran on every account; check the
+    arguments of your scheduled backup jobs. The same release keeps the backup after a
+    restore with `--delete-on-success` / `--move-on-success` unless the restore fully
+    succeeded; see `iso-27001.A.8.13`.
   HDS: facilitated (effort saved: high) (mode: infrastructure)
     The platform ships per-user backup and restore and a replicated multi-core topology, and
     HDS operates these with cluster-replicated TLS so a surviving core stays user-facing.
@@ -1664,12 +2052,14 @@ HDS's own position on SOC 2:
   Anchor: https://compliance.datasafe.dev/soc2.html#req-pi1-2
   PRYV PLATFORM: facilitated (mode: primitive)
     Input accuracy is enforced structurally at ingest: events.create and events.update run
-    every payload through the event type's JSON Schema (ajv-draft-04), unknown types and
-    schema violations are rejected with HTTP 400, no silent truncation or downgrade. This is
-    the structural-accuracy layer; semantic accuracy (is this the *right* blood-pressure
-    reading) stays in your application. Tighten structural strictness by declaring
-    min/max/pattern in a custom catalogue, see
-    context/data-accuracy-structural-vs-semantic.md.
+    the payload of every catalogue type through its JSON Schema (ajv-draft-04); schema
+    violations are rejected with HTTP 400, no truncation. A type outside the catalogue is
+    accepted with any content [ETD1]: restricting inputs to declared types is a control of
+    yours, in the app. This is the structural-accuracy layer; semantic accuracy (is this the
+    *right* blood-pressure reading) stays in your application. Tighten structural strictness
+    by declaring min/max/pattern in a custom catalogue, see
+    context/data-accuracy-structural-vs-semantic.md. **Correction (2026-11-25):** an earlier
+    version said unknown types are rejected; effort saved lowered from medium to low.
   HDS: facilitated (effort saved: medium) (mode: primitive)
     Input accuracy is enforced structurally at ingest on the HDS-operated platform: every
     payload is validated against its event-type schema and schema violations are rejected
@@ -1698,17 +2088,19 @@ HDS's own position on SOC 2:
   Anchor: https://compliance.datasafe.dev/soc2.html#req-pi1-3
   PRYV PLATFORM: facilitated (mode: primitive)
     Pryv's processing model is deterministic + attributable: the audit log is append-only by
-    convention of its write path (no hash chain, see `proposals/audit-log-chaining.md`), an
-    access keeps every previous version, events.update snapshots the prior state of an event
-    into version history only with `versioning.forceKeepHistory: true` (the default keeps no
-    event history; see `context/event-history.md`), and every mutation is authorised by the
-    permission model and recorded in the audit log. Concurrent writes do not silently drop
-    data: since open-pryv.io 2.0.0-rc.38 (merge `461f3c4c`) an update, a trash (a
-    shared-secret event excepted) or an attachment deletion is applied onto the event as
-    stored at write time (atomically on the built-in PostgreSQL and SQLite stores), so a
-    top-level field written meanwhile and not changed by the request is kept, server-written
-    processing status included `[ESR1]`, `[ESR4]`, `[ESR5]`, `[ESR6A]`. The business-logic
-    processing your application performs on top is your control responsibility.
+    convention of its write path, and from open-pryv.io 2.0.0-rc.108 hash-chained
+    (`audit-chain` primitive: hash-only by default, checkpoints and anchor yours to
+    configure), an access keeps every previous version, events.update snapshots the prior
+    state of an event into version history only with `versioning.forceKeepHistory: true`
+    (the default keeps no event history; see `context/event-history.md`), and every mutation
+    is authorised by the permission model and recorded in the audit log. Concurrent writes
+    do not silently drop data: since open-pryv.io 2.0.0-rc.38 (merge `461f3c4c`) an update,
+    a trash (a shared-secret event excepted) or an attachment deletion is applied onto the
+    event as stored at write time (atomically on the built-in PostgreSQL and SQLite stores),
+    so a top-level field written meanwhile and not changed by the request is kept,
+    server-written processing status included `[ESR1]`, `[ESR4]`, `[ESR5]`, `[ESR6A]`. The
+    business-logic processing your application performs on top is your control
+    responsibility.
   HDS: facilitated (effort saved: medium) (mode: primitive)
     The platform's processing model is deterministic and attributable: writes are authorised
     by the permission model, updates snapshot the prior state into version history, and
@@ -1740,8 +2132,10 @@ HDS's own position on SOC 2:
     serialisations; the audit log carries an integrity checksum of the affected event when a
     method mutates one, so output can be tied back to a verified state. Webhooks notify
     subscribers of change (signal-only, the receiver fetches the authoritative state via
-    authenticated GET, so the delivered output is always the current canonical value).
-    Delivery SLAs to your end recipients are your specification.
+    authenticated GET, so the delivered output is always the current canonical value); from
+    open-pryv.io 2.0.0-rc.90 each call is signed with a per-webhook secret, so the receiver
+    can check where it comes from (see context/webhooks-signal-only.md). Delivery SLAs to
+    your end recipients are your specification.
   HDS: facilitated (effort saved: low) (mode: primitive)
     Output delivery from the HDS-operated platform is deterministic: reads return canonical
     serialisations of the current authoritative state, and change notifications signal
@@ -1772,18 +2166,20 @@ HDS's own position on SOC 2:
     `versioning.forceKeepHistory: true` (off by default), the audit log carries the
     integrity hash of each event as created or updated (integrity is on by default), and
     backup-restore provides a recoverable copy. Together these give an accuracy +
-    completeness signal for stored data. Tamper-evidence on the audit log itself (hash
-    chaining) is a future primitive, see the CC7.4 chain proposal. The recoverable copy is
-    complete for high-frequency series only from open-pryv.io 2.0.0-rc.34 (earlier operator
-    backups held no series data); the backup and restore round trip is tested (`[BKSR]`,
-    `[BKEV]`). Incremental backups are complete from 2.0.0-rc.51: before it an incremental
-    run overwrote the full backup it continued and missed changes made while the previous
-    run was in progress; since then each run is kept next to the full backup and the restore
-    replays the whole chain `[BKC1]`, `[BKC2]`, `[BKC3]`. Since 2.0.0-rc.86 each run's
-    manifest lists every file with its size and hash, and a restore refuses a run with a
-    file added, removed, changed or cut short, so the recoverable copy is checked for
-    completeness and accuracy before it is used; `--inspect --verify-files` runs the same
-    check without restoring `[BKSM1]`, `[BKSM2]`, `[BKIS3]`.
+    completeness signal for stored data. Tamper-evidence on the audit log itself comes with
+    open-pryv.io 2.0.0-rc.108: the `audit-chain` primitive (hash-only by default; signed
+    checkpoints and an anchor copy are yours to configure; see
+    `hipaa-security.164.312(c)(2)`). The recoverable copy is complete for high-frequency
+    series only from open-pryv.io 2.0.0-rc.34 (earlier operator backups held no series
+    data); the backup and restore round trip is tested (`[BKSR]`, `[BKEV]`). Incremental
+    backups are complete from 2.0.0-rc.51: before it an incremental run overwrote the full
+    backup it continued and missed changes made while the previous run was in progress;
+    since then each run is kept next to the full backup and the restore replays the whole
+    chain `[BKC1]`, `[BKC2]`, `[BKC3]`. Since 2.0.0-rc.86 each run's manifest lists every
+    file with its size and hash, and a restore refuses a run with a file added, removed,
+    changed or cut short, so the recoverable copy is checked for completeness and accuracy
+    before it is used; `--inspect --verify-files` runs the same check without restoring
+    `[BKSM1]`, `[BKSM2]`, `[BKIS3]`.
   HDS: facilitated (effort saved: medium) (mode: storage)
     Storage integrity on the HDS-operated platform rests on event version history (prior
     states preserved), the per-user audit log (every change attributed), and operational
@@ -1793,12 +2189,13 @@ HDS's own position on SOC 2:
     production scale per region.
     Detail: Stored data is protected against silent loss by versioning and by the audit
     trail of every mutation, and against destruction by the backup path HDS operates.
-    Tamper-evidence on the audit log itself (hash chaining) is a future platform primitive.
-    The per-region production restore drill has not been run, so the recoverable-copy half
-    is provisioned rather than proven. HDS documents the integrity posture; the implementer
-    owns the surrounding storage-control procedure.
+    Tamper-evidence on the audit log itself (hash chaining) has shipped in the platform and
+    is on by default in the release HDS runs, but is not yet part of HDS's documented
+    evidence, so it is not claimed here. The per-region production restore drill has not
+    been run, so the recoverable-copy half is provisioned rather than proven. HDS documents
+    the integrity posture; the implementer owns the surrounding storage-control procedure.
     Evidence: internal:hipaa/policies/integrity, internal:hipaa/procedures/data-backup-plan
-    PLANNED (platform, impact medium): A hash-chained (tamper-evident) audit log is queued upstream; the tamper-evidence half of this row becomes claimable after it ships and HDS deploys it.
+    PLANNED (platform, impact medium): A hash-chained (tamper-evident) audit log shipped upstream in open-pryv.io 2.0.0-rc.108 and is on by default in the release HDS runs; the tamper-evidence half of this row becomes claimable once HDS documents and verifies it.
   IMPLEMENTER [service-organization] coverage: documented
     applies_when: always
     Document your storage-integrity controls and retention, and assess the verified-backup
@@ -1995,7 +2392,11 @@ HDS's own position on SOC 2:
     `dryRun: true` lets you measure a preset before arming it (`[ADSW13]`). Retention of
     records inside an account (events, streams) stays your scheduled job, which is why the
     row stays facilitated. When you attest P4.2, the preset's period is part of your stated
-    retention policy.
+    retention policy. From open-pryv.io 2.0.0-rc.106, an opt-in grace
+    (`account.autoDeletion.suspension.graceDays`, default 0) suspends a due account (locked,
+    no access reads it) and erases it that many days later unless its holder reactivates it
+    `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is then the period plus the
+    grace. The dry run and the per-pass cap cover the suspensions too `[ASUS8]`, `[ASUS9]`.
   HDS: facilitated (effort saved: low) (mode: storage)
     Retention metadata (period, basis, scheduled disposal date) can ride on each record so
     it carries its own retention contract, but the platform ships no automatic expiry
@@ -2192,7 +2593,14 @@ HDS's own position on SOC 2:
     each recipient used its grant, not a substitute for the per-call record, which stays the
     audit log. Since rc.86 `audit.getSummary` gives the owner the same audit log counted per
     hour, day or week for chosen accesses `[ASM2]`, `[ASM3]`: when each recipient used its
-    grant, still a summary of the record.
+    grant, still a summary of the record. From open-pryv.io 2.0.0-rc.111 three more
+    disclosure paths are recorded in the subject's trail: a shared access traded by a
+    service for a session of its resource server (`oauth.token.access_exchanged`, naming the
+    service, the shared access and the session) `[OAXE21]`; the sessions a client bound to
+    one account obtains without the user present (`oauth.token.issued.client_credentials`,
+    `bound: true`) `[CCG11]`; and, on a counterparty's account, the create of each
+    relationship-reach access, naming the requesting account and its application, the
+    requesting account recording `cmc.reach.minted` and `cmc.reach.reused` `[RAS10]`.
   HDS: implemented (effort saved: high)
     Every disclosure is a read against a shared access, and the per-user audit log records
     each invocation with the access identity that made it — a complete, attributable record
@@ -2318,8 +2726,11 @@ HDS's own position on SOC 2:
     compromised access to the user + data it touched. The shipped `bin/breach-scope.js`
     (accessId → user reverse-index + audit `recordCount` + `scopedStreamIds` query scope)
     automates "who was affected, how many records, which streams in scope" in one command.
-    Drafting and sending the notifications within the regulatory deadline is your process.
-    PLANNED (feature, impact low): Chained audit log raises forensic confidence in the breach-scope determination
+    From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`) the audit records that
+    scope rests on are hash-chained and checked offline with `bin/audit-chain.js verify`
+    `[ACV01]`, `[ACCL1]`: hash-only by default, stronger with the checkpoint key `[ACKP1]`
+    and anchor copy you configure (see `hipaa-breach.164.414`). Drafting and sending the
+    notifications within the regulatory deadline is your process.
   HDS: facilitated (effort saved: medium) (mode: evidence)
     The platform supplies the scoping evidence a breach notice needs — the audit log ties a
     compromised access to the users and data it touched — and HDS operates the monitoring

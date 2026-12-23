@@ -284,7 +284,7 @@ same multi-aspect technical baseline as for GDPR Art. 32: TLS
 in transit (letsEncrypt-integration); operator-side at-rest
 encryption; AES-256-GCM for at-rest operator secrets; stream-
 scoped permissions; MFA; multi-core HA via rqlite;
-`bin/backup.js` restoration. The OPDP minimum-requirements
+`bin/backup.js` restoration. The DPO minimum-requirements
 detailing remains the operator's compliance verification work.
 </p>
     </div>
@@ -521,7 +521,7 @@ breach of data security as quickly as possible (al. 3).
 GDPR Art. 33: the shipped `bin/breach-scope.js` toolchain +
 audit data + access-version chain let you scope the breach
 (which subject, which streams in scope, by which access).
-The Swiss-specific point: revFADP Art. 24 says &quot;as soon as
+The Swiss-specific point: revFADP Art. 24 says &quot;as quickly as
 possible&quot; rather than GDPR's 72-hour hard cap, but the FDPIC
 2025-02-06 guideline still expects &quot;immediately&quot; for high-risk
 breaches. Plan your incident-response cadence to match either
@@ -606,12 +606,13 @@ and any automated decisions.
       <p>Same implementation as GDPR Art. 15: subject holding a personal
 token reads everything via the standard Pryv API (events, streams,
 accesses with history, audit, attachments) in the canonical
-data-types JSON shape. revFADP Art. 25 §2 lists an extended
-minimum-information set (purpose, categories, recipients,
-retention, source, automated decisions), same artefacts as
-GDPR + a Swiss-specific &quot;source&quot; duty that maps to
-`event.clientData.source` when data wasn't from the subject
-directly.
+data-types JSON shape. revFADP Art. 25 para. 2 lists the minimum
+information (controller identity, the data as such, purpose,
+retention, source, automated decisions, recipients and
+disclosure abroad), the same artefacts as GDPR Art. 15: the
+&quot;source&quot; item maps to `event.clientData.source` when data wasn't
+from the subject directly, the disclosure-abroad item to the
+basis recorded under `Art.16` / `Art.17`.
 </p>
     </div>
     <div class="layer hds">
@@ -672,7 +673,7 @@ transmitted to another controller where feasible.
       <div class="lh">Pryv platform <span class="b implemented">implemented</span> </div>
       <p>Same implementation as GDPR Art. 20: `events.get` + `streams.get`
 return canonical JSON validated against `data-types` schemas.
-For controller-to-controller transmission (§2), the CMC capability-
+For controller-to-controller transmission (para. 2), the CMC capability-
 access flow mints a URL the receiving controller can read; no
 operational lift on the subject's side.
 </p>
@@ -739,11 +740,14 @@ of public life relating to their public activities.
   <div class="layers">
     <div class="layer pryv">
       <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
-      <p>Same pattern as GDPR Art. 6,
-justification basis is recorded on the access's
-`clientData.legal_basis` (Swiss-specific vocabulary drawn from
-Art. 30 §2 list). Determination of which basis applies is your
-editorial / legal judgement.
+      <p>Same approach as GDPR Art. 6 / Art. 9:
+legal-ground determination is your programmatic decision; Pryv
+preserves the cited ground per access in
+`access.clientData.legal_ground` so the justification travels
+with the technical authorization and lives in the audit trail.
+The Swiss-specific grounds (consent, law, overriding interest and
+the Art. 31 para. 2 list) drive the vocabulary your implementer
+uses for the `legal_ground` values.
 </p>
     </div>
     <div class="layer hds">
@@ -862,9 +866,10 @@ a foreign data protection authority (al. 2).
       <p>The `data-residency` primitive is the technical control here:
 bind each subject's data to a hosting whose jurisdiction matches
 your transfer regime. For CH data, route subjects to a CH
-hosting and Art. 34 is moot (no disclosure abroad). For
-legitimate transfers (e.g., CH → EU with adequacy + appropriate
-safeguards), the per-user `hosting` field exposes which
+hosting and Art. 16 is moot (no disclosure abroad). For
+legitimate transfers (e.g., CH → EU under the Federal Council's
+adequacy decision, or elsewhere with Art. 16 para. 2 guarantees),
+the per-user `hosting` field exposes which
 jurisdiction the data sits in, recoverable for audit.
 </p>
     </div>
@@ -928,8 +933,8 @@ provided for by law.
       <p>Exception-based transfers
 require recording the legal basis. Pryv pattern: the access
 authorising the disclosure carries the exception type in
-`clientData.transfer_exception` (e.g., `&quot;art_35_consent&quot;`,
-`&quot;art_35_contract&quot;`); the audit row at disclosure time anchors
+`clientData.transfer_exception` (e.g., `&quot;art_17_consent&quot;`,
+`&quot;art_17_contract&quot;`); the audit row at disclosure time anchors
 the exception to the specific event(s) transferred.
 </p>
     </div>
@@ -983,9 +988,9 @@ procedures.
       <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Your Pryv deployment is
 fully in scope as automated processing of personal data. The
-&quot;purely personal use&quot; exception (§2 §1 lit a) doesn't reach a
-hosted Pryv deployment where you act as operator / controller
-for others.
+&quot;exclusively for personal use&quot; exception (Art. 2 para. 2 lit. a)
+doesn't reach a hosted Pryv deployment where you act as operator
+/ controller for others.
 </p>
     </div>
     <div class="layer hds">
@@ -1032,7 +1037,7 @@ initiated abroad.
 depends on whether processing affects CH data subjects, not on
 where infrastructure lives. Pryv's data-residency primitive lets
 you bind subjects to CH hostings explicitly when CH jurisdiction
-is the chosen regime, see Art. 34 for the cross-border transfer
+is the chosen regime, see Art. 16 for the cross-border transfer
 side.
 </p>
     </div>
@@ -1084,8 +1089,16 @@ sets out what can justify a breach.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b none">—</span> </div>
-      <p><span class="muted">— not covered by the platform layer —</span></p>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
+      <p>This is the private-law core of the Swiss regime: a breach is
+unlawful unless justified under Art. 31. Pryv helps you keep
+out of the listed breach cases: stream-scoped `permissions`
+decide which third party can read which data (so sensitive
+streams are disclosed only through an access you minted), and
+revoking or narrowing an access is how you honour a subject's
+express wish to stop a disclosure. Whether a given processing
+breaches personality rights is your legal judgement.
+</p>
     </div>
     <div class="layer hds">
       <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">CH</span> </div>
@@ -1183,8 +1196,13 @@ controller may instead consult its data protection officer under Art. 10
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b none">—</span> </div>
-      <p><span class="muted">— not covered by the platform layer —</span></p>
+      <div class="lh">Pryv platform <span class="b out-of-scope">out-of-scope</span> </div>
+      <p>The consultation is your procedural step as controller, taken on
+the back of your Art. 22 assessment; no software role. The
+technical evidence the FDPIC or your data protection officer
+will ask for is what `Art.22` already describes (as for GDPR
+Art. 36).
+</p>
     </div>
     <div class="layer hds">
       <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">CH</span> </div>
@@ -1233,8 +1251,9 @@ requires it, or where the request is manifestly unfounded.
       <p>When a controller invokes
 Art. 26 to restrict / refuse / defer a DSAR, the rationale is
 recorded as a `dsar/restricted` event on a designated stream
-with `clientData.art26_basis` capturing the §1 letter (a / b /
-c). Audit log anchors the decision in time. Whether a given
+with `clientData.art26_basis` capturing the paragraph and letter
+relied on (para. 1 lit. a-c, or para. 2 lit. a). Audit log anchors
+the decision in time. Whether a given
 restriction is justified is the controller's legal judgement.
 </p>
     </div>
@@ -1330,9 +1349,10 @@ authorisation (al. 3).
       <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Same pattern as GDPR Art. 28:
 when the Pryv operator is a processor distinct from the
-controller, the DPA + sub-processor list are the operator's
-contractual artefacts. Pryv's audit log enforces &quot;only as
-instructed&quot; demonstrability; the observability-provider
+controller, the processing agreement + sub-processor list are the
+operator's contractual artefacts. Pryv's audit log supports
+demonstrating that processing stays within what the controller
+may do; the observability-provider
 primitive is the sole built-in subprocessor candidate (default
 disabled).
 </p>
@@ -1441,11 +1461,15 @@ processing poses a low risk; content parallels GDPR Art. 30.
       <div class="lh">Pryv platform <span class="b implemented">implemented</span> </div>
       <p>Same primitive-set mapping as GDPR Art. 30: access + clientData
 + audit + CMC + data-residency form the technical register
-substrate. Swiss-specific note: the SME exception (Ordinance on
-Data Protection) drops register obligation for companies &lt; 250
-personnel processing low-risk data. The register substrate is
-available regardless; whether it's required is operator-side
-legal judgement.
+substrate. Swiss-specific note: under Art. 24 of the Data
+Protection Ordinance (DPO, SR 235.11), undertakings and other
+private organisations with fewer than 250 employees on 1 January,
+and natural persons, are exempt from the record unless they
+process sensitive personal data on a large scale or carry out
+high-risk profiling. A deployment processing health data at scale
+therefore stays under the record duty whatever its headcount. The
+register substrate is available regardless; whether it's required
+is operator-side legal judgement.
 </p>
     </div>
     <div class="layer hds">
@@ -1505,7 +1529,7 @@ the Article lists.
       <div class="lh">Pryv platform <span class="b out-of-scope">out-of-scope</span> </div>
       <p>Exception-applicability is the controller's legal judgement; no
 software role. Where the exception applies, the controller's
-reasoning is documentable in `account.clientData.art17_basis`
+reasoning is documentable in `account.clientData.art20_basis`
 for auditor questions.
 </p>
     </div>
@@ -1636,8 +1660,14 @@ exercise their rights (al. 3).
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b none">—</span> </div>
-      <p><span class="muted">— not covered by the platform layer —</span></p>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
+      <p>Applies only when you are a foreign controller that had to
+appoint a representative (Art. 14). The record the representative
+keeps has the content of Art. 12 para. 2, so the same register
+substrate (access + clientData + audit + data-residency) feeds
+it. Appointing the representative and handing the record over
+stay with you.
+</p>
     </div>
     <div class="layer hds">
       <div class="lh">HDS <span class="b out-of-scope">out-of-scope</span> <span class="rg">CH</span> </div>
@@ -1678,8 +1708,14 @@ limit the right to information under Art. 26 al. 1 and 2.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b none">—</span> </div>
-      <p><span class="muted">— not covered by the platform layer —</span></p>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
+      <p>Same pattern as Art. 26: when you refuse, restrict or delay a
+portability request, record the reason as an event on a
+designated stream (e.g. `dsar/restricted` with the Art. 26
+letter relied on in `clientData`); the audit log anchors the
+decision in time. Whether the restriction is justified is your
+legal judgement.
+</p>
     </div>
     <div class="layer hds">
       <div class="lh">HDS <span class="b out-of-scope">out-of-scope</span> <span class="rg">CH</span> </div>

@@ -312,11 +312,11 @@ tracking reports.
   <div class="layers">
     <div class="layer pryv">
       <div class="lh">Pryv platform <span class="b implemented">implemented</span> </div>
-      <p>Every API call is captured by Pryv's per-user audit log; the
-`audit.get` method exposes it for periodic review. Observability
+      <p>API calls on an account are captured by Pryv's per-user audit log;
+the `audit.get` method exposes it for periodic review. Observability
 (opt-in telemetry emitter) gives system-level activity reports for
-the infrastructure side. The &quot;regular review&quot; cadence is your written
-procedure.
+the infrastructure side; from open-pryv.io 2.0.0-rc.90 it also reports how many audit records could not be
+written. The &quot;regular review&quot; cadence is your written procedure.
 </p>
     </div>
     <div class="layer hds">
@@ -773,7 +773,7 @@ are operator-side procedure.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl low" title="Upstream reference reverse-proxy rate-limiting configurations would add an enforcement companion to login monitoring on the authentication endpoints, once shipped and adopted in the HDS deployment. — upstream: proposals/rate-limiting-recipes.md">⏳ platform</span></div>
+      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl low" title="Upstream reference reverse-proxy rate-limiting configurations (published 2026-10-05) would add an enforcement companion to login monitoring on the authentication endpoints, once adopted in the HDS deployment. — upstream: proposals/rate-limiting-recipes.md">⏳ platform</span></div>
       <p>Authentication and login-failure events are captured in the per-user
 audit log, and reverse-proxy and host auth logs are retained on HDS
 infrastructure. Review is quarterly and manual: automated login-anomaly
@@ -822,13 +822,13 @@ you operate.
 namespace, and hds configures password rules and offers a second
 authentication factor on top. hds operates and documents the resulting
 password-management posture.
-" data-planned="1">
+" data-planned="0">
   <h3><code>164.308(a)(5)(ii)(D)</code> Password management — Addressable <span class="draft">draft</span></h3>
   <p class="text">Implement procedures for creating, changing, and safeguarding passwords.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b configurable">configurable</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467852&amp;issue=pryv%7Copen-pryv.io%7C78" title="Reference TOTP / WebAuthn plugins reduce dependence on SMS-OTP for the second factor">⏳ enhancement</a></div>
+      <div class="lh">Pryv platform <span class="b configurable">configurable</span> </div>
       <p>Pryv stores credentials on a privileged `system-stream`, separate
 from ordinary content. Password rules (complexity, rotation) are
 operator-configured. Adding `services.mfa.mode` raises the
@@ -1245,7 +1245,7 @@ procedures continue to meet the requirements of this subpart.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl medium" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=219705795&amp;issue=pryv%7Copen-pryv.io%7C118" title="Read-only effective-configuration endpoint supplies the technical baseline snapshot the periodic evaluation is measured against">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Evaluation is the operator's
 cyclical assessment. Pryv-side inputs: audit log (control-
 effectiveness sample), observability (operational stability
@@ -1262,11 +1262,13 @@ vulnerability reporting enabled on the published
 repositories), and the code-level security review of
 open-pryv.io (2026-06 to 2026-10, fixes in 2.0.0-rc.40 to
 2.0.0-rc.51, public report `SECURITY-AUDIT.md` published
-2026-10-14). The assessment write-up is operator-side.
+2026-10-14), and, from open-pryv.io 2.0.0-rc.90, a technical baseline per core: the effective
+configuration with its digests (see detail). The assessment
+write-up is operator-side.
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b documented">documented</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl low" title="A read-only effective-configuration endpoint queued upstream would supply the per-core technical baseline snapshot this evaluation is measured against, once shipped and deployed by HDS. — upstream: proposals/config-effective-exposure.md">⏳ platform</span></div>
+      <div class="lh">HDS <span class="b documented">documented</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl low" title="A read-only effective-configuration endpoint, shipped upstream in open-pryv.io 2.0.0-rc.90 and present in the release HDS runs, would supply the per-core technical baseline snapshot this evaluation is measured against, once HDS uses it in the evaluation. — upstream: proposals/config-effective-exposure.md">⏳ platform</span></div>
       <p>HDS has defined a periodic evaluation of its security programme, drawing
 on the audit log, operational monitoring, this matrix as a control
 inventory, and the platform's test results as control-effectiveness
@@ -1763,8 +1765,13 @@ during an emergency.
     <div class="layer pryv">
       <div class="lh">Pryv platform <span class="b configurable">configurable</span> </div>
       <p>The operator-held admin access key (`auth.adminAccessKey`) is the
-break-glass mechanism: it grants administrative reads not
-requiring an ordinary user's consent. You document the
+break-glass mechanism: it grants administrative acts not
+requiring an ordinary user's consent. From open-pryv.io
+2.0.0-rc.91, `auth.adminAccessKeyScope: break-glass` makes that
+formal: day-to-day administration goes through named
+administrator accounts (see 164.312(a)(2)(i)), and the key keeps
+only what an emergency or a lost administrator needs. The default
+`full` leaves the key's powers unchanged. You document the
 circumstances under which it may be exercised and the audit-trail
 review that must follow.
 </p>
@@ -1976,20 +1983,29 @@ timestamp, acting access identity, method, and success/error — and exposes it
 for examination. the audit record is data-minimal by construction (request
 bodies are not stored), so reviewing activity does not create a second copy of
 ephi.
-" data-planned="1">
+" data-planned="0">
   <h3><code>164.312(b)</code> Audit controls — standard </h3>
   <p class="text">Implement hardware, software, and/or procedural mechanisms that record and
 examine activity in information systems containing or using ePHI.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b implemented">implemented</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained / signed audit log strengthens tamper-resistance evidence">⏳ feature</a></div>
-      <p>Pryv's per-user audit log records every API method invocation,
+      <div class="lh">Pryv platform <span class="b implemented">implemented</span> </div>
+      <p>Pryv's per-user audit log records the API calls made on an account
+(over HTTP, batch and socket.io; not high-frequency series or
+previews, see the `audit` primitive for the exact scope):
 timestamp, user, access reference, method, success / error. The
 `audit.get` API method surfaces it for examination. The optional
 audit-event-stream channel additionally emits audit records into
 the subject's own streams, so the subject (and any access they
-authorise) can examine the history.
+authorise) can examine the history. From open-pryv.io 2.0.0-rc.108
+(merged on master `1d18837d`) each
+stored record is linked into a hash chain, on by default, that
+`bin/audit-chain.js verify` examines offline; signed checkpoints and
+an anchor copy are yours to configure (detail). Each account's
+trail is kept by default; from open-pryv.io 2.0.0-rc.109 an opt-in retention per
+core removes its oldest records, each cut first recorded in that
+trail (detail).
 </p>
     </div>
     <div class="layer hds">
@@ -2042,14 +2058,14 @@ per-stream permissions, updates preserve the prior value through versioning,
 the audit log pins who-changed-what-when, and operational backups provide a
 recovery path if a destruction event must be reversed. the overall integrity
 programme remains the implementer's; the technical substrate is hds-operated.
-" data-planned="1">
+" data-planned="0">
   <h3><code>164.312(c)(1)</code> Integrity — standard <span class="draft">draft</span></h3>
   <p class="text">Implement policies and procedures to protect ePHI from improper alteration or
 destruction.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl medium" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained / signed audit log enforces log integrity at the primitive layer">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Integrity is multi-
 layered: write authorization gated by `permissions`, event
 versioning preserves the prior value on every update (on a
@@ -2057,7 +2073,13 @@ deployment with `versioning.forceKeepHistory: true`; the default
 keeps no event history), audit
 pins the (who, when, via which access) attribution, and
 `bin/backup.js` provides the recovery path if a destruction
-event needs to be reversed. The standard's overall programmatic
+event needs to be reversed. From open-pryv.io 2.0.0-rc.108
+(merged on master `1d18837d`) the
+audit log itself is protected against improper alteration or
+destruction going unnoticed: every stored record is hash-chained
+(on by default), and with a checkpoint key and an anchor copy you
+configure, a rewrite of the chain is found too (`audit-chain`
+primitive). The standard's overall programmatic
 obligation is yours; the technical substrate is Pryv's.
 </p>
     </div>
@@ -2112,14 +2134,14 @@ original?&quot; is answerable by comparison against the history, and the audit
 record anchors each change to an authenticated access identity. tamper
 detection beyond this — e.g. cryptographic content hashing under an
 implementer-held key — remains on the implementer or an extension.
-" data-planned="1">
+" data-planned="0">
   <h3><code>164.312(c)(2)</code> Mechanism to authenticate ePHI — Addressable <span class="draft">draft</span></h3>
   <p class="text">Implement electronic mechanisms to corroborate that ePHI has not been altered
 or destroyed in an unauthorized manner.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl medium" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained / signed audit log authenticates audit data (row moves F:Evidence|Low → F:Evidence|Med)">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Every event carries an integrity hash (SHA-256 by default,
 SHA-512 optional, on by default; an unkeyed checksum, see detail),
 and the audit row of each create or update records that hash
@@ -2133,9 +2155,16 @@ a server-internal stamp, or an alteration at the storage layer.
 &quot;What was
 the original?&quot; needs the prior versions, which Pryv keeps only
 when you set `versioning.forceKeepHistory: true` (off by
-default; see `context/event-history.md`). Tamper
-detection beyond this (e.g., end-to-end content hashing under
-a customer-held key) is on the implementer or an extension.
+default; see `context/event-history.md`). From open-pryv.io
+2.0.0-rc.108 (merged on master `1d18837d`) the audit records that hold those hashes are themselves
+hash-chained (on by default, `audit-chain` primitive): changing an
+event and the hash its audit record holds now also means rewriting
+the audit chain, which a signed checkpoint (with a key you
+configure) or an anchor copy kept out of the writer's reach shows.
+Hash-only, the default, does not stop a writer who recomputes the
+chain. Tamper detection of event content beyond this (e.g., end-to-end
+content hashing under a customer-held key) is on the implementer or
+an extension.
 </p>
     </div>
     <div class="layer hds">
@@ -2274,7 +2303,10 @@ set. Without that configuration it serves plain HTTP (the default
 Raft traffic runs over mutual TLS on a cluster-private CA once
 `bin/bootstrap.js` has written `storages.engines.rqlite.tls`; with
 the default `tls: null` it is plain TCP (single core, or a
-VPN-protected cluster).
+VPN-protected cluster). From open-pryv.io 2.0.0-rc.93 (opt-in on
+existing platforms), the platform database HTTP API can require
+credentials and the calls between cores can be signed instead of
+carrying the admin key: see 164.312(d).
 </p>
     </div>
     <div class="layer hds">
@@ -2828,9 +2860,11 @@ later.
 may retain indefinitely). Pryv's audit log persists by
 default; retention beyond the minimum + any operational
 pruning are operator-driven choices (operator schedules
-archival to cold storage per their policy). `bin/backup.js`
-produces the artefact the §164.316 retention rule attaches
-to.
+archival to cold storage per their policy). From open-pryv.io 2.0.0-rc.109 the accounts' trails have an opt-in retention per
+core, off by default, with a floor of 30 days: if you set one,
+setting it to at least six years is yours (detail).
+`bin/backup.js` produces the artefact the §164.316 retention
+rule attaches to.
 </p>
     </div>
     <div class="layer hds">
@@ -3618,12 +3652,16 @@ made in the six years prior to the request, with specified exceptions.
   <div class="layers">
     <div class="layer pryv">
       <div class="lh">Pryv platform <span class="b implemented">implemented</span> </div>
-      <p>Pryv's audit log is the §164.528 substrate: every API method call
-attributed to an access (with version) is recorded. Filtering by
+      <p>Pryv's audit log is the §164.528 substrate: API calls on an
+account, attributed to an access (with version), are recorded
+(high-frequency series and preview reads are not: account for
+those disclosures by other means if you use them). Filtering by
 access category, TPO accesses, §164.512 disclosures, etc., lets
 you derive the §164.528-eligible subset (which excludes TPO).
 Six-year retention of the audit log is your operator-side
-configuration.
+configuration: the accounts' trails are kept by default, and from
+open-pryv.io 2.0.0-rc.109 `audit.accountTrails.retentionDays` can remove their
+oldest records (detail).
 </p>
     </div>
     <div class="layer hds">
@@ -5841,7 +5879,7 @@ the covered entity.
 access-version chain are the technical evidence layer — a precise record of
 what was accessed, by which credential, and when — that backs both &quot;we
 notified&quot; and &quot;this was not a reportable breach&quot; determinations.
-" data-planned="1">
+" data-planned="0">
   <h3><code>164.414</code> Administrative requirements and burden of proof <span class="draft">draft</span></h3>
   <p class="text">The covered entity or business associate must maintain documentation
 sufficient to demonstrate that all required notifications were made, or that
@@ -5849,13 +5887,17 @@ an impermissible use or disclosure did not constitute a reportable breach.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl medium" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained audit log IS the burden-of-proof artefact (row could shift F:Evidence|Med → F:Evidence|High)">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>&quot;Burden of proof&quot; is met
 with evidence; Pryv's audit + access-version chain is the
 technical evidence layer (&quot;we know exactly what was accessed by
 which credential at what time&quot;), and the shipped
 `bin/breach-scope.js` bundles the audit walk + integrity hashes
-for the affected window into one artefact. The organizational
+for the affected window into one artefact. From open-pryv.io
+2.0.0-rc.108 (merged on master `1d18837d`) the audit records that evidence rests on are
+hash-chained and verifiable offline, so you can show they were not
+altered afterwards, to the degree your checkpoint key and anchor
+copy allow (detail). The organizational
 documentation (incident response records, notification records,
 decisions to not notify with rationale) sits on top of that
 data.

@@ -852,7 +852,10 @@ is in `access.clientData` when you recorded it there. For
 ready-made bundling, the `pryv-account-backup` npm tool walks the
 subject's API endpoints and produces a downloadable folder,
 operator-independent (the subject runs it with their own
-credentials).
+credentials). One exception: managed data your platform keeps in
+the account (where you turn on the managed store) is visible to
+the subject only as far as your user policy allows; the rest is
+yours to answer for (detail).
 </p>
     </div>
     <div class="layer hds">
@@ -1703,7 +1706,7 @@ security).
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b implemented">implemented</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained / signed audit log makes the Article 30 register tamper-evident">⏳ feature</a><a class="pl medium" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=219705795&amp;issue=pryv%7Copen-pryv.io%7C118" title="Read-only effective-configuration endpoint turns the §1(g) description of technical security measures into emitable evidence">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b implemented">implemented</span> </div>
       <p>The combination of access + clientData + audit + (cross-account)
 CMC + data-residency IS your Article 30 register: who, what, why,
 when, recipients, transfers, retention, all derivable per-subject
@@ -1767,7 +1770,7 @@ CIA, restoration and regular testing.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=180707914&amp;issue=pryv%7Copen-pryv.io%7C34" title="End-to-end encryption shifts encryption from Configurable infrastructure to a Pryv-managed primitive">⏳ feature</a><a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=219705795&amp;issue=pryv%7Copen-pryv.io%7C118" title="Read-only effective-configuration endpoint strengthens the evidence narrative around operator-visible safeguards">⏳ feature</a><span class="pl low" title="Account transfer to a beneficiary (implemented, not released): a beneficiary's name and date of birth encrypted at rest, unreadable before the transfer starts">⏳ feature</span></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=180707914&amp;issue=pryv%7Copen-pryv.io%7C34" title="End-to-end encryption shifts encryption from Configurable infrastructure to a Pryv-managed primitive">⏳ feature</a><span class="pl low" title="Account transfer to a beneficiary (implemented, not released): a beneficiary's name and date of birth encrypted at rest, unreadable before the transfer starts">⏳ feature</span></div>
       <p>Multi-aspect article,
 Pryv implements several aspects for you (access control,
 restoration) and provides configurable controls for others
@@ -1975,7 +1978,7 @@ carry out a data-protection impact assessment before processing.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl medium" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=219705795&amp;issue=pryv%7Copen-pryv.io%7C118" title="Read-only effective-configuration endpoint feeds the DPIA safeguards inventory from live per-core data instead of a hand-written list">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>The DPIA is a written
 assessment artefact; Pryv has no role in producing it. What
 Pryv supplies as inputs: data-residency primitive lets you
@@ -2446,8 +2449,10 @@ place only if the Chapter V conditions are met.
 is operational, every Art.45-49 path is conditional. Pryv's
 data-residency primitive is the technical enforcement layer:
 when you bind a subject's data to a hosting inside the EU/EEA,
-no Chapter-V analysis is needed (no transfer happens). When
-transfer is intentional, the CMC capability flow records the
+the core's storage raises no transfer by itself; the copies you
+make elsewhere (off-host backups, multi-region replication) and
+remote access from a third country are analysed on their own.
+When transfer is intentional, the CMC capability flow records the
 recipient hosting + the legal basis on the originating access's
 clientData, making Chapter V compliance auditable per transfer
 rather than per system.
@@ -2511,6 +2516,13 @@ transfer policy. The per-user `hosting` exposed via
 `system.users.get` proves residency for auditor questions.
 Maintenance of which countries currently hold adequacy (EU-US
 DPF, Switzerland, UK, etc.) is operator-side regulatory tracking.
+From open-pryv.io 2.0.0-rc.90 a registration
+for a hosting that no available core serves is refused rather
+than created on another core (see Art.3) `[MCHR1]`, `[MC05E]`.
+From open-pryv.io 2.0.0-rc.108 the
+same holds right after a core joined a platform without
+`dns.domain`: the registration answers `503` instead of being
+created on the core that received it `[DLRF1]`.
 </p>
     </div>
     <div class="layer hds">

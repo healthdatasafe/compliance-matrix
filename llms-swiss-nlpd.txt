@@ -108,9 +108,10 @@ HDS's own position on Swiss nLPD:
     recognisable to the subject at collection) maps to the consent UX layer, where the
     purpose written into `access.clientData.purpose` should be the same purpose presented to
     the subject.
-    Detail: Storage limitation: see Art.17-equivalent (GDPR Art.17 erasure; revFADP Art. 32
-    §2 lit c on data destruction when no longer needed). The configurable erasure mechanics
-    from `gdpr.Art.17` apply equivalently.
+    Detail: Storage limitation: revFADP Art. 6 para. 4 requires data to be destroyed or
+    anonymised as soon as they are no longer needed for the purpose (the GDPR Art. 5(1)(e)
+    equivalent). The configurable erasure mechanics from `gdpr.Art.17` apply equivalently;
+    the subject's own deletion claim is under Art. 32 para. 2 lit. c.
   HDS: implemented (effort saved: high)
     HDS operates the platform whose permission model enforces purpose limitation technically
     and whose audit log and access version history provide the accountability artefact.
@@ -151,7 +152,11 @@ HDS's own position on Swiss nLPD:
     configuration (token scopes minted, retention chosen, notice shown at registration).
     Detail: Same principle as GDPR Art.25, which this row derives from. The architectural
     commitments and the catalogue of Pryv defaults are in
-    `context/privacy-by-design-and-default.md`.
+    `context/privacy-by-design-and-default.md`. **By default (para. 3).** Pryv defaults lean
+    privacy-protective by construction: smallest-permission default is "none"; system
+    streams isolate privileged data; per-user storage isolates subjects. The operator's
+    deployment-time choices (token-scope defaults, retention policy, MFA-on) determine
+    whether the by-default posture is fully exercised.
   HDS: facilitated (effort saved: high) (mode: infrastructure)
     The Pryv architecture HDS operates is privacy-protective by construction: per-user
     storage isolation, stream-scoped permissions, distinct access types, system streams for
@@ -190,7 +195,7 @@ HDS's own position on Swiss nLPD:
     Pryv contributes the same multi-aspect technical baseline as for GDPR Art. 32: TLS in
     transit (letsEncrypt-integration); operator-side at-rest encryption; AES-256-GCM for
     at-rest operator secrets; stream- scoped permissions; MFA; multi-core HA via rqlite;
-    `bin/backup.js` restoration. The OPDP minimum-requirements detailing remains the
+    `bin/backup.js` restoration. The DPO minimum-requirements detailing remains the
     operator's compliance verification work.
   HDS: facilitated (effort saved: high) (mode: infrastructure)
     HDS operates the technical security baseline: TLS in transit, stream-scoped permissions,
@@ -231,7 +236,10 @@ HDS's own position on Swiss nLPD:
     Detail: revFADP Art. 19 unifies the GDPR Art. 13 (direct collection) and Art. 14
     (indirect collection) into a single information duty. The Pryv artefact set is the same,
     `access.clientData` + provenance metadata on event.clientData when data didn't come from
-    the subject directly.
+    the subject directly. The additional disclosures (paras. 3-5) are stored alongside the
+    baseline notice in `access.clientData.privacy_notice` (or as additional `consent/notice`
+    events for clarity). The disclosure-abroad element ties to Art. 16 / Art. 17; the duty
+    to inform of an automated individual decision is Art. 21.
   HDS: facilitated (effort saved: medium) (mode: storage)
     HDS preserves the notice text presented to each data subject as client-data on the
     relevant access or as a dedicated consent event, so what was shown is recoverable per
@@ -318,16 +326,20 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: facilitated (mode: evidence)
     Same Pryv contribution as GDPR Art. 33: the shipped `bin/breach-scope.js` toolchain +
     audit data + access-version chain let you scope the breach (which subject, which streams
-    in scope, by which access). The Swiss-specific point: revFADP Art. 24 says "as soon as
-    possible" rather than GDPR's 72-hour hard cap, but the FDPIC 2025-02-06 guideline still
-    expects "immediately" for high-risk breaches. Plan your incident-response cadence to
-    match either regime if you face both.
+    in scope, by which access). The Swiss-specific point: revFADP Art. 24 says "as quickly
+    as possible" rather than GDPR's 72-hour hard cap, but the FDPIC 2025-02-06 guideline
+    still expects "immediately" for high-risk breaches. Plan your incident-response cadence
+    to match either regime if you face both.
     Detail: The downstream subject-notification trigger differs from GDPR (revFADP Art. 24
     makes it more conditional). Your incident- response decision matrix should encode: "high
     risk to subject? → notify FDPIC immediately + assess whether subject notification
     necessary for their protection". Pryv data feeds both the risk assessment (audit scope
     of access) and the safe-harbor determination (was the leaked artefact encrypted at
-    rest?).
+    rest?). **Processor to controller (para. 3).** When the Pryv operator acts as processor,
+    the breach-notification channel to the controller is the operator's contractual
+    commitment. Pryv's audit + observability + access primitives give the operator the
+    scoping data needed for the notification; CMC's cross-platform messaging is a structured
+    channel when both sides run Pryv.
   HDS: facilitated (effort saved: medium) (mode: evidence)
     HDS operates the audit log and access version chain that let the controller scope a
     breach — which subjects, which streams, by which access — now automated by the deployed
@@ -375,10 +387,12 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: implemented
     Same implementation as GDPR Art. 15: subject holding a personal token reads everything
     via the standard Pryv API (events, streams, accesses with history, audit, attachments)
-    in the canonical data-types JSON shape. revFADP Art. 25 §2 lists an extended
-    minimum-information set (purpose, categories, recipients, retention, source, automated
-    decisions), same artefacts as GDPR + a Swiss-specific "source" duty that maps to
-    `event.clientData.source` when data wasn't from the subject directly.
+    in the canonical data-types JSON shape. revFADP Art. 25 para. 2 lists the minimum
+    information (controller identity, the data as such, purpose, retention, source,
+    automated decisions, recipients and disclosure abroad), the same artefacts as GDPR Art.
+    15: the "source" item maps to `event.clientData.source` when data wasn't from the
+    subject directly, the disclosure-abroad item to the basis recorded under `Art.16` /
+    `Art.17`.
   HDS: implemented (effort saved: high)
     Pryv is user-centric: the data subject, holding a personal token, reads everything
     through the standard API — events, streams, accesses with history, audit records and
@@ -410,8 +424,8 @@ HDS's own position on Swiss nLPD:
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-28
   PRYV PLATFORM: implemented
     Same implementation as GDPR Art. 20: `events.get` + `streams.get` return canonical JSON
-    validated against `data-types` schemas. For controller-to-controller transmission (§2),
-    the CMC capability- access flow mints a URL the receiving controller can read; no
+    validated against `data-types` schemas. For controller-to-controller transmission (para.
+    2), the CMC capability- access flow mints a URL the receiving controller can read; no
     operational lift on the subject's side.
   HDS: implemented (effort saved: high)
     The HDS-operated API returns events and streams as canonical JSON validated against the
@@ -448,9 +462,15 @@ HDS's own position on Swiss nLPD:
   public activities.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-31
   PRYV PLATFORM: facilitated (mode: storage)
-    Same pattern as GDPR Art. 6, justification basis is recorded on the access's
-    `clientData.legal_basis` (Swiss-specific vocabulary drawn from Art. 30 §2 list).
-    Determination of which basis applies is your editorial / legal judgement.
+    Same approach as GDPR Art. 6 / Art. 9: legal-ground determination is your programmatic
+    decision; Pryv preserves the cited ground per access in `access.clientData.legal_ground`
+    so the justification travels with the technical authorization and lives in the audit
+    trail. The Swiss-specific grounds (consent, law, overriding interest and the Art. 31
+    para. 2 list) drive the vocabulary your implementer uses for the `legal_ground` values.
+    Detail: For sensitive personal data, consent must be explicit (Art. 6 para. 7), and
+    disclosing sensitive data to third parties is in itself a breach of personality rights
+    (Art. 30 para. 2 lit. c) that needs one of these grounds. Determination of which ground
+    applies is your editorial / legal judgement.
   HDS: facilitated (effort saved: low) (mode: storage)
     HDS records the justification basis on the access client-data, drawing on the nLPD's
     vocabulary, so the basis travels with the technical authorization and lives in the audit
@@ -525,20 +545,32 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: configurable
     The `data-residency` primitive is the technical control here: bind each subject's data
     to a hosting whose jurisdiction matches your transfer regime. For CH data, route
-    subjects to a CH hosting and Art. 34 is moot (no disclosure abroad). For legitimate
-    transfers (e.g., CH → EU with adequacy + appropriate safeguards), the per-user `hosting`
-    field exposes which jurisdiction the data sits in, recoverable for audit.
+    subjects to a CH hosting and Art. 16 is moot (no disclosure abroad). For legitimate
+    transfers (e.g., CH → EU under the Federal Council's adequacy decision, or elsewhere
+    with Art. 16 para. 2 guarantees), the per-user `hosting` field exposes which
+    jurisdiction the data sits in, recoverable for audit.
     Detail: Cross-account / CMC disclosures across hostings inherit the same control: the
     counterparty access's `apiEndpoint` reveals which hosting (= jurisdiction) the receiving
     deployment lives in; document the legal basis (adequacy decision, BCRs, etc.) on the
-    originating access's `clientData.cross_border_basis`. **Residency guarantee level**:
-    core-level, enforced by architecture (see `context/core-affinity-architecture.md`).
-    Cores share no event / stream / audit data; the data plane is core-affine + the client ↔
-    core path is direct over TLS with no Pryv-shipped intermediary. A CH-assigned subject's
-    data lives exclusively on the CH core. The CMC-counterparty pattern is the one runtime
-    case where a cross-jurisdiction read can happen (a foreign counterparty's client
-    connects to the CH `apiEndpoint`), and that's the moment the implementer records the
-    Art.34 legal basis on the access.
+    originating access's `clientData.cross_border_basis`. The parallel EU regime is GDPR
+    Chapter V (Art. 44-50). **Registration placement (open-pryv.io 2.0.0-rc.90).** A
+    registration naming a CH `hosting` is created on an available core of that hosting or
+    refused (`400 invalid-parameters-format`, `data.reason` `hosting-unknown` or
+    `hosting-unavailable`), never created on a core of another hosting `[MCHR1]`, `[MC05E]`;
+    earlier releases created it on the core that received the request. A registration
+    without a hosting goes to any available core `[MC05F]`: send the hosting whenever the
+    subject's data must stay in Switzerland. From open-pryv.io 2.0.0-rc.108, on a platform
+    without `dns.domain`, a registration for the hosting of a core that joined moments ago,
+    whose address the receiving core does not know yet, answers `503
+    cross-core-registration-failed` and is retried by the client; before, for up to 30 s
+    after the join, it could be created on the receiving core, under its hosting `[DLRF1]`
+    (see `gdpr.Art.3`). **Residency guarantee level**: core-level, enforced by architecture
+    (see `context/core-affinity-architecture.md`). Cores share no event / stream / audit
+    data; the data plane is core-affine + the client ↔ core path is direct over TLS with no
+    Pryv-shipped intermediary. A CH-assigned subject's data lives exclusively on the CH
+    core. The CMC-counterparty pattern is the one runtime case where a cross-jurisdiction
+    read can happen (a foreign counterparty's client connects to the CH `apiEndpoint`), and
+    that's the moment the implementer records the Art.16 legal basis on the access.
   HDS: configurable (effort saved: high)
     Data residency is the technical control: HDS hosts CH-region data in Switzerland, so a
     vault registered in the CH region keeps the data in Switzerland and the cross-border
@@ -573,7 +605,7 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: facilitated (mode: storage)
     Exception-based transfers require recording the legal basis. Pryv pattern: the access
     authorising the disclosure carries the exception type in `clientData.transfer_exception`
-    (e.g., `"art_35_consent"`, `"art_35_contract"`); the audit row at disclosure time
+    (e.g., `"art_17_consent"`, `"art_17_contract"`); the audit row at disclosure time
     anchors the exception to the specific event(s) transferred.
   HDS: facilitated (effort saved: low) (mode: storage)
     Exception-based transfers require recording the legal basis. HDS stores the exception
@@ -601,8 +633,8 @@ HDS's own position on Swiss nLPD:
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-2
   PRYV PLATFORM: facilitated (mode: awareness)
     Your Pryv deployment is fully in scope as automated processing of personal data. The
-    "purely personal use" exception (§2 §1 lit a) doesn't reach a hosted Pryv deployment
-    where you act as operator / controller for others.
+    "exclusively for personal use" exception (Art. 2 para. 2 lit. a) doesn't reach a hosted
+    Pryv deployment where you act as operator / controller for others.
   HDS: facilitated (effort saved: low) (mode: awareness)
     An HDS deployment is fully in scope as automated processing of personal data. The
     purely-personal-use exception does not reach a hosted deployment where the controller
@@ -625,7 +657,7 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: facilitated (mode: infrastructure)
     Whether revFADP applies depends on whether processing affects CH data subjects, not on
     where infrastructure lives. Pryv's data-residency primitive lets you bind subjects to CH
-    hostings explicitly when CH jurisdiction is the chosen regime, see Art. 34 for the
+    hostings explicitly when CH jurisdiction is the chosen regime, see Art. 16 for the
     cross-border transfer side.
   HDS: facilitated (effort saved: low) (mode: infrastructure)
     Applicability turns on whether processing affects data subjects in Switzerland, not on
@@ -649,6 +681,13 @@ HDS's own position on Swiss nLPD:
   express wishes, or where sensitive personal data is disclosed to third parties (al. 2).
   Art. 31 sets out what can justify a breach.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-30
+  PRYV PLATFORM: facilitated (mode: primitive)
+    This is the private-law core of the Swiss regime: a breach is unlawful unless justified
+    under Art. 31. Pryv helps you keep out of the listed breach cases: stream-scoped
+    `permissions` decide which third party can read which data (so sensitive streams are
+    disclosed only through an access you minted), and revoking or narrowing an access is how
+    you honour a subject's express wish to stop a disclosure. Whether a given processing
+    breaches personality rights is your legal judgement.
   HDS: facilitated (effort saved: low) (mode: primitive)
     The safeguards against each case are mapped on the rows of Art. 6 (principles), Art. 8
     (data security) and Art. 31 (grounds for justification). In the vault, data enters only
@@ -697,6 +736,11 @@ HDS's own position on Swiss nLPD:
   (al. 1). A private controller may instead consult its data protection officer under Art.
   10 (al. 4).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-23
+  PRYV PLATFORM: out-of-scope
+    The consultation is your procedural step as controller, taken on the back of your Art.
+    22 assessment; no software role. The technical evidence the FDPIC or your data
+    protection officer will ask for is what `Art.22` already describes (as for GDPR Art.
+    36).
   HDS: facilitated (effort saved: low) (mode: evidence)
     Prior consultation is the controller's step when its impact assessment leaves a high
     risk. For the vault, HDS's impact-assessment procedure carries it: HDS consults the
@@ -721,9 +765,9 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: facilitated (mode: storage)
     When a controller invokes Art. 26 to restrict / refuse / defer a DSAR, the rationale is
     recorded as a `dsar/restricted` event on a designated stream with
-    `clientData.art26_basis` capturing the §1 letter (a / b / c). Audit log anchors the
-    decision in time. Whether a given restriction is justified is the controller's legal
-    judgement.
+    `clientData.art26_basis` capturing the paragraph and letter relied on (para. 1 lit. a-c,
+    or para. 2 lit. a). Audit log anchors the decision in time. Whether a given restriction
+    is justified is the controller's legal judgement.
   HDS: facilitated (effort saved: low) (mode: storage)
     When the controller invokes Art. 26 to restrict, refuse or defer an access request, HDS
     supports recording the rationale as an event on a designated stream with the cited
@@ -768,10 +812,10 @@ HDS's own position on Swiss nLPD:
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-9
   PRYV PLATFORM: facilitated (mode: storage)
     Same pattern as GDPR Art. 28: when the Pryv operator is a processor distinct from the
-    controller, the DPA + sub-processor list are the operator's contractual artefacts.
-    Pryv's audit log enforces "only as instructed" demonstrability; the
-    observability-provider primitive is the sole built-in subprocessor candidate (default
-    disabled).
+    controller, the processing agreement + sub-processor list are the operator's contractual
+    artefacts. Pryv's audit log supports demonstrating that processing stays within what the
+    controller may do; the observability-provider primitive is the sole built-in
+    subprocessor candidate (default disabled).
   HDS: facilitated (effort saved: medium) (mode: storage)
     This article governs an organisation's engagement of its own processors. HDS is not one
     of them for the vault: it is the controller there and does not act on another
@@ -827,10 +871,13 @@ HDS's own position on Swiss nLPD:
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-12
   PRYV PLATFORM: implemented
     Same primitive-set mapping as GDPR Art. 30: access + clientData + audit + CMC +
-    data-residency form the technical register substrate. Swiss-specific note: the SME
-    exception (Ordinance on Data Protection) drops register obligation for companies < 250
-    personnel processing low-risk data. The register substrate is available regardless;
-    whether it's required is operator-side legal judgement.
+    data-residency form the technical register substrate. Swiss-specific note: under Art. 24
+    of the Data Protection Ordinance (DPO, SR 235.11), undertakings and other private
+    organisations with fewer than 250 employees on 1 January, and natural persons, are
+    exempt from the record unless they process sensitive personal data on a large scale or
+    carry out high-risk profiling. A deployment processing health data at scale therefore
+    stays under the record duty whatever its headcount. The register substrate is available
+    regardless; whether it's required is operator-side legal judgement.
   HDS: facilitated (effort saved: high) (mode: evidence)
     HDS supplies the technical register substrate: access, client-data, audit and
     data-residency records describe much of the processing. HDS also maintains its own
@@ -865,7 +912,7 @@ HDS's own position on Swiss nLPD:
   PRYV PLATFORM: out-of-scope
     Exception-applicability is the controller's legal judgement; no software role. Where the
     exception applies, the controller's reasoning is documentable in
-    `account.clientData.art17_basis` for auditor questions.
+    `account.clientData.art20_basis` for auditor questions.
   HDS: out-of-scope
     Exception applicability is the controller's legal judgement with no software role. Where
     an exception applies, HDS supports documenting the reasoning as client-data so it is
@@ -924,6 +971,11 @@ HDS's own position on Swiss nLPD:
   that controller's processing activities (al. 1), provides it to the FDPIC on request
   (al. 2), and informs data subjects on request how to exercise their rights (al. 3).
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-15
+  PRYV PLATFORM: facilitated (mode: evidence)
+    Applies only when you are a foreign controller that had to appoint a representative
+    (Art. 14). The record the representative keeps has the content of Art. 12 para. 2, so
+    the same register substrate (access + clientData + audit + data-residency) feeds it.
+    Appointing the representative and handing the record over stay with you.
   HDS: out-of-scope
     HDS is established in Switzerland and needs no representative, so this Article places no
     duty on it. HDS supplies no control specific to this Article.
@@ -941,6 +993,11 @@ HDS's own position on Swiss nLPD:
   of personal data under Art. 28 for the same reasons that allow it to limit the right to
   information under Art. 26 al. 1 and 2.
   Anchor: https://compliance.datasafe.dev/swiss-nlpd.html#req-art-29
+  PRYV PLATFORM: facilitated (mode: storage)
+    Same pattern as Art. 26: when you refuse, restrict or delay a portability request,
+    record the reason as an event on a designated stream (e.g. `dsar/restricted` with the
+    Art. 26 letter relied on in `clientData`); the audit log anchors the decision in time.
+    Whether the restriction is justified is your legal judgement.
   HDS: out-of-scope
     Restricting portability is the controller's legal judgement with no software role. Where
     a restriction is invoked, its rationale can be recorded as described under Art. 26.

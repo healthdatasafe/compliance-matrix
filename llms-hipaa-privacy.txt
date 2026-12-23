@@ -141,13 +141,22 @@ HDS's own position on HIPAA-Privacy:
     Detail: Section 508(c) elements (description, identification, signature equivalent,
     expiration, right to revoke, etc.) map naturally to access + clientData fields: -
     description of information disclosed → `permissions[]` - description of authorized
-    recipients → access type + counterparty (CMC pair) - signature equivalent → the act of
-    granting the access through the auth flow (auditable) - expiration → `access.expires` -
-    right to revoke → `accesses.delete` + audit row at revocation; for a cross-account (CMC)
-    authorization, the individual's own accept event also records the revocation, whichever
-    party ended it (`content.withdrawal`, open-pryv.io 2.0.0-rc.36) `[CN58]`, `[CN59]`,
-    `[CN60]` - re-disclosure statement → `clientData.redisclosure_notice` Implementer
-    responsibility: ensure the consent UX presents the §508(c) elements at the grant moment.
+    recipients → access type + counterparty (CMC pair). On the original authorization path
+    (`POST /reg/access`, unauthenticated) the consent screen names the requesting app from
+    your catalog; since open-pryv.io 2.0.0-rc.94 an app your catalog does not know may
+    declare a name, logo and purpose (`requesterDisplay`), which the reference account app
+    shows marked "not verified" with the app's identifier `[RQDA]`, `[RQDH]`. That declared
+    name is not an identification of the recipient: Pryv does not verify it nor copy it onto
+    the granted access `[RQDJ]`, so name the recipient in your authorization text
+    (`clientData`), keep your catalog current, or use OAuth2, where the name comes from your
+    registration (`access.requesterDisplay: off` turns declared names off) - signature
+    equivalent → the act of granting the access through the auth flow (auditable) -
+    expiration → `access.expires` - right to revoke → `accesses.delete` + audit row at
+    revocation; for a cross-account (CMC) authorization, the individual's own accept event
+    also records the revocation, whichever party ended it (`content.withdrawal`,
+    open-pryv.io 2.0.0-rc.36) `[CN58]`, `[CN59]`, `[CN60]` - re-disclosure statement →
+    `clientData.redisclosure_notice` Implementer responsibility: ensure the consent UX
+    presents the §508(c) elements at the grant moment.
   HDS: facilitated (effort saved: high) (mode: primitive)
     HDS exposes consent primitives (the @pryv/cmc consent flow and access grant) so the
     authorization captured when an individual grants an access is a versioned, immutable
@@ -477,22 +486,57 @@ HDS's own position on HIPAA-Privacy:
   made in the six years prior to the request, with specified exceptions.
   Anchor: https://compliance.datasafe.dev/hipaa.html#req-164-528
   PRYV PLATFORM: implemented
-    Pryv's audit log is the §164.528 substrate: every API method call attributed to an
-    access (with version) is recorded. Filtering by access category, TPO accesses, §164.512
-    disclosures, etc., lets you derive the §164.528-eligible subset (which excludes TPO).
-    Six-year retention of the audit log is your operator-side configuration.
+    Pryv's audit log is the §164.528 substrate: API calls on an account, attributed to an
+    access (with version), are recorded (high-frequency series and preview reads are not:
+    account for those disclosures by other means if you use them). Filtering by access
+    category, TPO accesses, §164.512 disclosures, etc., lets you derive the
+    §164.528-eligible subset (which excludes TPO). Six-year retention of the audit log is
+    your operator-side configuration: the accounts' trails are kept by default, and from
+    open-pryv.io 2.0.0-rc.109 `audit.accountTrails.retentionDays` can remove their oldest
+    records (detail).
     Detail: The accounting must include: date, recipient, brief description of PHI
     disclosed, purpose. Each field has a Pryv source: - date → audit row timestamp -
     recipient → access holder (`access.id`) or counterparty (for shared / CMC accesses) -
-    description → API method + URL query/path params recorded in audit. **The audit log does
-    NOT capture the request body**, so the description is "what was disclosed" at the
-    API-shape level (e.g., `events.get` on a given stream), not the per-event content,
-    sufficient under §164.528 and favourable for data minimisation (the audit row carries no
-    residual PHI when the underlying event is later erased). See `docs/pryv-primitives.md`
-    audit entry for the full capture catalogue. - purpose → `access.clientData.purpose`
-    recorded at grant time Pre-computing per-subject accounting reports periodically (and
-    storing them on a dedicated stream) is a useful operational pattern for fast response to
-    requests.
+    description → API method + URL query parameters recorded in audit, not the path (for
+    example the id in `events.getOne`; the rows of `accesses.update` and `accesses.delete`
+    name the access from open-pryv.io 2.0.0-rc.90). **The audit log does NOT capture the
+    request body**, so the description is "what was disclosed" at the API-shape level (e.g.,
+    `events.get` on a given stream), not the per-event content, sufficient under §164.528
+    and favourable for data minimisation (the audit row carries no residual PHI when the
+    underlying event is later erased). See `docs/pryv-primitives.md` audit entry for the
+    full capture catalogue. - purpose → `access.clientData.purpose` recorded at grant time A
+    record that cannot be written is a disclosure the trail cannot account for: it is logged
+    and, from open-pryv.io 2.0.0-rc.90, counted (see hipaa-security 164.312(b)); it is not
+    recovered. To whom access was open, and until when, is on the trail too: from the same
+    release each app or shared access the server itself creates, changes or deletes leaves a
+    record naming it (see hipaa-security 164.312(b)). Pre-computing per-subject accounting
+    reports periodically (and storing them on a dedicated stream) is a useful operational
+    pattern for fast response to requests. **Robustness of the trail the accounting is drawn
+    from (open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`; `audit-chain` primitive,
+    guide open-pryv.io `docs/audit-chain.md`).** Every stored audit record is linked to the
+    one before it by a SHA-256 hash, on by default `[ACH01]`, and `node bin/audit-chain.js
+    verify` shows offline, on a read-only copy, whether a record was edited, deleted,
+    inserted or reordered since it was written, and lists the records outside the chain
+    `[ACV01]`, `[ACCL1]`: an accounting you produce can be backed by a verified trail. What
+    that proves depends on your configuration: hash-only (the default) does not stop someone
+    who can write the store and recomputes the chain; with a checkpoint key you configure
+    (`audit.chain.checkpoint.privateKeyFile`) a rewrite below a signed checkpoint fails for
+    anyone without the key `[ACKP1]`; only an anchor copy kept out of the writer's reach
+    (`anchorFile` / `anchorCommand`) finds a rewrite that also replaced the checkpoints, or
+    a removed tail. Not covered: someone holding both the store and the key, the records
+    since the last signed checkpoint (hash chain only), records written before the chain
+    started (counted, not protected), and records restored from a backup, which are linked
+    as history the chain did not witness `[ACRS1]`. The chain does not make the accounting
+    more complete: what is not audited (above) or a record that could not be written stays
+    outside it. **The six years the accounting reaches back (open-pryv.io 2.0.0-rc.109).**
+    The accounts' trails are kept by default (`audit.accountTrails.retentionDays: null`)
+    `[ATRC8]`. If you set a period, an accounting can only cover what the trail still holds:
+    set it to 2190 days (six years) or more for a core whose accountings are drawn from the
+    trail (the boot warns under 365 days, naming the obligations to check `[ATRC2]`), and
+    remember that the kept trails of erased accounts are cut too `[ATRE1]`. Each cut leaves
+    `account.auditPruned` in the account's own trail (when, how many, under which period)
+    `[AAPR15]`, so an accounting you produce can state where the trail starts. The records
+    removed from the core stay only in the backups that hold them.
   HDS: facilitated (effort saved: high) (mode: evidence)
     The audit log is the §164.528 substrate: every API method call attributed to an access
     and version is recorded, and filtering by access category lets the covered entity derive

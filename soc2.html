@@ -1237,8 +1237,11 @@ data. Segregation of duties is expressed by issuing distinct
 narrow accesses per role, with system streams isolating privileged
 functions. accesses.update / .delete cover modify + remove; access
 version history is the review-evidence layer. Role definitions
-live in your IdP / policy; Pryv records and enforces the resulting
-access state.
+for data access live in your IdP / policy; Pryv records and
+enforces the resulting access state. Platform administration is
+the exception: since open-pryv.io 2.0.0-rc.91 (six roles from
+2.0.0-rc.92) Pryv holds administrator roles itself, as fixed
+permission bundles at a scope (below).
 </p>
     </div>
     <div class="layer hds">
@@ -1434,7 +1437,14 @@ integration issuing, renewing and replicating certificates when
 TLS. Inter-core Raft traffic runs over mTLS on a private CA once
 `bin/bootstrap.js` has written `storages.engines.rqlite.tls`
 (default `tls: null`, plain TCP), separating the control plane
-from the user-facing plane. Edge controls (WAF, firewall, rate
+from the user-facing plane. From open-pryv.io 2.0.0-rc.93 (opt-in
+on existing platforms, turned on for new installs made by
+`bin/init.js`), the platform database HTTP API requires
+credentials once `storages.engines.rqlite.auth.password` is set,
+and `cluster.peerKey` with `cluster.peerAuth: signed` or
+`signed-only` replaces the admin key on the calls between cores by
+a signature bound to the destination, the route, the body and the
+time (see `iso-27001.A.8.20`). Edge controls (WAF, firewall, rate
 limiting) sit in your reverse proxy by design, see
 context/rate-limiting-and-dos-protection.md.
 </p>
@@ -1831,17 +1841,24 @@ of a compromised access). hds runs its own incident-response programme as
 operator — roles, escalation, communications — and documents it; that
 programme feeds the notification obligations a partner carries. the partner
 defines and rehearses its own programme.
-" data-planned="1">
+" data-planned="0">
   <h3><code>CC7.4</code> CC7.4 — Incident response program </h3>
   <p class="text">The entity responds to identified security incidents through a defined program
 to understand, contain, remediate, and communicate them.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained / signed audit log strengthens forensic evidence during incident analysis (F:Evidence Med → High)">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Pryv contributes the technical halves of incident response:
 detection + scoping (audit + observability) and containment
 (accesses.delete revokes a compromised credential immediately).
+From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`) the audit records the analysis relies
+on are hash-chained and checked offline with
+`bin/audit-chain.js verify` before you rely on them `[ACV01]`,
+`[ACVU1]`, `[ACCL1]`; hash-only by default (not proof against
+someone who can write the store and recomputes the chain), stronger
+with the checkpoint key `[ACKP1]` and anchor copy you configure
+(see `iso-27001.A.5.24`).
 The external intake channel for substrate-vulnerability reports
 is published in `SECURITY.md` (coordinated disclosure policy:
 private GHSA flow + `security-dev@` mailbox + SLA + scope +
@@ -2557,13 +2574,17 @@ completeness and accuracy, to result in services that meet its objectives.
     <div class="layer pryv">
       <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Input accuracy is enforced structurally at ingest: events.create
-and events.update run every payload through the event type's JSON
-Schema (ajv-draft-04), unknown types and schema violations are
-rejected with HTTP 400, no silent truncation or downgrade. This is
+and events.update run the payload of every catalogue type through
+its JSON Schema (ajv-draft-04); schema violations are rejected with
+HTTP 400, no truncation. A type outside the catalogue is accepted
+with any content [ETD1]: restricting inputs to declared types is
+a control of yours, in the app. This is
 the structural-accuracy layer; semantic accuracy (is this the
 *right* blood-pressure reading) stays in your application. Tighten
 structural strictness by declaring min/max/pattern in a custom
 catalogue, see context/data-accuracy-structural-vs-semantic.md.
+**Correction (2026-11-25):** an earlier version said unknown types
+are rejected; effort saved lowered from medium to low.
 </p>
     </div>
     <div class="layer hds">
@@ -2618,8 +2639,10 @@ that meet its objectives.
     <div class="layer pryv">
       <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Pryv's processing model is deterministic + attributable: the
-audit log is append-only by convention of its write path (no
-hash chain, see `proposals/audit-log-chaining.md`), an access keeps
+audit log is append-only by convention of its write path, and from
+open-pryv.io 2.0.0-rc.108
+hash-chained (`audit-chain` primitive: hash-only by default,
+checkpoints and anchor yours to configure), an access keeps
 every previous version, events.update snapshots the prior state
 of an event into version history only with
 `versioning.forceKeepHistory: true` (the default keeps no event
@@ -2695,7 +2718,10 @@ checksum of the affected event when a method mutates one, so
 output can be tied back to a verified state. Webhooks notify
 subscribers of change (signal-only, the receiver fetches the
 authoritative state via authenticated GET, so the delivered output
-is always the current canonical value). Delivery SLAs to your end
+is always the current canonical value); from open-pryv.io
+2.0.0-rc.90 each call is signed with a per-webhook
+secret, so the receiver can check where it comes from (see
+context/webhooks-signal-only.md). Delivery SLAs to your end
 recipients are your specification.
 </p>
     </div>
@@ -2758,8 +2784,9 @@ default), the audit log carries the integrity hash of each event
 as created or updated (integrity is on by default), and
 backup-restore provides a recoverable copy. Together these give an
 accuracy + completeness signal for stored data. Tamper-evidence on
-the audit log itself (hash chaining) is a future primitive, see
-the CC7.4 chain proposal. The recoverable copy is complete for
+the audit log itself comes with open-pryv.io 2.0.0-rc.108: the `audit-chain` primitive (hash-only by
+default; signed checkpoints and an anchor copy are yours to
+configure; see `hipaa-security.164.312(c)(2)`). The recoverable copy is complete for
 high-frequency series only from open-pryv.io 2.0.0-rc.34 (earlier
 operator backups held no series data); the backup and restore
 round trip is tested (`[BKSR]`, `[BKEV]`). Incremental backups are
@@ -2776,7 +2803,7 @@ copy is checked for completeness and accuracy before it is used;
 </p>
     </div>
     <div class="layer hds">
-      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl medium" title="A hash-chained (tamper-evident) audit log is queued upstream; the tamper-evidence half of this row becomes claimable after it ships and HDS deploys it. — upstream: proposals/audit-log-chaining.md">⏳ platform</span></div>
+      <div class="lh">HDS <span class="b facilitated">facilitated</span> <span class="rg">US</span><span class="rg">CH</span> <span class="pl medium" title="A hash-chained (tamper-evident) audit log shipped upstream in open-pryv.io 2.0.0-rc.108 and is on by default in the release HDS runs; the tamper-evidence half of this row becomes claimable once HDS documents and verifies it. — upstream: proposals/audit-log-chaining.md">⏳ platform</span></div>
       <p>Storage integrity on the HDS-operated platform rests on event version
 history (prior states preserved), the per-user audit log (every change
 attributed), and operational backup-restore (a recoverable copy).
@@ -2788,7 +2815,9 @@ production scale per region.
       <details><summary>detail</summary><p>Stored data is protected against silent loss by versioning and by the
 audit trail of every mutation, and against destruction by the backup
 path HDS operates. Tamper-evidence on the audit log itself (hash
-chaining) is a future platform primitive. The per-region production
+chaining) has shipped in the platform and is on by default in the
+release HDS runs, but is not yet part of HDS's documented evidence, so
+it is not claimed here. The per-region production
 restore drill has not been run, so the recoverable-copy half is
 provisioned rather than proven. HDS documents the integrity posture; the
 implementer owns the surrounding storage-control procedure.
@@ -3481,6 +3510,17 @@ per-call record, which stays the audit log. Since rc.86
 `audit.getSummary` gives the owner the same audit log counted per
 hour, day or week for chosen accesses `[ASM2]`, `[ASM3]`: when each
 recipient used its grant, still a summary of the record.
+From open-pryv.io 2.0.0-rc.111 three more disclosure paths are
+recorded in the
+subject's trail: a shared access traded by a service for a session
+of its resource server (`oauth.token.access_exchanged`, naming the
+service, the shared access and the session) `[OAXE21]`; the
+sessions a client bound to one account obtains without the user
+present (`oauth.token.issued.client_credentials`, `bound: true`)
+`[CCG11]`; and, on a counterparty's account, the create of each
+relationship-reach access, naming the requesting account and its
+application, the requesting account recording `cmc.reach.minted`
+and `cmc.reach.reused` `[RAS10]`.
 </p>
     </div>
     <div class="layer hds">
@@ -3701,21 +3741,27 @@ audit log ties a compromised access to the users and data it touched — and
 hds operates the monitoring and incident-response programme that detects
 and scopes the event. drafting and sending the notifications within the
 regulatory deadline is the service organization's process.
-" data-planned="1">
+" data-planned="0">
   <h3><code>P6.6</code> P6.6 — Notice of breaches and incidents to affected parties <span class="draft">draft</span></h3>
   <p class="text">The entity provides notification of breaches and incidents to affected data
 subjects, regulators, and others to meet its objectives related to privacy.
 </p>
   <div class="layers">
     <div class="layer pryv">
-      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> <a class="pl low" href="https://github.com/orgs/pryv/projects/5?pane=issue&amp;itemId=190467766&amp;issue=pryv%7Copen-pryv.io%7C74" title="Chained audit log raises forensic confidence in the breach-scope determination">⏳ feature</a></div>
+      <div class="lh">Pryv platform <span class="b facilitated">facilitated</span> </div>
       <p>Pryv contributes the scoping evidence a breach notice needs, the
 audit log ties a compromised access to the user + data it
 touched. The shipped `bin/breach-scope.js` (accessId → user
 reverse-index + audit `recordCount` + `scopedStreamIds` query
 scope) automates &quot;who was affected, how many records, which
-streams in scope&quot; in one command. Drafting and sending the
-notifications within the regulatory deadline is your process.
+streams in scope&quot; in one command. From open-pryv.io 2.0.0-rc.108
+(merged on master `1d18837d`) the
+audit records that scope rests on are hash-chained and checked
+offline with `bin/audit-chain.js verify` `[ACV01]`, `[ACCL1]`:
+hash-only by default, stronger with the checkpoint key `[ACKP1]` and
+anchor copy you configure (see `hipaa-breach.164.414`). Drafting
+and sending the notifications within the regulatory deadline is
+your process.
 </p>
     </div>
     <div class="layer hds">
